@@ -107,6 +107,8 @@
   .lib-card b{font-size:14px}
   .pager-btn{border:0;background:var(--chip);color:var(--muted);border-radius:10px;min-width:36px;height:36px;padding:0 10px;font-weight:800;cursor:pointer}
   .pager-btn.on{background:var(--accent);color:#fff}
+  .dot{width:11px;height:11px;border-radius:50%;border:0;background:var(--border);cursor:pointer;transition:all .3s var(--spring);padding:0}
+  .dot.on{background:var(--accent);transform:scale(1.35)}
   .lib-row .detail{flex:1;min-width:0}
   .lib-row .detail b{flex:none}
   .lib-row .note-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:3px}
@@ -133,6 +135,12 @@
     <h2>📋 전술 목록 <span id="libCount" style="font-size:13px;color:var(--muted);font-weight:700"></span></h2>
     <div class="toolbar" style="margin:0 0 10px">
       <input type="text" id="libSearch" placeholder="🔍 전술 이름·태그·감독 검색" style="flex:1;min-width:180px">
+      <select id="libSort">
+        <option value="default">기본순</option>
+        <option value="name">이름순</option>
+        <option value="scenes">장면 많은순</option>
+        <option value="author">감독/코치순</option>
+      </select>
       <button class="btn" id="libCard">▦ 카드</button>
       <button class="btn" id="libList">☰ 리스트</button>
     </div>
@@ -188,8 +196,11 @@
         <button class="btn primary" id="playBtn" style="padding:10px 26px;font-size:15px">▶ 재생</button>
         <button class="btn" id="nextScene">다음 ▶</button>
         <button class="btn view-only" id="viewShare">🔗 공유</button>
+        <button class="btn view-only" id="dupEdit">📄 복제해 편집</button>
+        <button class="btn" id="videoBtn">🎬 영상 다운로드</button>
         <span class="hint" id="sceneLabel"></span>
       </div>
+      <div id="progressDots" style="display:flex;gap:8px;justify-content:center;margin:14px 0 0"></div>
       <div class="view-note view-only" id="viewNote"></div>
       <p class="hint edit-only" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 포지션/팀 수정 · 화살표 모드에서 피치를 드래그해 동선 그리기</p>
     </div>
@@ -832,6 +843,7 @@
       <circle cx="${sc.ball[0]}" cy="${sc.ball[1] * 0.75}" r="1.7" fill="#111" stroke="#fff" stroke-width="0.6"/>
     </svg></div>`;
   }
+  let libSort = "default";
   let libAuthor = "", libTag = "", libQuery = "", libPage = 1; const LIB_PER_PAGE = 6;
   let libView = localStorage.getItem("tactics-lib-view") || "card";
   function renderLibrary(){
@@ -859,10 +871,13 @@
     if (pinned) $("#pinnedCard").onclick = () => { loadTactic(pinned); $("#pitch").scrollIntoView({ behavior: "smooth", block: "center" }); };
 
     const q = libQuery.trim().toLowerCase();
-    const items = list.filter(t =>
+    let items = list.filter(t =>
       (!libAuthor || t.author === libAuthor) &&
       (!libTag || (t.tags || []).includes(libTag)) &&
       (!q || [t.title, t.author, ...(t.tags || [])].join(" ").toLowerCase().includes(q)));
+    if (libSort === "name") items = [...items].sort((a,b) => (a.title||"").localeCompare(b.title||"", "ko"));
+    if (libSort === "scenes") items = [...items].sort((a,b) => b.scenes.length - a.scenes.length);
+    if (libSort === "author") items = [...items].sort((a,b) => (a.author||"").localeCompare(b.author||"", "ko"));
     $("#libCount").textContent = items.length + "개";
     const pages = Math.max(1, Math.ceil(items.length / LIB_PER_PAGE));
     if (libPage > pages) libPage = pages;
@@ -913,6 +928,7 @@
     });
     $("#viewTitle").textContent = state.title ? "▶ " + state.title : "";
   }
+  $("#libSort").onchange = e => { libSort = e.target.value; libPage = 1; renderLibrary(); };
   $("#libSearch").addEventListener("input", e => { libQuery = e.target.value; libPage = 1; renderLibrary(); });
   $("#libCard").onclick = () => { libView = "card"; localStorage.setItem("tactics-lib-view", libView); renderLibrary(); };
   $("#libList").onclick = () => { libView = "list"; localStorage.setItem("tactics-lib-view", libView); renderLibrary(); };
@@ -925,8 +941,106 @@
     render();
   }
   $("#viewShare").onclick = () => $("#shareBtn").click();
+  $("#dupEdit").onclick = () => {
+    state.title = (state.title || "전술") + " (복제)";
+    delete state.builtin;
+    setAppMode("edit");
+    render(true); renderTagChips();
+    toast("복제했어요. 수정 후 저장하면 내 목록에 추가돼요 ✏️");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   $("#modeView").onclick = () => setAppMode("view");
   $("#modeEdit").onclick = () => setAppMode("edit");
+
+  // ---------- 영상 다운로드 ----------
+  $("#videoBtn").onclick = async () => {
+    const btn = $("#videoBtn");
+    if (!window.MediaRecorder) { toast("이 브라우저는 영상 생성을 지원하지 않아요"); return; }
+    btn.disabled = true; btn.textContent = "🎬 영상 만드는 중…";
+    try {
+      const W = 540, H = 810;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const c = canvas.getContext("2d");
+      const mime = ["video/mp4", "video/webm;codecs=vp9", "video/webm"].find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const rec = new MediaRecorder(canvas.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 4000000 } : undefined);
+      const chunks = [];
+      rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+      const done = new Promise(r => rec.onstop = r);
+      rec.start();
+
+      const ease = t => 1 - Math.pow(1 - t, 3);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const drawFrame = (from, to, t, note, idx) => {
+        c.fillStyle = "#15803d"; c.fillRect(0, 0, W, H);
+        for (let i = 0; i < 8; i++) if (i % 2) { c.fillStyle = "rgba(255,255,255,.05)"; c.fillRect(0, H/8*i, W, H/8); }
+        c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 3;
+        c.strokeRect(18, 18, W-36, H-36);
+        c.beginPath(); c.moveTo(18, H/2); c.lineTo(W-18, H/2); c.stroke();
+        c.beginPath(); c.arc(W/2, H/2, 62, 0, Math.PI*2); c.stroke();
+        c.strokeRect(W*0.22, 18, W*0.56, 92); c.strokeRect(W*0.22, H-110, W*0.56, 92);
+        // arrows fade in
+        c.save(); c.globalAlpha = Math.min(1, Math.max(0, (t - 0.25) / 0.5));
+        c.strokeStyle = "#fde047"; c.lineWidth = 4; c.setLineDash([1, 10]); c.lineCap = "round";
+        (to.drawings || []).forEach(d => {
+          c.beginPath();
+          d.forEach(([x,y], i) => i ? c.lineTo(x/100*W, y/100*H) : c.moveTo(x/100*W, y/100*H));
+          c.stroke();
+        });
+        c.restore(); c.setLineDash([]);
+        const posOf = (sc, pl) => {
+          const owner = sc.players.find(v => v.id === sc.ballOwner);
+          return owner && pl === "ball" ? [owner.x, owner.y + (owner.team === "away" ? 4.6 : -4.6)] : sc.ball;
+        };
+        to.players.forEach(pl => {
+          const prev = from.players.find(v => v.id === pl.id) || pl;
+          const x = lerp(prev.x, pl.x, t)/100*W, y = lerp(prev.y, pl.y, t)/100*H;
+          c.beginPath(); c.arc(x, y, 19, 0, Math.PI*2);
+          c.fillStyle = pl.team === "away" ? "#dc2626" : pl.team === "gk" ? "#facc15" : "#2563eb";
+          c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 3; c.stroke();
+          c.fillStyle = pl.team === "gk" ? "#111" : "#fff";
+          c.font = "900 13px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+          c.fillText(pl.name || "MF", x, y + 1);
+        });
+        const [fbx, fby] = posOf(from, "ball"), [tbx, tby] = posOf(to, "ball");
+        const bx = lerp(fbx, tbx, t)/100*W, by = lerp(fby, tby, t)/100*H;
+        c.beginPath(); c.arc(bx, by, 10, 0, Math.PI*2);
+        c.fillStyle = "#fff"; c.fill(); c.strokeStyle = "#111"; c.lineWidth = 2; c.stroke();
+        // caption
+        c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(0, H-86, W, 86);
+        c.fillStyle = "#fff"; c.textAlign = "left";
+        c.font = "900 19px sans-serif";
+        c.fillText(`${state.title || "전술"} · 장면 ${idx+1}/${state.scenes.length}`, 20, H-58);
+        c.font = "500 15px sans-serif";
+        const text = note || "";
+        c.fillText(text.length > 34 ? text.slice(0, 34) + "…" : text, 20, H-30);
+      };
+      const animate = (from, to, idx, dur) => new Promise(resolve => {
+        const t0 = performance.now();
+        const step = now => {
+          const t = Math.min(1, (now - t0) / dur);
+          drawFrame(from, to, ease(t), to.note, idx);
+          t < 1 ? requestAnimationFrame(step) : resolve();
+        };
+        requestAnimationFrame(step);
+      });
+      await animate(state.scenes[0], state.scenes[0], 0, 900);
+      for (let i = 1; i < state.scenes.length; i++)
+        await animate(state.scenes[i-1], state.scenes[i], i, 1900);
+      await animate(state.scenes.at(-1), state.scenes.at(-1), state.scenes.length - 1, 900);
+      rec.stop(); await done;
+      const ext = mime.includes("mp4") ? "mp4" : "webm";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(chunks, { type: mime || "video/webm" }));
+      a.download = (state.title || "전술") + "." + ext;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      toast("🎬 영상을 다운로드했어요");
+    } catch (e) {
+      toast("영상 생성에 실패했어요. 다시 시도해주세요");
+    }
+    btn.disabled = false; btn.textContent = "🎬 영상 다운로드";
+  };
 
   // ---------- 시작 ----------
   state = freshState();
