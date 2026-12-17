@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Han의 페이지 모음</title>
+<style>
+  *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Segoe UI",sans-serif}
+  body{margin:0;background:#f8fafc;color:#0f172a}
+  main{max-width:880px;margin:0 auto;padding:48px 20px 64px}
+  h1{font-size:28px;margin:0 0 8px;letter-spacing:-.02em}
+  .sub{color:#64748b;font-size:14px;margin:0 0 32px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .card{display:block;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;text-decoration:none;color:inherit;transition:all .15s}
+  .card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,23,42,.10);border-color:#cbd5e1}
+  .emoji{font-size:28px}
+  .card h2{font-size:17px;margin:12px 0 6px}
+  .card p{font-size:13px;color:#64748b;line-height:1.55;margin:0}
+  .meta{margin-top:14px;font-size:12px;font-weight:700;color:#d97706}
+  footer{margin-top:40px;font-size:12px;color:#94a3b8}
+</style>
+</head>
+<body>
+<main>
+  <h1>Han의 페이지 모음</h1>
+  <p class="sub">직접 만든 싱글 페이지들을 모아두는 곳입니다.</p>
+  <div class="grid" id="pages"></div>
+  <footer>새 페이지는 하위 폴더로 추가됩니다.</footer>
+</main>
+<script>
+  // 새 페이지를 추가할 때 이 목록에 항목을 하나 추가하세요.
+  const PAGES = [
+    {
+      slug: "bangkok",
+      emoji: "🇹🇭",
+      title: "방콕 3박 5일 커플 플래너",
+      desc: "낮 수영 · 밤 술자리 · 왓아룬 디너 크루즈. 숙소와 일정을 조합하고 체크리스트와 환전 전략까지 담은 인터랙티브 플래너.",
+      meta: "2027.1.29 ~ 2.2"
+    }
+  ];
+  document.getElementById("pages").innerHTML = PAGES.map(p => `
+    <a class="card" href="./${p.slug}/">
+      <div class="emoji">${p.emoji}</div>
+      <h2>${p.title}</h2>
+      <p>${p.desc}</p>
+      <div class="meta">${p.meta} →</div>
+    </a>`).join("");
+</script>
+</body>
+</html>

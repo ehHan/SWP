@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>방콕 3박 5일 인터랙티브 여행 플래너 & 지도 (보완판 v4)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* 스크롤바 깔끔하게 정리 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* 커스텀 지도 마커 스타일 */
+    .custom-div-icon {
+      background: transparent;
+      border: none;
+    }
+
+    .custom-marker-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+      transition: transform 0.2s ease;
+    }
+
+    .custom-marker-pin:hover {
+      transform: scale(1.12);
+    }
+
+    /* 왓 아룬 황금빛 반짝임 효과 */
+    .wat-arun-glow {
+      animation: goldenPulse 2.2s infinite;
+    }
+
+    @keyframes goldenPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75), 0 4px 14px rgba(245, 158, 11, 0.5);
+      }
+      70% {
+        box-shadow: 0 0 0 14px rgba(245, 158, 11, 0), 0 4px 14px rgba(245, 158, 11, 0.5);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0), 0 4px 14px rgba(245, 158, 11, 0.5);
+      }
+    }
+
+    .marker-label {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-top: 3px;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      pointer-events: none;
+    }
+
+    .marker-label-gold {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #ffffff;
+    }
+
+    .marker-label-hotel {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    /* Leaflet 팝업 카드 커스텀 */
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+    }
+
+    .leaflet-popup-content {
+      margin: 0;
+      width: 255px !important;
+    }
+
+    /* 선택 블록 카드 인터랙션 */
+    .option-card {
+      transition: all 0.18s ease;
+    }
+    .option-card:hover {
+      transform: translateY(-1px);
+    }
+
+    /* 토스트 애니메이션 */
+    .toast-enter {
+      opacity: 1 !important;
+      transform: translate(-50%, 0) !important;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- ===================== 상단 고정 헤더 ===================== -->
+  <header class="bg-slate-900 text-white px-4 py-3 shadow-md z-30 shrink-0">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- 왼쪽 타이틀 & 항공편 배지 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xl shadow-inner shrink-0">
+          🇹🇭
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">방콕 3박 5일 커플 플래너</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              낮 수영 · 밤 술자리 · 왓아룬 크루즈
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
+            ✈️ 진에어 LJ1 (1/29 금 17:20 인천T2→21:35 방콕) · LJ2 (2/1 월 22:50→2/2 화 06:05 인천T2)
+          </p>
+        </div>
+      </div>
+
+      <!-- 오른쪽 실시간 예산 & 요약 버튼 -->
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-1.5 text-right">
+          <div class="text-[10px] text-slate-400 font-medium">항공 제외 1인 예상 (숙소+버스+선택일정)</div>
+          <div class="flex items-baseline justify-end gap-1.5">
+            <span id="header-per-person" class="text-sm sm:text-base font-extrabold text-amber-400">약 0원</span>
+            <span id="header-two-person" class="text-[11px] text-slate-400 hidden sm:inline">(2인 약 0원)</span>
+          </div>
+        </div>
+        <button id="btn-open-summary" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition active:scale-95 whitespace-nowrap">
+          📋 내 조합 요약
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== 모바일 뷰 전환 탭 (모바일에서만 표시) ===================== -->
+  <div class="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex gap-2 shrink-0 z-20">
+    <button id="mob-tab-planner" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition">
+      🧩 일정·숙소 조합하기
+    </button>
+    <button id="mob-tab-map" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 transition">
+      🗺️ 방콕 지도 & 동선 보기
+    </button>
+  </div>
+
+  <!-- ===================== 메인 컨텐츠 (좌: 플래너 / 우: 지도) ===================== -->
+  <main class="flex-1 flex overflow-hidden relative">
+
+    <!-- 좌측: 인터랙티브 플래너 패널 -->
+    <section id="planner-panel" class="w-full lg:w-[53%] xl:w-[50%] h-full overflow-y-auto custom-scroll bg-slate-50 border-r border-slate-200 p-4 sm:p-5 space-y-6">
+
+      <!-- 1. 3연박 숙소 선택 블록 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">STEP 1 · 3연박 베이스캠프</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">방콕 5성급 수영장 호텔 선택 (2027.1.29~2.1)</h2>
+          </div>
+          <span class="text-[11px] bg-blue-50 text-blue-700 font-semibold px-2.5 py-1 rounded-full shrink-0">날짜 자동적용 링크</span>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">
+          밤 9시 35분 수완나품 도착이라 숙소 이동 없이 <b>3연박 고정</b>이 가장 편합니다. <b>[📅 1/29~2/1 요금·지도 ↗]</b>을 누르면 <b>2027.1.29~2.1(성인 2인)</b> 날짜가 자동 세팅된 구글 호텔 페이지로 바로 열립니다.
+        </p>
+        <div id="hotel-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+
+      <!-- 보완판: 예약 체크리스트 + 동선 경고 -->
+      <div class="bg-amber-50 rounded-2xl border-2 border-amber-300 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">보완판 · 놓치기 쉬운 것</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">예약 체크리스트 &amp; 동선 경고</h2>
+          </div>
+          <button id="btn-reset-plan" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 shrink-0">선택 초기화</button>
+        </div>
+        <p class="text-xs text-slate-600 mb-3">선택한 숙소·일정과 아래 체크 상태는 이 브라우저에 자동 저장됩니다. 새로고침해도 유지돼요.</p>
+        <div id="plan-warnings" class="space-y-2 mb-4"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs text-slate-700" id="prep-checklist">
+          <label class="flex gap-2"><input type="checkbox" data-prep="tdac" class="mt-0.5"> <span><b>TDAC</b> 태국 디지털 입국카드: 도착 3일 전부터, 공식 <a class="text-blue-700 font-bold underline" target="_blank" rel="noopener" href="https://tdac.immigration.go.th">tdac.immigration.go.th</a>에서 무료 제출 (유료 사이트 주의)</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="hotel" class="mt-0.5"> <span><b>호텔</b> 3연박 예약 시 세금·봉사료 포함 최종가, 조식 포함 여부, 23시 전후 늦은 체크인 가능 여부 확인</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="cruise" class="mt-0.5"> <span><b>크루즈</b> 오픈데크 좌석으로 예약하고, 승선장·티켓 교환 마감 시간 캡처 저장</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="rooftop" class="mt-0.5"> <span><b>루프탑</b> 예약 가능 여부·드레스코드 확인, 실물 여권 챙기기 (사진본만으로는 입장 거절 가능)</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="bus" class="mt-0.5"> <span><b>공항버스</b> 갈 때/올 때 차편 예매, 귀국편은 도착 후 예매할지 미리 정하기</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="spa" class="mt-0.5"> <span><b>마지막 날 스파</b> 샤워 가능 여부와 캐리어 보관 가능 여부 예약 시 확인</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="money" class="mt-0.5"> <span><b>결제</b> 야시장·노점은 현금/QR 위주라 소액 바트 준비, Grab·Bolt 앱과 카드 등록 미리 하기</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="insurance" class="mt-0.5"> <span><b>보험·통신</b> 여행자보험, eSIM/로밍, 여권 유효기간 확인 (예산에 미포함)</span></label>
+        </div>
+        <div class="mt-4 bg-white/80 border border-amber-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+          <b class="text-slate-900">예산에서 빠진 것:</b> 항공권, 여행자보험, eSIM, 호텔 세금·봉사료(예약처 표기 방식에 따라), 기념품 쇼핑 금액 자체, 팁과 예상보다 비싼 그랩 요금. 헤더 금액에 1인 <b>5만~10만 원</b> 여유를 더 잡는 걸 권합니다.
+        </div>
+      </div>
+
+      <!-- v3: 돈·결제·현지 규칙 -->
+      <div class="bg-white rounded-2xl border-2 border-emerald-300 shadow-sm p-4 sm:p-5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">보완판 v3 · 돈과 현지 규칙</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">환전·결제 전략 (2인 기준)</h2>
+        <div class="mt-3 bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+          <div class="font-extrabold text-slate-900 text-sm">추천 현금: <span id="cash-estimate">약 6,000~9,000바트</span></div>
+          <p class="mt-1">호텔·쇼핑몰·루프탑·크루즈는 카드, 가맹점 QR은 GLN 보조, 야시장·노점·팁·톨비는 현금으로 나누는 구조입니다. 처음부터 전액을 현금으로 바꾸지 말고, 도착 직후 쓸 <b>3,000바트 정도만 소액권 위주</b>로 확보한 뒤 부족하면 시내에서 추가 환전하세요.</p>
+        </div>
+        <div class="mt-3 space-y-2 text-xs text-slate-700 leading-relaxed">
+          <p><b>어디서 바꿀까:</b> 공항 도착층 환전소는 피하고, 필요하면 지하 B층 공항철도 쪽 환전소나 시내 SuperRich 계열을 비교하세요. 환전 시 여권이 필요할 수 있습니다.</p>
+          <p><b>ATM 주의:</b> 태국 ATM 해외카드 수수료가 건당 250바트(Visa)·350바트(Mastercard) 수준까지 올랐습니다. 뽑을 거면 한 번에 크게, 화면에서 원화 결제(With Conversion/DCC)는 거절하고 <b>THB 결제</b>를 선택하세요.</p>
+          <p><b>QR 결제:</b> 한국 GLN으로 태국 가맹점 QR 결제가 되는 곳이 늘었지만 개인 계좌 QR은 안 되는 경우가 많습니다. QR만 믿지 말고 현금·카드를 같이 준비하고, 앱 등록·충전은 한국에서 끝내세요.</p>
+          <p><b>소액권 구성:</b> 20바트·50바트·100바트를 넉넉히. 마사지 팁 50~100바트/시간, 호텔 하우스키핑·벨보이 20~50바트, 택시는 잔돈 반올림 정도가 적당합니다.</p>
+          <p><b>교통 결제:</b> MRT·공항철도는 컨택리스 카드가 되지만 BTS는 래빗카드/1회권이 기본이었습니다(2027년 1월 컨택리스 확대 예정이라 출발 전 재확인). 래빗카드는 200바트 중 발급비 120바트라, BTS를 몇 번만 탈 거면 1회권이 나을 수 있어요.</p>
+        </div>
+        <h3 class="text-sm font-extrabold text-slate-900 mt-5 mb-2">현지에서 걸리기 쉬운 규칙</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs text-slate-700">
+          <label class="flex gap-2"><input type="checkbox" data-prep="vape" class="mt-0.5"> <span><b>전자담배·아이코스 금지</b> — 태국은 소지·사용도 불법이라 아예 가져가지 않기</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="cannabis" class="mt-0.5"> <span><b>대마·CBD 제품 금지</b> — 현지 구매·섭취도 피하기</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="meds" class="mt-0.5"> <span><b>상비약</b> 원래 포장 그대로, 처방약은 처방전/영문 소견서 준비</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="alcohol" class="mt-0.5"> <span><b>술 판매 11:00~24:00</b> — 오후 금지 시간은 없어졌지만 자정 이후 편의점 구매는 안 됨</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="grab" class="mt-0.5"> <span><b>공항 그랩</b> 1층 4번 게이트, PIN 방식 확인, 톨비는 별도 현금</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="apps" class="mt-0.5"> <span><b>앱 세팅</b> Grab·Bolt·GLN·트래블카드 등록과 카드 해외결제 한도 한국에서 확인</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="weather" class="mt-0.5"> <span><b>날씨·건강</b> 낮 30~33도, 자외선 강함, 건기 미세먼지 가능 — 선크림·KF 마스크·얇은 겉옷</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="pool" class="mt-0.5"> <span><b>수영</b> 1월 말 풀물은 아침·저녁 차가울 수 있어 11~15시가 가장 좋음</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="vat" class="mt-0.5"> <span><b>VAT 환급</b> 한 매장 하루 2,000바트 이상이면 그 자리에서 여권으로 P.P.10 받기</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="duty" class="mt-0.5"> <span><b>한국 면세</b> 일반물품 800달러, 주류는 병수 제한 없이 합계 2L·400달러 이하</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="plug" class="mt-0.5"> <span><b>전기</b> 한국 플러그 대체로 그대로 사용 가능, 멀티 충전기 하나면 충분</span></label>
+          <label class="flex gap-2"><input type="checkbox" data-prep="hotelhold" class="mt-0.5"> <span><b>호텔</b> 보증금 카드 홀드, 수영장 운영시간, 조식 시간 체크인 때 확인</span></label>
+        </div>
+        <p class="mt-3 text-[11px] text-slate-500">긴급 시 관광경찰 1155. 여권 사진과 예약 확인서는 두 사람 휴대폰에 각각 저장해 두세요.</p>
+      </div>
+
+      <!-- 2. 일차별 탭 필터 (전체 보기 / Day별 빠른 이동) -->
+      <div class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur py-2 -mx-1 px-1 flex items-center gap-1.5 overflow-x-auto custom-scroll">
+        <button data-day-filter="all" class="day-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0 transition">
+          전체 일정
+        </button>
+        <button data-day-filter="1" class="day-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">
+          D1 금 (출국·전야제)
+        </button>
+        <button data-day-filter="2" class="day-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">
+          D2 토 (수영·크루즈)
+        </button>
+        <button data-day-filter="3" class="day-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">
+          D3 일 (수영·루프탑)
+        </button>
+        <button data-day-filter="4" class="day-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">
+          D4 월~화 (쇼핑·귀국)
+        </button>
+      </div>
+
+      <!-- 3. 일차별 조합 블록 컨테이너 -->
+      <div id="itinerary-container" class="space-y-5 pb-10"></div>
+    </section>
+
+    <!-- 우측: 방콕 인터랙티브 지도 패널 -->
+    <section id="map-panel" class="hidden lg:flex flex-col flex-1 h-full relative bg-slate-200">
+
+      <!-- 지도 상단 컨트롤 오버레이 (줌 프리셋 + Day별 동선 ON/OFF + 교통 노선 토글) -->
+      <div class="absolute top-3 left-3 right-3 z-[500] flex flex-col gap-2 pointer-events-none">
+
+        <!-- 1줄차: 지역 줌 프리셋 + 교통 노선 ON/OFF -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- 줌 프리셋 -->
+          <div class="pointer-events-auto bg-white/95 backdrop-blur rounded-xl shadow-md border border-slate-200 p-1 flex flex-wrap gap-1">
+            <button data-zoom="all" class="zoom-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition">
+              ✈️ 전체(공항포함)
+            </button>
+            <button data-zoom="city" class="zoom-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100 transition">
+              🏙️ 시내 한눈에
+            </button>
+            <button data-zoom="river" class="zoom-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100 transition">
+              ✨ 왓아룬·강변
+            </button>
+            <button data-zoom="sukhumvit" class="zoom-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100 transition">
+              🍸 통로·아속
+            </button>
+          </div>
+
+          <!-- 교통 노선 레이어 토글 -->
+          <div class="pointer-events-auto bg-white/95 backdrop-blur rounded-xl shadow-md border border-slate-200 p-1 flex flex-wrap gap-1">
+            <button data-transit="arl" class="transit-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white transition">
+              🚄 공항철도 ARL
+            </button>
+            <button data-transit="bts" class="transit-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition">
+              🚈 BTS
+            </button>
+            <button data-transit="mrt" class="transit-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition">
+              🚇 MRT
+            </button>
+            <button data-transit="cruise" class="transit-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-white transition">
+              🚢 유람선 항로
+            </button>
+          </div>
+        </div>
+
+        <!-- 2줄차: Day별 동선 ON/OFF 바 -->
+        <div class="pointer-events-auto self-start bg-white/95 backdrop-blur rounded-xl shadow-md border border-slate-200 px-2 py-1.5 flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-extrabold text-slate-500 px-1">Day 동선 ON/OFF:</span>
+          <button data-day-toggle="1" class="day-toggle-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+            ● D1 금
+          </button>
+          <button data-day-toggle="2" class="day-toggle-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+            ● D2 토
+          </button>
+          <button data-day-toggle="3" class="day-toggle-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+            ● D3 일
+          </button>
+          <button data-day-toggle="4" class="day-toggle-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+            ● D4 월
+          </button>
+          <div class="w-px h-4 bg-slate-200 mx-0.5"></div>
+          <button id="btn-days-all-on" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            전체 켜기
+          </button>
+          <button id="btn-days-all-off" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            전체 끄기
+          </button>
+        </div>
+      </div>
+
+      <!-- 실제 Leaflet 지도 영역 -->
+      <div id="map" class="w-full h-full z-10"></div>
+
+      <!-- 지도 좌하단 범례 카드 -->
+      <div class="absolute bottom-4 left-3 z-[500] bg-white/95 backdrop-blur rounded-xl shadow-md border border-slate-200 px-3 py-2 text-[11px] text-slate-700 max-w-[300px]">
+        <div class="font-extrabold text-slate-900 mb-1">🗺️ 지도 가이드 (핀 클릭 시 링크 열기)</div>
+        <div class="flex flex-wrap gap-x-3 gap-y-1">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>내 숙소</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>왓 아룬(필수)</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span>D1</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block"></span>D2</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-fuchsia-600 inline-block"></span>D3</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>D4</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== 내 조합 요약 모달 ===================== -->
+  <div id="summary-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[1000] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">📋 내가 조합한 방콕 3박 5일 일정표</h3>
+          <p class="text-xs text-slate-300 mt-0.5">와이프분께 카톡으로 바로 보낼 수 있게 정리했습니다.</p>
+        </div>
+        <button id="btn-close-summary" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 font-bold">
+          ✕
+        </button>
+      </div>
+      <div id="summary-content" class="p-5 overflow-y-auto custom-scroll space-y-4 text-sm text-slate-700"></div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="btn-close-summary-2" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition">
+          닫기
+        </button>
+        <button id="btn-copy-summary" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition">
+          💬 카톡 공유용 텍스트 복사
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 토스트 메시지 ===================== -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-[1200] bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-bold transition-all duration-200">
+    메시지
+  </div>
+
+  <!-- ===================== 애플리케이션 로직 ===================== -->
+  <script>
+    // =========================================================================
+    // 1. 유틸리티 & 외부 링크 생성기
+    // =========================================================================
+    function gMapUrl(query) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
+    function gSearchUrl(query) {
+      return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+    }
+
+    function formatWon(num) {
+      return `${Math.round(num).toLocaleString('ko-KR')}원`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('toast-enter');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.remove('toast-enter');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 2. 핵심 데이터 정의 (숙소, 선택 블록, 방콕 교통 노선, 좌표)
+    // =========================================================================
+    const DAY_META = {
+      1: { name: 'D1 금', full: '1일차 · 1/29(금) 인천 출국 & 방콕 전야제', color: '#0284c7', bgClass: 'bg-sky-600', softBg: 'bg-sky-50 text-sky-800 border-sky-200' },
+      2: { name: 'D2 토', full: '2일차 · 1/30(토) 낮 수영 & 왓 아룬 디너 크루즈 데이', color: '#d97706', bgClass: 'bg-amber-600', softBg: 'bg-amber-50 text-amber-800 border-amber-200' },
+      3: { name: 'D3 일', full: '3일차 · 1/31(일) 낮 수영 & 선셋 루프탑 · 핫플 술자리', color: '#c026d3', bgClass: 'bg-fuchsia-600', softBg: 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200' },
+      4: { name: 'D4 월~화', full: '4일차 · 2/1(월) 쇼핑 · 스파 샤워 → 2/2(화) 새벽 귀국', color: '#059669', bgClass: 'bg-emerald-600', softBg: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
+    };
+
+    const LANDMARKS = {
+      airport: {
+        name: '수완나품 국제공항 (BKK)',
+        lat: 13.6900,
+        lng: 100.7501,
+        desc: '진에어 LJ1 21:35 도착 / LJ2 22:50 출발. 밤엔 그랩/볼트로 시내 35~40분, 월요일 퇴근시간엔 공항철도(ARL) 추천!',
+        mapUrl: gMapUrl('Suvarnabhumi Airport Bangkok'),
+        infoUrl: gSearchUrl('수완나품 공항 시내 이동 공항철도 그랩')
+      },
+      watArun: {
+        name: '왓 아룬 (새벽사원 황금 야경)',
+        lat: 13.7437,
+        lng: 100.4888,
+        desc: '와이프 필수 미션! 저녁 18:30~21:30 황금빛 조명이 켜지며 디너 크루즈 오픈 데크에서 정면으로 감상합니다.',
+        mapUrl: gMapUrl('Wat Arun Ratchawararam Bangkok'),
+        infoUrl: gSearchUrl('방콕 왓아룬 야경 디너크루즈 후기')
+      }
+    };
+
+    // 5성급 3연박 숙소 후보 (2027.1.29~2.1 성인 2인 KRW 구글 호텔 실조회 링크 포함)
+    const HOTELS = [
+      {
+        id: 'gcp55',
+        name: '그랜드 센터 포인트 수쿰빗 55',
+        area: '통로 (Thonglor)',
+        grade: '5성급 · 가성비 1픽',
+        price3Nights: 313000,
+        poolTag: '도심뷰 야외풀 + 유명 렛츠릴렉스 온천',
+        nightTag: '통로 술집·티츄카 도보/뚝뚝 5분',
+        lat: 13.7307,
+        lng: 100.5831,
+        // 2027-01-29 ~ 2027-02-01, 성인 2인, KRW 자동 적용 구글 호텔 링크
+        datedHotelUrl: 'https://www.google.com/travel/search?q=%EA%B7%B8%EB%9E%9C%EB%93%9C+%EC%84%BC%ED%84%B0+%ED%8F%AC%EC%9D%B8%ED%8A%B8+%EC%88%98%EC%BF%B0%EB%B9%97+55%EC%98%A8%EC%B2%9C%ED%98%B8%ED%85%94&qs=MhNDZ29JN1liWjZZbjFxWXc2RUFF&ts=CAESCAoCCAMKAggDGhYSFBISCgcI6w8QARgdEgcI6w8QAhgBKgcKBToDS1JX',
+        mapUrl: gMapUrl('Grande Centre Point Sukhumvit 55 Bangkok'),
+        infoUrl: gSearchUrl('그랜드 센터 포인트 수쿰빗 55 수영장 후기')
+      },
+      {
+        id: 'innside',
+        name: '인사이드 바이 멜리아 스쿰빗',
+        area: '온눗 (On Nut)',
+        grade: '5성급 · 인스타 수영장 1픽',
+        price3Nights: 453000,
+        poolTag: '투명 바닥 루프탑 인피니티풀 + 풀바',
+        nightTag: 'BTS 온눗역 바로 앞 · 통로 3정거장',
+        lat: 13.7069,
+        lng: 100.6001,
+        datedHotelUrl: 'https://www.google.com/travel/search?q=%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C+%EB%B0%94%EC%9D%B4+%EB%A9%9C%EB%A6%AC%EC%95%84+%EB%B0%A9%EC%BD%95+%EC%8A%A4%EC%BF%B0%EB%B9%97&qs=MhRDZ3NJd29XTnM2LV9ocXlVQVJBQg&ts=CAESCAoCCAMKAggDGhYSFBISCgcI6w8QARgdEgcI6w8QAhgBKgcKBToDS1JX',
+        mapUrl: gMapUrl('INNSiDE by Melia Bangkok Sukhumvit'),
+        infoUrl: gSearchUrl('인사이드 바이 멜리아 방콕 수영장 후기')
+      },
+      {
+        id: 'ramada',
+        name: '라마다 플라자 메남 리버사이드',
+        area: '차오프라야 강변',
+        grade: '5성급 · 크루즈 동선 1픽',
+        price3Nights: 340000,
+        poolTag: '리조트형 대형 야외풀 + 강변 뷰',
+        nightTag: '아시아티크 도보 5분 · 무료 셔틀보트',
+        lat: 13.7067,
+        lng: 100.5042,
+        datedHotelUrl: 'https://www.google.com/travel/search?q=%EB%9D%BC%EB%A7%88%EB%8B%A4+%ED%94%8C%EB%9D%BC%EC%9E%90+%EB%B0%94%EC%9D%B4+%EC%9C%88%EB%8D%A4+%EB%B0%A9%EC%BD%95+%EB%A9%94%EB%82%A8+%EB%A6%AC%EB%B2%84%EC%82%AC%EC%9D%B4%EB%93%9C&qs=MhRDZ3NJelA3c3BjUDhwUGJwQVJBQg&ts=CAESCAoCCAMKAggDGhYSFBISCgcI6w8QARgdEgcI6w8QAhgBKgcKBToDS1JX',
+        mapUrl: gMapUrl('Ramada Plaza by Wyndham Bangkok Menam Riverside'),
+        infoUrl: gSearchUrl('라마다 플라자 방콕 메남 리버사이드 수영장 후기')
+      },
+      {
+        id: 'indigo',
+        name: '호텔 인디고 방콕',
+        area: '플런칫 (Phloen Chit)',
+        grade: '5성급 · 스카이라인 풀',
+        price3Nights: 531000,
+        poolTag: '방콕 대표 고층 인피니티풀 뷰',
+        nightTag: '시암·아속·통로 한가운데 초중심지',
+        lat: 13.7405,
+        lng: 100.5474,
+        datedHotelUrl: 'https://www.google.com/travel/search?q=%ED%98%B8%ED%85%94+%EC%9D%B8%EB%94%94%EA%B3%A0+%EB%B0%A9%EC%BD%95&qs=MhRDZ3NJOGJLbXlLdU03dWU3QVJBQg&ts=CAESCAoCCAMKAggDGhYSFBISCgcI6w8QARgdEgcI6w8QAhgBKgcKBToDS1JX',
+        mapUrl: gMapUrl('Hotel Indigo Bangkok Wireless Road'),
+        infoUrl: gSearchUrl('호텔 인디고 방콕 인피니티풀 후기')
+      },
+      {
+        id: 'aetas',
+        name: '애타스 룸피니',
+        area: '룸피니 (Lumphini)',
+        grade: '5성급 · 3박 29만원 초가성비',
+        price3Nights: 298000,
+        poolTag: '풀바 딸린 루프탑 야외 수영장',
+        nightTag: 'MRT 룸피니역 앞 · 실롬/차이나타운 편함',
+        lat: 13.7263,
+        lng: 100.5469,
+        datedHotelUrl: 'https://www.google.com/travel/search?q=%EC%95%A0%ED%83%80%EC%8A%A4+%EB%A3%B8%ED%94%BC%EB%8B%88&qs=MhRDZ3NJLS1faHBQbVNrTUNHQVJBQg&ts=CAESCAoCCAMKAggDGhYSFBISCgcI6w8QARgdEgcI6w8QAhgBKgcKBToDS1JX',
+        mapUrl: gMapUrl('AETAS lumpini Bangkok'),
+        infoUrl: gSearchUrl('애타스 룸피니 방콕 수영장 후기')
+      }
+    ];
+
+    // 일차별 블록 구성 (고정 블록 + 선택 가능 블록)
+    const SCHEDULE_BLOCKS = [
+      // ===================== DAY 1 (금) =====================
+      {
+        id: 'd1_bus',
+        day: 1,
+        type: 'choice',
+        time: '12:30 ~ 14:30',
+        title: '🚌 [선택] 인천공항 제2여객터미널(T2)행 공항버스',
+        subtitle: '진에어 LJ1 (17:20 출발)은 인천공항 제2터미널(T2) 탑승! 14:30 전후 도착 추천',
+        options: [
+          {
+            id: 'dongtan_out',
+            badge: '동탄 출발',
+            name: '동탄 8837번 공항리무진 → 인천 T2',
+            desc: '동탄역(지상)·동탄2·동탄1 경유 → T2 약 1시간 40분 소요. 추천 탑승: 12:35 또는 13:00 차편 (티머니GO 사전 예매 필수)',
+            costPerPerson: 16200,
+            links: [
+              { label: '동탄역 승차장 ↗', url: gMapUrl('동탄역 공항버스 8837 정류장') },
+              { label: '8837 시간표·예매 ↗', url: gSearchUrl('동탄 8837 공항버스 시간표 인천공항 제2터미널 티머니고') }
+            ]
+          },
+          {
+            id: 'ori_out',
+            badge: '오리역 출발',
+            name: '오리역 5400 / 5400-1번 리무진 → 인천 T2',
+            desc: '오리역(하나로마트·분당선 3번출구 인근) 탑승 → T2 약 1시간 30분 소요. 추천 탑승: 12:35 또는 13:05 차편 (경기공항리무진)',
+            costPerPerson: 12900,
+            links: [
+              { label: '오리역 정류장 ↗', url: gMapUrl('오리역 공항버스 5400 정류장') },
+              { label: '5400 시간표·예매 ↗', url: gSearchUrl('오리역 5400 공항버스 시간표 인천공항 제2터미널 티머니고') }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'd1_flight',
+        day: 1,
+        type: 'fixed',
+        time: '17:20 ~ 22:45',
+        icon: '✈️',
+        title: '진에어 LJ1 인천(T2) 출발 → 21:35 방콕 수완나품 도착 → 호텔 체크인',
+        desc: '입국심사 후 수하물 찾고 그랩(Grab) 또는 볼트(Bolt) 탑승! 밤 시간대라 막힘없이 35~40분 만에 시내 호텔 도착 (택시비 약 400~500바트, 1인 약 1만 원).',
+        costPerPerson: 10000
+      },
+      {
+        id: 'd1_night',
+        day: 1,
+        type: 'choice',
+        time: '23:00 ~ 01:00',
+        title: '🍺 [선택] 첫날 밤 방콕 도착 전야제 (가볍게 1차)',
+        subtitle: '체크인 후 짐만 풀고 시원한 창·싱하 맥주와 로컬 야식으로 여행 시작!',
+        options: [
+          {
+            id: 'thonglor_pub',
+            badge: 'A안 · 힙한 분위기',
+            name: '통로(Thonglor) 심야 펍 & 길거리 국수',
+            desc: 'The Commons / 통로 메인 로드 심야 펍에서 생맥주·칵테일 한 잔 후 24시 쩨오·로컬 국수로 해장 마무리',
+            costPerPerson: 25000,
+            spot: { name: '통로 심야 펍 거리', lat: 13.7335, lng: 100.5835, emoji: '🍺' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Thonglor Bangkok bars') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 통로 심야 술집 펍 추천') }
+            ]
+          },
+          {
+            id: 'soi11_pub',
+            badge: 'B안 · 활기찬 밤거리',
+            name: '수쿰빗 소이 11(Soi 11) 펍·루프탑 거리',
+            desc: '아속/나나 인근 외국인 여행자 가득한 펍·라이브바 거리 (Above Eleven, Sugar 등). 첫날부터 제대로 텐션 업!',
+            costPerPerson: 30000,
+            spot: { name: '수쿰빗 소이 11 펍 거리', lat: 13.7443, lng: 100.5562, emoji: '🥂' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Sukhumvit Soi 11 Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 수쿰빗 소이11 술집 펍 후기') }
+            ]
+          },
+          {
+            id: 'seven_chill',
+            badge: 'C안 · 초가성비 휴식',
+            name: '세븐일레븐 토스트 + 로컬 야식 포장 호캉스',
+            desc: '호텔 앞 세븐일레븐에서 햄치즈 토스트·창 맥주·망고 사서 방에서 편하게 한 잔 후 내일 낮 수영을 위해 일찍 꿀잠!',
+            costPerPerson: 10000,
+            spot: null,
+            links: [
+              { label: '세븐일레븐 추천템 ↗', url: gSearchUrl('방콕 세븐일레븐 필수 간식 토스트 맥주 추천') }
+            ]
+          }
+        ]
+      },
+
+      // ===================== DAY 2 (토) =====================
+      {
+        id: 'd2_swim',
+        day: 2,
+        type: 'fixed',
+        time: '10:00 ~ 14:30',
+        icon: '🏊‍♂️',
+        title: '늦잠 · 조식 + 호텔 수영장 낮 수영 & 풀사이드 맥주',
+        desc: '1월 말 방콕은 낮 30°C 맑은 건기! 선베드에서 햇볕 쬐며 수영하고 풀사이드 칵테일/맥주 한 잔 즐긴 뒤 샤워하고 15:30경 강변으로 이동합니다.',
+        costPerPerson: 20000
+      },
+      {
+        id: 'd2_iconsiam',
+        day: 2,
+        type: 'fixed',
+        time: '16:30 ~ 19:00',
+        icon: '🛍️',
+        title: '아이콘시암 (ICONSIAM) 쑥시암 실내 수상시장 구경 & 크루즈 티켓팅',
+        desc: '시원한 에어컨 속에서 태국 길거리 음식(팟타이·망고밥·코코넛) 맛보고, 크루즈 승선 1시간 전 피어(Pier)에서 티켓 교환! (강변 야경 포토존 필수)',
+        costPerPerson: 15000,
+        spot: { name: '아이콘시암 (크루즈 승선)', lat: 13.7267, lng: 100.5100, emoji: '🛍️' },
+        links: [
+          { label: '구글맵 ↗', url: gMapUrl('ICONSIAM Bangkok') },
+          { label: '쑥시암 후기 ↗', url: gSearchUrl('방콕 아이콘시암 쑥시암 크루즈 승선 위치') }
+        ]
+      },
+      {
+        id: 'd2_cruise',
+        day: 2,
+        type: 'choice',
+        time: '19:30 ~ 21:30',
+        title: '✨ [필수 선택] 차오프라야 디너 크루즈 (왓 아룬 황금 야경)',
+        subtitle: '와이프 필수 미션! 반드시 "야외 갑판(오픈 데크)" 좌석 요청으로 예약하세요.',
+        options: [
+          {
+            id: 'white_orchid',
+            badge: 'A안 · 맥주 무제한 가성비',
+            name: '화이트 오키드 리버 크루즈 (생맥주 무제한)',
+            desc: '아이콘시암 출발! 뷔페 + 라이브 공연 + 생맥주 무제한 포함이라 애주가 커플 만족도 1위. 왓 아룬 정면 통과!',
+            costPerPerson: 27000,
+            spot: { name: '아이콘시암 피어 (화이트 오키드)', lat: 13.7269, lng: 100.5112, emoji: '🚢' },
+            links: [
+              { label: '승선장 지도 ↗', url: gMapUrl('ICONSIAM Pier Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 화이트 오키드 디너크루즈 후기 생맥주') }
+            ]
+          },
+          {
+            id: 'princess',
+            badge: 'B안 · 신나는 라이브 흥',
+            name: '차오프라야 프린세스 크루즈',
+            desc: '가장 대중적이고 흥겨운 라이브 밴드 분위기! 아이콘시암/아시아티크 출발 선택 가능, 가성비 훌륭함.',
+            costPerPerson: 26000,
+            spot: { name: '아이콘시암 피어 (프린세스)', lat: 13.7265, lng: 100.5110, emoji: '🚢' },
+            links: [
+              { label: '승선장 지도 ↗', url: gMapUrl('ICONSIAM Pier Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('차오프라야 프린세스 디너크루즈 오픈데크 후기') }
+            ]
+          },
+          {
+            id: 'opulence',
+            badge: 'C안 · 신상 고급 뷔페',
+            name: '차오프라야 오퓰런스 / 원더풀 펄 크루즈',
+            desc: '배가 크고 깔끔하며 해산물·연어 등 뷔페 퀄리티가 한 단계 높음! 조금 더 쾌적하고 로맨틱한 분위기 원할 때 추천.',
+            costPerPerson: 46000,
+            spot: { name: '아이콘시암 피어 (오퓰런스)', lat: 13.7271, lng: 100.5114, emoji: '🛥️' },
+            links: [
+              { label: '승선장 지도 ↗', url: gMapUrl('ICONSIAM Pier Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 오퓰런스 크루즈 원더풀펄 후기 비교') }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'd2_after',
+        day: 2,
+        type: 'choice',
+        time: '21:45 ~ 00:30',
+        title: '🍸 [선택] 크루즈 하선 후 토요일 밤 2차 술자리',
+        subtitle: '아이콘시암에서 차로 10~15분 거리! 강변 권역에서 바로 이어지는 2차 코스',
+        options: [
+          {
+            id: 'soinana',
+            badge: 'A안 · 감성 칵테일바',
+            name: '차이나타운 소이 나나 (Soi Nana) 힙한 바 투어',
+            desc: '아이콘시암에서 차로 12분! Teens of Thailand, Tep Bar 등 태국 전통주·진 칵테일 명소가 모인 레트로 핫플 골목.',
+            costPerPerson: 35000,
+            spot: { name: '차이나타운 소이 나나 바거리', lat: 13.7393, lng: 100.5136, emoji: '🍸' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Teens of Thailand Soi Nana Chinatown Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 차이나타운 소이나나 칵테일바 추천 후기') }
+            ]
+          },
+          {
+            id: 'khaosan',
+            badge: 'B안 · 광란의 길거리 맥주',
+            name: '카오산 로드 (Khao San Road) 맥주 & 클럽',
+            desc: '아이콘시암에서 차로 15분! 전 세계 여행자들과 어우러져 버킷 칵테일·생맥주 마시며 신나게 놀기 최고.',
+            costPerPerson: 25000,
+            spot: { name: '카오산 로드', lat: 13.7589, lng: 100.4974, emoji: '🎉' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Khao San Road Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 카오산로드 밤 술집 클럽 추천') }
+            ]
+          },
+          {
+            id: 'asiatique',
+            badge: 'C안 · 여유로운 강변 펍',
+            name: '아시아티크 (Asiatique) 강변 야시장 & 라이브펍',
+            desc: '관람차 야경 보며 강바람 맞고 편하게 맥주 한 잔! 라마다 메남 호텔 선택 시 도보 5분 컷으로 동선 끝판왕.',
+            costPerPerson: 25000,
+            spot: { name: '아시아티크 더 리버프런트', lat: 13.7045, lng: 100.5034, emoji: '🎡' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Asiatique The Riverfront Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 아시아티크 야시장 펍 맛집 후기') }
+            ]
+          }
+        ]
+      },
+
+      // ===================== DAY 3 (일) =====================
+      {
+        id: 'd3_swim_spa',
+        day: 3,
+        type: 'fixed',
+        time: '10:00 ~ 16:30',
+        icon: '💆‍♀️',
+        title: '해장 쌀국수 + 호텔 수영장 2차 물놀이 + 오후 90분 전신 마사지',
+        desc: '어젯밤 술기운을 수영과 시원한 타이 마사지(헬스랜드·렛츠릴렉스 등, 1인 약 2.5~3.5만 원)로 싹 풀고 일요일 밤 출격 준비!',
+        costPerPerson: 40000
+      },
+      {
+        id: 'd3_rooftop',
+        day: 3,
+        type: 'choice',
+        time: '17:30 ~ 19:30',
+        title: '🌇 [선택] 방콕 선셋 & 야경 루프탑 바 (1차)',
+        subtitle: '드레스코드 주의(슬리퍼·민소매·운동반바지 금지) + 실물 여권 꼭 챙기세요!',
+        options: [
+          {
+            id: 'tichuca',
+            badge: 'A안 · 방콕 1등 핫플',
+            name: '티츄카 (Tichuca) 루프탑 바 (통로)',
+            desc: '빛나는 거대 해파리 나무가 상징! ★일요일은 17~19시 테이블 예약 가능(금·토 불가)★이라 오늘 가는 게 신의 한 수!',
+            costPerPerson: 30000,
+            spot: { name: '티츄카 루프탑 바 (T-One 46층)', lat: 13.7219, lng: 100.5797, emoji: '🪼' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Tichuca Rooftop Bar Bangkok') },
+              { label: '예약·후기 ↗', url: gSearchUrl('방콕 티츄카 루프탑바 예약 복장 웨이팅 후기') }
+            ]
+          },
+          {
+            id: 'vertigo',
+            badge: 'B안 · 61층 압도적 야경',
+            name: '반얀트리 문 바 (Vertigo & Moon Bar)',
+            desc: '사톤 61층 완전 개방형 360도 파노라마 뷰! 로맨틱한 커플 기념샷과 고급 칵테일 분위기 원할 때 추천.',
+            costPerPerson: 42000,
+            spot: { name: '반얀트리 문 바 (61층)', lat: 13.7235, lng: 100.5398, emoji: '🌙' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Vertigo and Moon Bar Banyan Tree Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 반얀트리 문바 루프탑 복장 가격 후기') }
+            ]
+          },
+          {
+            id: 'octave',
+            badge: 'C안 · 해피아워 가성비',
+            name: '옥타브 (Octave) 루프탑 라운지 (통로 메리어트)',
+            desc: '45~49층 360도 시티뷰 + 17:00~19:00 해피아워(칵테일 1+1) 가성비 최강! 티츄카 바로 옆이라 동선도 완벽.',
+            costPerPerson: 24000,
+            spot: { name: '옥타브 루프탑 (메리어트 통로)', lat: 13.7231, lng: 100.5802, emoji: '🍹' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Octave Rooftop Lounge and Bar Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 옥타브 루프탑 해피아워 후기') }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'd3_night',
+        day: 3,
+        type: 'choice',
+        time: '20:00 ~ 00:30',
+        title: '🍻 [선택] 일요일 밤 저녁 야시장 & 2차 술자리',
+        subtitle: '방콕의 마지막 밤! 배 터지게 먹고 한 잔 더 기울이는 코스',
+        options: [
+          {
+            id: 'joddfairs',
+            badge: 'A안 · 랭쎕 + 야시장 맥주',
+            name: '쩟페어 (Jodd Fairs) 라차다 야시장 → 통로 2차',
+            desc: 'MRT 문화센터역 인근 신상 쩟페어 라차다! 랭쎕(매운 등뼈찜)·새우구이·생맥주 먹고 통로 바에서 마무리.',
+            costPerPerson: 35000,
+            spot: { name: '쩟페어 라차다 야시장', lat: 13.7662, lng: 100.5695, emoji: '🍖' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Jodd Fairs Ratchada Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 쩟페어 라차다 야시장 먹거리 랭쎕 후기') }
+            ]
+          },
+          {
+            id: 'thonglor_jazz',
+            badge: 'B안 · 통로 힙플 올인',
+            name: '통로 로컬 맛집 + 스피크이지/재즈바 (Iron Fairies 등)',
+            desc: '이동 최소화! 통로 유명 태국 음식점(쑥훔빗55·반 아이스 등)에서 저녁 먹고 감성 재즈바/스피크이지 바 투어.',
+            costPerPerson: 40000,
+            spot: { name: '통로 스피크이지 · 재즈바', lat: 13.7361, lng: 100.5829, emoji: '🎷' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Thonglor Soi 10 Bangkok nightlife') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 통로 스피크이지바 재즈바 추천') }
+            ]
+          },
+          {
+            id: 'banthatthong',
+            badge: 'C안 · 요즘 방콕 1등 먹자골목',
+            name: '반탓텅 로드 (Banthat Thong) 현지 야식 & 펍',
+            desc: '요즘 현지인·여행객이 가장 열광하는 방콕 최강 미식 거리! 쩨오 쭐라(마마라면)·누엥놈누아·로컬 포차 투어.',
+            costPerPerson: 30000,
+            spot: { name: '반탓텅 로드 먹자골목', lat: 13.7438, lng: 100.5230, emoji: '🍜' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Banthat Thong Road Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 반탓텅 로드 맛집 술집 추천 후기') }
+            ]
+          }
+        ]
+      },
+
+      // ===================== DAY 4 (월 ~ 화 새벽) =====================
+      {
+        id: 'd4_checkout',
+        day: 4,
+        type: 'fixed',
+        time: '09:30 ~ 12:00',
+        icon: '🧳',
+        title: '마지막 아침 수영 → 12:00 체크아웃 & 호텔 컨시어지 짐 보관',
+        desc: '체크아웃 후 큰 캐리어는 호텔에 무료 보관하고 가벼운 몸으로 마지막 쇼핑과 마사지를 즐깁니다.',
+        costPerPerson: 0
+      },
+      {
+        id: 'd4_shopping',
+        day: 4,
+        type: 'choice',
+        time: '12:30 ~ 15:30',
+        title: '🛒 [선택] 마지막 기념품 쇼핑 & 로컬 점심',
+        subtitle: '지인 선물(야돔·망고젤리·김과자·타이티) 털고 맛있는 마지막 식사!',
+        options: [
+          {
+            id: 'terminal21',
+            badge: 'A안 · 가성비 식사+쇼핑',
+            name: '터미널 21 아속 (피어21 푸드코트 + 고메마켓)',
+            desc: 'BTS 아속역 직결! 5층 피어21에서 2~3천 원대 초가성비 로컬 식사 후 지하 고메마켓에서 기념품 깔끔하게 쇼핑.',
+            costPerPerson: 25000,
+            spot: { name: '터미널 21 아속', lat: 13.7377, lng: 100.5603, emoji: '🛒' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Terminal 21 Asok Bangkok') },
+              { label: '쇼핑 리스트 ↗', url: gSearchUrl('방콕 터미널21 고메마켓 쇼핑리스트 피어21') }
+            ]
+          },
+          {
+            id: 'bigc',
+            badge: 'B안 · 대량 쇼핑 최저가',
+            name: '빅씨 마트 라차담리 (Big C Supercenter)',
+            desc: '센트럴월드 맞은편! 방콕에서 기념품·과자·소스를 가장 싸고 다양하게 살 수 있는 대형마트 + 센트럴월드 구경.',
+            costPerPerson: 30000,
+            spot: { name: '빅씨 마트 라차담리', lat: 13.7471, lng: 100.5405, emoji: '🛍️' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Big C Supercenter Ratchadamri Bangkok') },
+              { label: '쇼핑 리스트 ↗', url: gSearchUrl('방콕 빅씨마트 라차담리 필수 쇼핑리스트') }
+            ]
+          },
+          {
+            id: 'emsphere',
+            badge: 'C안 · 트렌디 신상 몰',
+            name: '엠스피어 (EMSPHERE) 프롬퐁 핫플 쇼핑 & 맛집',
+            desc: '통로 바로 옆 프롬퐁역 직결! 감각적인 디저트·버터베어·로컬 브랜드·고메마켓이 한곳에 모인 방콕 최신 핫플.',
+            costPerPerson: 35000,
+            spot: { name: '엠스피어 (EMSPHERE)', lat: 13.7320, lng: 100.5665, emoji: '✨' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('EMSPHERE Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 엠스피어 맛집 쇼핑 후기') }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'd4_depart_strategy',
+        day: 4,
+        type: 'choice',
+        time: '16:00 ~ 20:00',
+        title: '🚿 [선택] 출국 전 샤워·마사지 & 수완나품 공항 이동 전략',
+        subtitle: '★주의: 월요일 17~19시는 방콕 최악의 퇴근 정체! 22:50 비행기라 20:00까지 공항 도착 필수',
+        options: [
+          {
+            id: 'spa_arl',
+            badge: 'A안 · 막힘 ZERO 최강 추천',
+            name: '아로마 스파(샤워 포함) + 공항철도 ARL 마까산역 → 공항 25분',
+            desc: '16~18시 스파에서 마사지+샤워로 개운하게 씻고, 호텔 짐 픽업 후 마까산역에서 공항철도(45바트)로 정체 없이 25분 컷!',
+            costPerPerson: 42000,
+            spot: { name: 'ARL 마까산역 (공항철도 환승)', lat: 13.7510, lng: 100.5612, emoji: '🚄' },
+            links: [
+              { label: '마까산역 위치 ↗', url: gMapUrl('Airport Rail Link Makkasan Station Bangkok') },
+              { label: '샤워 스파 추천 ↗', url: gSearchUrl('방콕 출국전 샤워 마사지 아속 통로 추천') }
+            ]
+          },
+          {
+            id: 'spa_grab_early',
+            badge: 'B안 · 짐 편하게 택시 직행',
+            name: '15:30~17:30 스파 샤워 → 18:15 그랩으로 여유 있게 공항 직행',
+            desc: '캐리어가 무겁다면 정체 피크 고려해 18:15에 여유 있게 그랩 탑승! 공항 일찍 도착해 푸드코트(매직푸드포인트)·면세점 여유 즐기기.',
+            costPerPerson: 48000,
+            spot: { name: '수완나품 공항 출국장', lat: 13.6900, lng: 100.7501, emoji: '🚕' },
+            links: [
+              { label: '공항 이동 팁 ↗', url: gSearchUrl('방콕 수완나품 공항 월요일 퇴근시간 그랩 소요시간') }
+            ]
+          },
+          {
+            id: 'onsen_lounge',
+            badge: 'C안 · 온천 목욕 후 출국',
+            name: '렛츠 릴렉스 온천 (통로) 목욕·사우나 → 19:00 고속도로 택시',
+            desc: '통로 그랜드센터포인트 55 건물 내 유명 온천에서 뜨끈하게 목욕+마사지까지 해결! (GCP55 숙박 시 동선 최강)',
+            costPerPerson: 45000,
+            spot: { name: '렛츠 릴렉스 온천 통로', lat: 13.7309, lng: 100.5833, emoji: '♨️' },
+            links: [
+              { label: '구글맵 ↗', url: gMapUrl('Let\'s Relax Onsen and Spa Thonglor Bangkok') },
+              { label: '사진·후기 ↗', url: gSearchUrl('방콕 렛츠릴렉스 온천 통로 출국전 후기') }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'd4_return_flight',
+        day: 4,
+        type: 'fixed',
+        time: '22:50 ~ 익일 06:05',
+        icon: '🛫',
+        title: '진에어 LJ2 방콕 출발 (2/1 월 22:50) → 인천공항 T2 도착 (2/2 화 06:05)',
+        desc: '비행시간 5시간 15분. 기내에서 푹 자고 화요일 새벽 6시 5분 인천공항 제2여객터미널(T2) 도착! (입국·짐 찾기 약 30~45분 소요)',
+        costPerPerson: 0
+      },
+      {
+        id: 'd4_bus_back',
+        day: 4,
+        type: 'choice',
+        time: '2/2(화) 06:30 ~ 07:30',
+        title: '🏠 [선택] 귀국 공항버스 (인천 T2 지하 1층 → 집)',
+        subtitle: '06:05 도착 → 06:40~07:20 사이 탑승 최적! T2 지하 1층(B1) 버스터미널 승차홈 확인',
+        options: [
+          {
+            id: 'dongtan_in',
+            badge: '동탄 귀가',
+            name: '동탄 8837번 공항리무진 (T2 B1층 38번홈)',
+            desc: '인천 T2 → 동탄1·동탄2·동탄역 약 1시간 40분. 추천 차편: 07:05 / 07:20 (티머니GO로 도착 직후 모바일 예매 추천)',
+            costPerPerson: 16200,
+            links: [
+              { label: 'T2 버스터미널 ↗', url: gMapUrl('인천국제공항 제2여객터미널 버스터미널') },
+              { label: '8837 T2 시간표 ↗', url: gSearchUrl('인천공항 제2터미널 동탄 8837 첫차 시간표 승차홈') }
+            ]
+          },
+          {
+            id: 'ori_in',
+            badge: '오리역 귀가',
+            name: '오리역 5400 / 5400-1번 리무진 (T2 B1층 39번홈)',
+            desc: '인천 T2 → 오리역 약 1시간 30분. 추천 차편: 06:30(수하물 빠를 때) 또는 07:15 (여유 있게 커피 한 잔 후 탑승)',
+            costPerPerson: 12900,
+            links: [
+              { label: 'T2 버스터미널 ↗', url: gMapUrl('인천국제공항 제2여객터미널 버스터미널') },
+              { label: '5400 T2 시간표 ↗', url: gSearchUrl('인천공항 제2터미널 오리역 5400 첫차 시간표 승차홈') }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // 방콕 핵심 대중교통 노선 (실제 주요역 좌표 기반)
+    const TRANSIT_LINES = {
+      arl: {
+        name: '공항철도 (Airport Rail Link)',
+        color: '#e11d48',
+        stations: [
+          { name: '수완나품 공항 (BKK)', lat: 13.6900, lng: 100.7501 },
+          { name: '랏끄라방', lat: 13.7277, lng: 100.7487 },
+          { name: '반탑창', lat: 13.7329, lng: 100.6914 },
+          { name: '후아막', lat: 13.7380, lng: 100.6454 },
+          { name: '람캄행', lat: 13.7429, lng: 100.6001 },
+          { name: '마까산 (MRT 환승)', lat: 13.7510, lng: 100.5612 },
+          { name: '라차프라롭', lat: 13.7551, lng: 100.5422 },
+          { name: '파야타이 (BTS 환승)', lat: 13.7567, lng: 100.5349 }
+        ]
+      },
+      btsSukhumvit: {
+        name: 'BTS 수쿰빗 라인 (연두색)',
+        color: '#16a34a',
+        stations: [
+          { name: '시암 (Siam)', lat: 13.7456, lng: 100.5341 },
+          { name: '칫롬 (빅씨/센트럴월드)', lat: 13.7441, lng: 100.5430 },
+          { name: '플런칫 (인디고)', lat: 13.7430, lng: 100.5489 },
+          { name: '나나 (소이11)', lat: 13.7405, lng: 100.5553 },
+          { name: '아속 (터미널21)', lat: 13.7370, lng: 100.5603 },
+          { name: '프롬퐁 (엠스피어)', lat: 13.7305, lng: 100.5697 },
+          { name: '통로 (티츄카/술집)', lat: 13.7243, lng: 100.5785 },
+          { name: '에까마이', lat: 13.7196, lng: 100.5852 },
+          { name: '프라카농', lat: 13.7152, lng: 100.5916 },
+          { name: '온눗 (인사이드 멜리아)', lat: 13.7059, lng: 100.6010 }
+        ]
+      },
+      btsSilom: {
+        name: 'BTS 실롬 라인 (청록색 · 강변 연결)',
+        color: '#0d9488',
+        stations: [
+          { name: '시암 (Siam)', lat: 13.7456, lng: 100.5341 },
+          { name: '살라댕 (실롬)', lat: 13.7285, lng: 100.5342 },
+          { name: '총논시 (마하나콘)', lat: 13.7238, lng: 100.5294 },
+          { name: '사판탁신 (강변 보트 환승)', lat: 13.7188, lng: 100.5141 },
+          { name: '크룽톤부리 (아이콘시암 골드라인)', lat: 13.7209, lng: 100.5028 }
+        ]
+      },
+      mrtBlue: {
+        name: 'MRT 블루라인 (지하철)',
+        color: '#4f46e5',
+        stations: [
+          { name: '타일랜드 문화센터 (쩟페어)', lat: 13.7659, lng: 100.5701 },
+          { name: '프라마9', lat: 13.7580, lng: 100.5653 },
+          { name: '펫부리 (공항철도 환승)', lat: 13.7491, lng: 100.5629 },
+          { name: '수쿰빗 (BTS 아속)', lat: 13.7376, lng: 100.5613 },
+          { name: '퀸 시리킷', lat: 13.7233, lng: 100.5597 },
+          { name: '룸피니 (애타스/반얀트리)', lat: 13.7256, lng: 100.5458 },
+          { name: '실롬', lat: 13.7294, lng: 100.5364 },
+          { name: '삼얀 (반탓텅)', lat: 13.7327, lng: 100.5297 },
+          { name: '후아람퐁', lat: 13.7376, lng: 100.5173 },
+          { name: '왓 망콘 (차이나타운)', lat: 13.7430, lng: 100.5094 },
+          { name: '사남차이 (왓포/왓아룬)', lat: 13.7443, lng: 100.4945 }
+        ]
+      },
+      cruiseRiver: {
+        name: '차오프라야 강 디너 크루즈 야경 항로 (아시아티크 ↔ 아이콘시암 ↔ 왓아룬 ↔ 라마8세 다리)',
+        color: '#f59e0b',
+        coords: [
+          [13.7045, 100.5022], // 아시아티크 앞
+          [13.7185, 100.5125], // 사판탁신
+          [13.7267, 100.5116], // 아이콘시암 피어
+          [13.7330, 100.5110], // 리버시티
+          [13.7385, 100.5015], // 메모리얼 브릿지
+          [13.7437, 100.4905], // ★ 왓 아룬 정면
+          [13.7515, 100.4895], // 왕궁 앞
+          [13.7600, 100.4910], // 핑클라오 다리
+          [13.7689, 100.4969]  // 라마 8세 다리
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. 애플리케이션 상태 (State)
+    // =========================================================================
+    const state = {
+      selectedHotelId: 'gcp55',
+      dayFilter: 'all', // 좌측 리스트 필터 ('all' | '1' | '2' | '3' | '4')
+      selections: {
+        d1_bus: 'dongtan_out',
+        d1_night: 'thonglor_pub',
+        d2_cruise: 'white_orchid',
+        d2_after: 'soinana',
+        d3_rooftop: 'tichuca',
+        d3_night: 'joddfairs',
+        d4_shopping: 'terminal21',
+        d4_depart_strategy: 'spa_arl',
+        d4_bus_back: 'dongtan_in'
+      },
+      transitVisible: {
+        arl: true,
+        bts: true,
+        mrt: true,
+        cruise: true
+      },
+      dayRoutesVisible: {
+        1: true,
+        2: true,
+        3: true,
+        4: true
+      },
+      mobileView: 'planner'
+    };
+
+    function getSelectedHotel() {
+      return HOTELS.find(h => h.id === state.selectedHotelId) || HOTELS[0];
+    }
+
+    function getSelectedOption(blockId) {
+      const block = SCHEDULE_BLOCKS.find(b => b.id === blockId);
+      if (!block || !block.options) return null;
+      const optId = state.selections[blockId];
+      return block.options.find(o => o.id === optId) || block.options[0];
+    }
+
+    // =========================================================================
+    // 4. 예산 계산기
+    // =========================================================================
+    function calculateBudget() {
+      const hotel = getSelectedHotel();
+      const hotelPerPerson = hotel.price3Nights / 2;
+
+      let activitiesPerPerson = 0;
+      let busPerPerson = 0;
+
+      SCHEDULE_BLOCKS.forEach(block => {
+        if (block.type === 'fixed') {
+          activitiesPerPerson += (block.costPerPerson || 0);
+        } else if (block.type === 'choice') {
+          const opt = getSelectedOption(block.id);
+          if (!opt) return;
+          if (block.id === 'd1_bus' || block.id === 'd4_bus_back') {
+            busPerPerson += (opt.costPerPerson || 0);
+          } else {
+            activitiesPerPerson += (opt.costPerPerson || 0);
+          }
+        }
+      });
+
+      // 기본 시내 이동/커피/간식 예비비 (1인 약 4만 원)
+      const miscPerPerson = 40000;
+      const totalPerPerson = hotelPerPerson + busPerPerson + activitiesPerPerson + miscPerPerson;
+
+      return {
+        hotelPerPerson,
+        busPerPerson,
+        activitiesPerPerson,
+        miscPerPerson,
+        totalPerPerson,
+        totalTwoPerson: totalPerPerson * 2
+      };
+    }
+
+    function updateHeaderBudget() {
+      const b = calculateBudget();
+      document.getElementById('header-per-person').textContent = `약 ${formatWon(b.totalPerPerson)}`;
+      document.getElementById('header-two-person').textContent = `(2인 약 ${formatWon(b.totalTwoPerson)})`;
+    }
+
+    // =========================================================================
+    // 5. 좌측 UI 렌더링 (호텔 카드 & 일차별 블록)
+    // =========================================================================
+    function renderHotels() {
+      const container = document.getElementById('hotel-list');
+      container.innerHTML = HOTELS.map(h => {
+        const isSelected = h.id === state.selectedHotelId;
+        const perNight = Math.round(h.price3Nights / 3);
+        return `
+          <div
+            data-hotel-id="${h.id}"
+            class="hotel-card option-card cursor-pointer rounded-xl border-2 p-3 flex flex-col justify-between ${
+              isSelected
+                ? 'border-blue-600 bg-blue-50/70 shadow-sm'
+                : 'border-slate-200 bg-white hover:border-slate-300'
+            }"
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+                  }">${h.grade}</span>
+                  <h3 class="text-sm font-extrabold text-slate-900 mt-1 leading-snug">${h.name}</h3>
+                  <div class="text-[11px] text-slate-500 font-medium">📍 ${h.area}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-xs font-extrabold text-blue-700">3박 ${(h.price3Nights / 10000).toFixed(1)}만</div>
+                  <div class="text-[10px] text-slate-400">1박 약 ${(perNight / 10000).toFixed(1)}만</div>
+                </div>
+              </div>
+              <div class="mt-2 space-y-1 text-[11px] text-slate-600">
+                <div>🏊 ${h.poolTag}</div>
+                <div>🍸 ${h.nightTag}</div>
+              </div>
+            </div>
+
+            <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1 flex-wrap">
+                <a href="${h.datedHotelUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                   title="2027.1.29~2.1(성인 2인) 날짜가 자동 입력된 구글 호텔 페이지 열기"
+                   class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">
+                  📅 1/29~2/1 요금·지도 ↗
+                </a>
+                <a href="${h.mapUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                   title="구글맵 위치 핀 열기"
+                   class="text-[11px] font-bold px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+                  맵 핀 ↗
+                </a>
+                <a href="${h.infoUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                   class="text-[11px] font-bold px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+                  후기 ↗
+                </a>
+              </div>
+              <span class="text-[11px] font-extrabold ${isSelected ? 'text-blue-600' : 'text-slate-400'}">
+                ${isSelected ? '✓ 선택됨' : '선택'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.hotel-card').forEach(el => {
+        el.addEventListener('click', () => {
+          state.selectedHotelId = el.getAttribute('data-hotel-id');
+          renderHotels();
+          renderItinerary();
+          updateHeaderBudget();
+          updateMap();
+          const h = getSelectedHotel();
+          showToast(`🏨 숙소가 [${h.name}]로 변경되었습니다.`);
+        });
+      });
+    }
+
+    function renderItinerary() {
+      const container = document.getElementById('itinerary-container');
+      const daysToRender = state.dayFilter === 'all' ? [1, 2, 3, 4] : [Number(state.dayFilter)];
+      const selectedHotel = getSelectedHotel();
+
+      container.innerHTML = daysToRender.map(dayNum => {
+        const meta = DAY_META[dayNum];
+        const blocks = SCHEDULE_BLOCKS.filter(b => b.day === dayNum);
+
+        const blocksHTML = blocks.map(block => {
+          if (block.type === 'fixed') {
+            const dynamicDesc = block.id === 'd2_swim'
+              ? `<b>[${selectedHotel.name}]</b> ${selectedHotel.poolTag}에서 한낮 물놀이! ${block.desc}`
+              : block.desc;
+
+            const linksHTML = block.links
+              ? `<div class="mt-2 flex flex-wrap gap-1.5">
+                  ${block.links.map(l => `
+                    <a href="${l.url}" target="_blank" rel="noopener noreferrer"
+                       class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                      ${l.label}
+                    </a>
+                  `).join('')}
+                 </div>`
+              : '';
+
+            return `
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex gap-3">
+                <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-lg shrink-0">
+                  ${block.icon}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-[11px] font-bold text-slate-400">${block.time}</span>
+                    ${block.costPerPerson > 0 ? `<span class="text-[11px] font-semibold text-slate-500">1인 약 ${formatWon(block.costPerPerson)}</span>` : ''}
+                  </div>
+                  <h4 class="text-sm font-extrabold text-slate-900 mt-0.5">${block.title}</h4>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">${dynamicDesc}</p>
+                  ${linksHTML}
+                </div>
+              </div>
+            `;
+          }
+
+          // 선택 블록 (A / B / C 조합 카드)
+          const selectedOptId = state.selections[block.id];
+          const optionsHTML = block.options.map(opt => {
+            const isSel = opt.id === selectedOptId;
+            return `
+              <div
+                data-block-id="${block.id}"
+                data-opt-id="${opt.id}"
+                class="choice-opt option-card cursor-pointer rounded-xl border-2 p-3 flex flex-col justify-between ${
+                  isSel
+                    ? 'border-amber-500 bg-amber-50/70 shadow-sm'
+                    : 'border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300'
+                }"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                      isSel ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'
+                    }">${opt.badge}</span>
+                    <span class="text-[11px] font-bold ${isSel ? 'text-amber-700' : 'text-slate-500'}">
+                      1인 약 ${formatWon(opt.costPerPerson)}
+                    </span>
+                  </div>
+                  <h5 class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1.5 leading-snug">${opt.name}</h5>
+                  <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${opt.desc}</p>
+                </div>
+
+                <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between gap-1 flex-wrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${(opt.links || []).map(l => `
+                      <a href="${l.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                         class="text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+                        ${l.label}
+                      </a>
+                    `).join('')}
+                  </div>
+                  <span class="text-[11px] font-extrabold ${isSel ? 'text-amber-600' : 'text-slate-400'}">
+                    ${isSel ? '✓ 선택' : '고르기'}
+                  </span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-3.5 sm:p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-extrabold text-amber-600">${block.time}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">블록 선택 가능</span>
+              </div>
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${block.title}</h4>
+              <p class="text-xs text-slate-500 mt-0.5 mb-3">${block.subtitle}</p>
+              <div class="grid grid-cols-1 ${block.options.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-2.5">
+                ${optionsHTML}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${meta.softBg}">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${meta.bgClass}"></span>
+                <h3 class="text-xs sm:text-sm font-extrabold">${meta.full}</h3>
+              </div>
+              <button data-focus-day="${dayNum}" class="focus-day-map-btn text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/80 hover:bg-white shadow-sm transition">
+                🗺️ 이 날 지도 보기
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${blocksHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 선택 카드 클릭 이벤트
+      container.querySelectorAll('.choice-opt').forEach(el => {
+        el.addEventListener('click', () => {
+          const blockId = el.getAttribute('data-block-id');
+          const optId = el.getAttribute('data-opt-id');
+          state.selections[blockId] = optId;
+          renderItinerary();
+          updateHeaderBudget();
+          updateMap();
+          const opt = getSelectedOption(blockId);
+          showToast(`✅ [${opt.name}] 선택 완료!`);
+          if (opt && opt.spot && mapInstance) {
+            mapInstance.panTo([opt.spot.lat, opt.spot.lng], { animate: true });
+          }
+        });
+      });
+
+      // "이 날 지도 보기" 버튼 이벤트
+      container.querySelectorAll('.focus-day-map-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.getAttribute('data-focus-day'));
+          [1, 2, 3, 4].forEach(num => {
+            state.dayRoutesVisible[num] = (num === d);
+          });
+          updateDayToggleUI();
+          updateMap();
+          if (window.innerWidth < 1024) {
+            setMobileView('map');
+          }
+          fitBoundsForDay(d);
+          showToast(`🗺️ ${DAY_META[d].name} 동선만 지도에 표시합니다.`);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. Leaflet 인터랙티브 지도 구축 및 레이어 관리
+    // =========================================================================
+    let mapInstance = null;
+    const layerGroups = {
+      arl: null,
+      bts: null,
+      mrt: null,
+      cruise: null,
+      fixedLandmarks: null,
+      dayLayers: { 1: null, 2: null, 3: null, 4: null }
+    };
+
+    function buildPopupHTML({
+      badge,
+      badgeBg = 'bg-slate-800',
+      title,
+      desc,
+      sub = '',
+      mapUrl = '',
+      mapLabel = '구글맵 ↗',
+      infoUrl = '',
+      infoLabel = '후기·정보 ↗'
+    }) {
+      return `
+        <div class="p-3 font-sans">
+          <span class="inline-block text-[10px] font-bold text-white px-2 py-0.5 rounded-full ${badgeBg}">${badge}</span>
+          <div class="text-sm font-extrabold text-slate-900 mt-1 leading-snug">${title}</div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${desc}</p>
+          ${sub ? `<div class="text-[11px] font-semibold text-amber-700 bg-amber-50 rounded-lg px-2 py-1 mt-1.5">${sub}</div>` : ''}
+          ${(mapUrl || infoUrl) ? `
+            <div class="mt-2.5 flex items-center gap-1.5">
+              ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center text-[11px] font-bold py-1.5 px-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">${mapLabel}</a>` : ''}
+              ${infoUrl ? `<a href="${infoUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center text-[11px] font-bold py-1.5 px-1.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 transition">${infoLabel}</a>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function createPinIcon({ emoji, bg, size = 34, label = '', labelClass = '', extraClass = '' }) {
+      const fontSize = Math.round(size * 0.48);
+      return L.divIcon({
+        className: 'custom-div-icon',
+        html: `
+          <div style="position:relative; width:${size}px; height:${size}px;">
+            <div class="custom-marker-pin ${extraClass}" style="width:${size}px; height:${size}px; background:${bg}; font-size:${fontSize}px;">
+              <span>${emoji}</span>
+            </div>
+            ${label ? `<div class="marker-label ${labelClass}">${label}</div>` : ''}
+          </div>
+        `,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+        popupAnchor: [0, -(size / 2 + 4)]
+      });
+    }
+
+    function initMap() {
+      mapInstance = L.map('map', {
+        center: [13.735, 100.555],
+        zoom: 12,
+        zoomControl: false
+      });
+
+      L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }).addTo(mapInstance);
+
+      layerGroups.arl = L.layerGroup().addTo(mapInstance);
+      layerGroups.bts = L.layerGroup().addTo(mapInstance);
+      layerGroups.mrt = L.layerGroup().addTo(mapInstance);
+      layerGroups.cruise = L.layerGroup().addTo(mapInstance);
+      layerGroups.fixedLandmarks = L.layerGroup().addTo(mapInstance);
+
+      [1, 2, 3, 4].forEach(d => {
+        layerGroups.dayLayers[d] = L.layerGroup().addTo(mapInstance);
+      });
+
+      drawStaticTransitLayers();
+    }
+
+    function drawStaticTransitLayers() {
+      // 1) 공항철도 ARL
+      const arlCoords = TRANSIT_LINES.arl.stations.map(s => [s.lat, s.lng]);
+      L.polyline(arlCoords, {
+        color: TRANSIT_LINES.arl.color,
+        weight: 4.5,
+        opacity: 0.85,
+        dashArray: '8, 6'
+      })
+        .bindPopup(buildPopupHTML({
+          badge: '공항철도 ARL',
+          badgeBg: 'bg-rose-600',
+          title: TRANSIT_LINES.arl.name,
+          desc: '수완나품 공항 ↔ 마까산역(25분) ↔ 파야타이역(30분). 월요일 17~19시 퇴근 정체 피할 때 최고!',
+          sub: '요금 약 35~45바트 (1인 약 1,500원)'
+        }))
+        .addTo(layerGroups.arl);
+
+      TRANSIT_LINES.arl.stations.forEach(st => {
+        L.circleMarker([st.lat, st.lng], {
+          radius: 4.5,
+          fillColor: '#ffffff',
+          color: TRANSIT_LINES.arl.color,
+          weight: 2.5,
+          fillOpacity: 1
+        })
+          .bindTooltip(`ARL ${st.name}`, { direction: 'top', offset: [0, -6] })
+          .addTo(layerGroups.arl);
+      });
+
+      // 2) BTS 수쿰빗 & 실롬 라인
+      [TRANSIT_LINES.btsSukhumvit, TRANSIT_LINES.btsSilom].forEach(line => {
+        const coords = line.stations.map(s => [s.lat, s.lng]);
+        L.polyline(coords, {
+          color: line.color,
+          weight: 4,
+          opacity: 0.85
+        })
+          .bindPopup(buildPopupHTML({
+            badge: 'BTS 지상철',
+            badgeBg: 'bg-emerald-600',
+            title: line.name,
+            desc: '방콕 지상철. 저녁 퇴근 시간 아속·통로·시암·강변 이동 시 택시보다 훨씬 빠릅니다.'
+          }))
+          .addTo(layerGroups.bts);
+
+        line.stations.forEach(st => {
+          L.circleMarker([st.lat, st.lng], {
+            radius: 4.5,
+            fillColor: '#ffffff',
+            color: line.color,
+            weight: 2.5,
+            fillOpacity: 1
+          })
+            .bindTooltip(`BTS ${st.name}`, { direction: 'top', offset: [0, -6] })
+            .addTo(layerGroups.bts);
+        });
+      });
+
+      // 3) MRT 블루라인
+      const mrtCoords = TRANSIT_LINES.mrtBlue.stations.map(s => [s.lat, s.lng]);
+      L.polyline(mrtCoords, {
+        color: TRANSIT_LINES.mrtBlue.color,
+        weight: 4,
+        opacity: 0.82
+      })
+        .bindPopup(buildPopupHTML({
+          badge: 'MRT 지하철',
+          badgeBg: 'bg-indigo-600',
+          title: TRANSIT_LINES.mrtBlue.name,
+          desc: '쩟페어 라차다 야시장, 차이나타운(왓망콘), 공항철도 환승(펫부리역)까지 막힘없이 연결합니다.',
+          sub: '비접촉식(EMV) 신용/체크카드 바로 태그 가능!'
+        }))
+        .addTo(layerGroups.mrt);
+
+      TRANSIT_LINES.mrtBlue.stations.forEach(st => {
+        L.circleMarker([st.lat, st.lng], {
+          radius: 4.5,
+          fillColor: '#ffffff',
+          color: TRANSIT_LINES.mrtBlue.color,
+          weight: 2.5,
+          fillOpacity: 1
+        })
+          .bindTooltip(`MRT ${st.name}`, { direction: 'top', offset: [0, -6] })
+          .addTo(layerGroups.mrt);
+      });
+
+      // 4) 차오프라야 디너 크루즈 야경 항로
+      L.polyline(TRANSIT_LINES.cruiseRiver.coords, {
+        color: TRANSIT_LINES.cruiseRiver.color,
+        weight: 5.5,
+        opacity: 0.9,
+        dashArray: '12, 8'
+      })
+        .bindPopup(buildPopupHTML({
+          badge: '차오프라야 디너 크루즈',
+          badgeBg: 'bg-amber-500',
+          title: '황금빛 야경 유람선 항로',
+          desc: TRANSIT_LINES.cruiseRiver.name,
+          sub: '19:30 승선 → 왓 아룬 정면 통과(20:15 전후) → 21:30 하선'
+        }))
+        .addTo(layerGroups.cruise);
+    }
+
+    // 선택 상태에 맞춰 마커 & Day 1~4 독립 동선 레이어 업데이트
+    function updateMap() {
+      if (!mapInstance) return;
+
+      const hotel = getSelectedHotel();
+
+      // A. 고정 랜드마크 (공항, 왓 아룬, 선택된 숙소)
+      layerGroups.fixedLandmarks.clearLayers();
+
+      // 수완나품 공항 핀
+      L.marker([LANDMARKS.airport.lat, LANDMARKS.airport.lng], {
+        icon: createPinIcon({ emoji: '✈️', bg: '#0f172a', size: 36, label: '수완나품 공항' })
+      })
+        .bindPopup(buildPopupHTML({
+          badge: '진에어 LJ1 / LJ2',
+          badgeBg: 'bg-slate-900',
+          title: LANDMARKS.airport.name,
+          desc: LANDMARKS.airport.desc,
+          mapUrl: LANDMARKS.airport.mapUrl,
+          infoUrl: LANDMARKS.airport.infoUrl
+        }))
+        .addTo(layerGroups.fixedLandmarks);
+
+      // 왓 아룬 (황금빛 반짝임 핀)
+      L.marker([LANDMARKS.watArun.lat, LANDMARKS.watArun.lng], {
+        icon: createPinIcon({
+          emoji: '✨',
+          bg: 'linear-gradient(135deg, #d97706, #fbbf24)',
+          size: 40,
+          label: '★ 왓 아룬 야경',
+          labelClass: 'marker-label-gold',
+          extraClass: 'wat-arun-glow'
+        }),
+        zIndexOffset: 900
+      })
+        .bindPopup(buildPopupHTML({
+          badge: '와이프 필수 미션',
+          badgeBg: 'bg-amber-500',
+          title: LANDMARKS.watArun.name,
+          desc: LANDMARKS.watArun.desc,
+          sub: '디너 크루즈 야외 갑판에서 가장 예쁘게 보입니다!',
+          mapUrl: LANDMARKS.watArun.mapUrl,
+          infoUrl: LANDMARKS.watArun.infoUrl
+        }))
+        .addTo(layerGroups.fixedLandmarks);
+
+      // 선택된 3연박 호텔 핀 (날짜 자동적용 구글 호텔 링크 연결)
+      L.marker([hotel.lat, hotel.lng], {
+        icon: createPinIcon({
+          emoji: '🏨',
+          bg: '#2563eb',
+          size: 38,
+          label: `내 숙소 · ${hotel.area.split(' ')[0]}`,
+          labelClass: 'marker-label-hotel'
+        }),
+        zIndexOffset: 1000
+      })
+        .bindPopup(buildPopupHTML({
+          badge: '내 3연박 숙소 (1/29~2/1)',
+          badgeBg: 'bg-blue-600',
+          title: hotel.name,
+          desc: `${hotel.poolTag} / ${hotel.nightTag}`,
+          sub: `3박 약 ${formatWon(hotel.price3Nights)} (1박 약 ${formatWon(hotel.price3Nights / 3)})`,
+          mapUrl: hotel.datedHotelUrl,
+          mapLabel: '📅 1/29~2/1 요금 ↗',
+          infoUrl: hotel.mapUrl,
+          infoLabel: '구글맵 핀 ↗'
+        }))
+        .addTo(layerGroups.fixedLandmarks);
+
+      // B. Day 1~4 각각의 스팟 & 동선 경로 생성
+      const d1Night = getSelectedOption('d1_night');
+      const d2Iconsiam = SCHEDULE_BLOCKS.find(b => b.id === 'd2_iconsiam');
+      const d2Cruise = getSelectedOption('d2_cruise');
+      const d2After = getSelectedOption('d2_after');
+      const d3Rooftop = getSelectedOption('d3_rooftop');
+      const d3Night = getSelectedOption('d3_night');
+      const d4Shopping = getSelectedOption('d4_shopping');
+      const d4Depart = getSelectedOption('d4_depart_strategy');
+
+      const dayPlans = {
+        1: {
+          coords: [
+            [LANDMARKS.airport.lat, LANDMARKS.airport.lng],
+            [hotel.lat, hotel.lng],
+            ...(d1Night && d1Night.spot ? [[d1Night.spot.lat, d1Night.spot.lng]] : [])
+          ],
+          markers: [
+            ...(d1Night && d1Night.spot ? [{
+              spot: d1Night.spot,
+              badge: 'D1 금 · 전야제',
+              title: d1Night.name,
+              desc: d1Night.desc,
+              links: d1Night.links
+            }] : [])
+          ]
+        },
+        2: {
+          coords: [
+            [hotel.lat, hotel.lng],
+            [d2Iconsiam.spot.lat, d2Iconsiam.spot.lng],
+            [LANDMARKS.watArun.lat, LANDMARKS.watArun.lng],
+            ...(d2After && d2After.spot ? [[d2After.spot.lat, d2After.spot.lng]] : []),
+            [hotel.lat, hotel.lng]
+          ],
+          markers: [
+            {
+              spot: d2Iconsiam.spot,
+              badge: 'D2 토 · 크루즈 승선',
+              title: `${d2Iconsiam.spot.name} (${d2Cruise.name})`,
+              desc: d2Cruise.desc,
+              links: d2Cruise.links
+            },
+            ...(d2After && d2After.spot ? [{
+              spot: d2After.spot,
+              badge: 'D2 토 · 2차 술자리',
+              title: d2After.name,
+              desc: d2After.desc,
+              links: d2After.links
+            }] : [])
+          ]
+        },
+        3: {
+          coords: [
+            [hotel.lat, hotel.lng],
+            ...(d3Rooftop && d3Rooftop.spot ? [[d3Rooftop.spot.lat, d3Rooftop.spot.lng]] : []),
+            ...(d3Night && d3Night.spot ? [[d3Night.spot.lat, d3Night.spot.lng]] : []),
+            [hotel.lat, hotel.lng]
+          ],
+          markers: [
+            ...(d3Rooftop && d3Rooftop.spot ? [{
+              spot: d3Rooftop.spot,
+              badge: 'D3 일 · 선셋 루프탑',
+              title: d3Rooftop.name,
+              desc: d3Rooftop.desc,
+              links: d3Rooftop.links
+            }] : []),
+            ...(d3Night && d3Night.spot ? [{
+              spot: d3Night.spot,
+              badge: 'D3 일 · 야시장/2차',
+              title: d3Night.name,
+              desc: d3Night.desc,
+              links: d3Night.links
+            }] : [])
+          ]
+        },
+        4: {
+          coords: [
+            [hotel.lat, hotel.lng],
+            ...(d4Shopping && d4Shopping.spot ? [[d4Shopping.spot.lat, d4Shopping.spot.lng]] : []),
+            ...(d4Depart && d4Depart.spot ? [[d4Depart.spot.lat, d4Depart.spot.lng]] : []),
+            [LANDMARKS.airport.lat, LANDMARKS.airport.lng]
+          ],
+          markers: [
+            ...(d4Shopping && d4Shopping.spot ? [{
+              spot: d4Shopping.spot,
+              badge: 'D4 월 · 기념품 쇼핑',
+              title: d4Shopping.name,
+              desc: d4Shopping.desc,
+              links: d4Shopping.links
+            }] : []),
+            ...(d4Depart && d4Depart.spot && d4Depart.id !== 'spa_grab_early' ? [{
+              spot: d4Depart.spot,
+              badge: 'D4 월 · 출국 전 스파/이동',
+              title: d4Depart.name,
+              desc: d4Depart.desc,
+              links: d4Depart.links
+            }] : [])
+          ]
+        }
+      };
+
+      [1, 2, 3, 4].forEach(d => {
+        const group = layerGroups.dayLayers[d];
+        group.clearLayers();
+        const meta = DAY_META[d];
+        const plan = dayPlans[d];
+
+        if (plan.coords.length >= 2) {
+          L.polyline(plan.coords, {
+            color: meta.color,
+            weight: 3.5,
+            opacity: 0.78,
+            dashArray: d === 1 || d === 4 ? '6, 6' : null
+          }).addTo(group);
+        }
+
+        plan.markers.forEach(m => {
+          const mapLink = m.links && m.links[0] ? m.links[0].url : gMapUrl(m.spot.name);
+          const infoLink = m.links && m.links[1] ? m.links[1].url : gSearchUrl(m.title);
+
+          L.marker([m.spot.lat, m.spot.lng], {
+            icon: createPinIcon({
+              emoji: m.spot.emoji,
+              bg: meta.color,
+              size: 32,
+              label: `${meta.name.split(' ')[0]} ${m.spot.name}`
+            })
+          })
+            .bindPopup(buildPopupHTML({
+              badge: m.badge,
+              badgeBg: meta.bgClass,
+              title: m.title,
+              desc: m.desc,
+              mapUrl: mapLink,
+              infoUrl: infoLink
+            }))
+            .addTo(group);
+        });
+
+        // ON/OFF 상태 반영
+        if (state.dayRoutesVisible[d]) {
+          if (!mapInstance.hasLayer(group)) group.addTo(mapInstance);
+        } else {
+          if (mapInstance.hasLayer(group)) mapInstance.removeLayer(group);
+        }
+      });
+
+      // 교통 노선 ON/OFF 상태 반영
+      ['arl', 'bts', 'mrt', 'cruise'].forEach(key => {
+        const grp = layerGroups[key];
+        if (state.transitVisible[key]) {
+          if (!mapInstance.hasLayer(grp)) grp.addTo(mapInstance);
+        } else {
+          if (mapInstance.hasLayer(grp)) mapInstance.removeLayer(grp);
+        }
+      });
+    }
+
+    function fitBoundsForDay(dayNum) {
+      if (!mapInstance) return;
+      const group = layerGroups.dayLayers[dayNum];
+      const hotel = getSelectedHotel();
+      const points = [[hotel.lat, hotel.lng]];
+      group.eachLayer(l => {
+        if (l.getLatLng) points.push([l.getLatLng().lat, l.getLatLng().lng]);
+        if (l.getLatLngs) {
+          l.getLatLngs().forEach(ll => points.push([ll.lat, ll.lng]));
+        }
+      });
+      if (points.length > 1) {
+        mapInstance.fitBounds(points, { padding: [70, 70], maxZoom: 14 });
+      }
+    }
+
+    function applyZoomPreset(preset) {
+      if (!mapInstance) return;
+      if (preset === 'all') {
+        mapInstance.fitBounds([[13.68, 100.48], [13.775, 100.76]], { padding: [50, 50] });
+      } else if (preset === 'city') {
+        mapInstance.setView([13.735, 100.545], 13, { animate: true });
+      } else if (preset === 'river') {
+        mapInstance.setView([13.733, 100.503], 14, { animate: true });
+      } else if (preset === 'sukhumvit') {
+        mapInstance.setView([13.731, 100.575], 14, { animate: true });
+      }
+    }
+
+    // =========================================================================
+    // 7. 컨트롤 UI 동기화 (Day ON/OFF, 교통 토글, 모바일 탭)
+    // =========================================================================
+    function updateDayToggleUI() {
+      document.querySelectorAll('.day-toggle-btn').forEach(btn => {
+        const d = Number(btn.getAttribute('data-day-toggle'));
+        const active = state.dayRoutesVisible[d];
+        const meta = DAY_META[d];
+        btn.className = `day-toggle-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+          active
+            ? `${meta.bgClass} text-white shadow-sm`
+            : 'bg-slate-100 text-slate-400 line-through'
+        }`;
+      });
+    }
+
+    function updateTransitUI() {
+      const colorMap = {
+        arl: 'bg-rose-600 text-white',
+        bts: 'bg-emerald-600 text-white',
+        mrt: 'bg-indigo-600 text-white',
+        cruise: 'bg-amber-500 text-white'
+      };
+      document.querySelectorAll('.transit-btn').forEach(btn => {
+        const key = btn.getAttribute('data-transit');
+        const active = state.transitVisible[key];
+        btn.className = `transit-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${
+          active ? colorMap[key] : 'bg-slate-100 text-slate-400'
+        }`;
+      });
+    }
+
+    function setMobileView(view) {
+      state.mobileView = view;
+      const plannerPanel = document.getElementById('planner-panel');
+      const mapPanel = document.getElementById('map-panel');
+      const tabPlanner = document.getElementById('mob-tab-planner');
+      const tabMap = document.getElementById('mob-tab-map');
+
+      if (window.innerWidth >= 1024) {
+        plannerPanel.classList.remove('hidden');
+        mapPanel.classList.remove('hidden');
+        mapPanel.classList.add('flex');
+        if (mapInstance) setTimeout(() => mapInstance.invalidateSize(), 100);
+        return;
+      }
+
+      if (view === 'planner') {
+        plannerPanel.classList.remove('hidden');
+        mapPanel.classList.add('hidden');
+        mapPanel.classList.remove('flex');
+        tabPlanner.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition';
+        tabMap.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 transition';
+      } else {
+        plannerPanel.classList.add('hidden');
+        mapPanel.classList.remove('hidden');
+        mapPanel.classList.add('flex');
+        tabMap.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition';
+        tabPlanner.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 transition';
+        if (mapInstance) {
+          setTimeout(() => {
+            mapInstance.invalidateSize();
+          }, 120);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. 요약 모달 & 카톡 공유용 텍스트 생성
+    // =========================================================================
+    function buildSummaryPlainText() {
+      const hotel = getSelectedHotel();
+      const b = calculateBudget();
+      const busOut = getSelectedOption('d1_bus');
+      const d1Night = getSelectedOption('d1_night');
+      const d2Cruise = getSelectedOption('d2_cruise');
+      const d2After = getSelectedOption('d2_after');
+      const d3Rooftop = getSelectedOption('d3_rooftop');
+      const d3Night = getSelectedOption('d3_night');
+      const d4Shopping = getSelectedOption('d4_shopping');
+      const d4Depart = getSelectedOption('d4_depart_strategy');
+      const busBack = getSelectedOption('d4_bus_back');
+
+      return [
+        '🇹🇭 [방콕 3박 5일 커플 여행 조합 요약]',
+        '✈️ 항공: 진에어 LJ1 (1/29 금 17:20 인천T2→21:35 방콕) / LJ2 (2/1 월 22:50→2/2 화 06:05 인천T2)',
+        `🏨 3연박 숙소: ${hotel.name} (${hotel.area}) - 3박 약 ${formatWon(hotel.price3Nights)}`,
+        `🔗 숙소(1/29~2/1 조회): ${hotel.datedHotelUrl}`,
+        '',
+        '📅 [1일차 · 1/29 금]',
+        `• 공항버스(갈 때): ${busOut.name}`,
+        '• 21:35 수완나품 도착 → 그랩/볼트로 호텔 체크인',
+        `• 밤 전야제: ${d1Night.name}`,
+        '',
+        '📅 [2일차 · 1/30 토 - 크루즈 데이]',
+        `• 낮: ${hotel.name} 수영장 물놀이 & 풀사이드 맥주`,
+        '• 오후: 아이콘시암 쑥시암 구경 & 크루즈 티켓팅',
+        `• 19:30 디너 크루즈(왓 아룬 야경): ${d2Cruise.name}`,
+        `• 밤 2차 술자리: ${d2After.name}`,
+        '',
+        '📅 [3일차 · 1/31 일 - 루프탑·핫플 데이]',
+        '• 낮: 해장 쌀국수 + 호텔 수영장 2차 물놀이 + 90분 전신 마사지',
+        `• 17:30 선셋 루프탑: ${d3Rooftop.name}`,
+        `• 밤 야시장 & 2차: ${d3Night.name}`,
+        '',
+        '📅 [4일차 · 2/1 월 ~ 2/2 화 새벽 귀국]',
+        '• 오전: 마지막 수영 → 12:00 체크아웃 & 짐 보관',
+        `• 쇼핑: ${d4Shopping.name}`,
+        `• 출국 전 스파 & 공항 이동: ${d4Depart.name}`,
+        '• 22:50 진에어 LJ2 탑승 → 2/2(화) 06:05 인천 T2 도착',
+        `• 공항버스(올 때): ${busBack.name}`,
+        '',
+        '💰 [예상 경비 (항공권 제외)]',
+        `• 1인 약 ${formatWon(b.totalPerPerson)} (2인 합계 약 ${formatWon(b.totalTwoPerson)})`,
+        `  - 숙소(1인): 약 ${formatWon(b.hotelPerPerson)} / 왕복 공항버스: ${formatWon(b.busPerPerson)}`,
+        `  - 식사·크루즈·술자리·스파·교통: 약 ${formatWon(b.activitiesPerPerson + b.miscPerPerson)}`
+      ].join('\n');
+    }
+
+    function openSummaryModal() {
+      const hotel = getSelectedHotel();
+      const b = calculateBudget();
+      const items = [
+        { label: '✈️ 항공편', value: '진에어 LJ1 (1/29 17:20→21:35) / LJ2 (2/1 22:50→2/2 06:05)' },
+        {
+          label: '🏨 3연박 숙소',
+          value: `${hotel.name} (${hotel.area}) · 3박 약 ${formatWon(hotel.price3Nights)}`,
+          link: hotel.datedHotelUrl,
+          linkLabel: '📅 1/29~2/1 요금 ↗'
+        },
+        { label: '🚌 갈 때 공항버스', value: getSelectedOption('d1_bus').name },
+        { label: '🍺 D1 금 전야제', value: getSelectedOption('d1_night').name },
+        { label: '✨ D2 토 디너 크루즈', value: getSelectedOption('d2_cruise').name },
+        { label: '🍸 D2 토 2차 술자리', value: getSelectedOption('d2_after').name },
+        { label: '🌇 D3 일 선셋 루프탑', value: getSelectedOption('d3_rooftop').name },
+        { label: '🍻 D3 일 야시장·2차', value: getSelectedOption('d3_night').name },
+        { label: '🛒 D4 월 쇼핑', value: getSelectedOption('d4_shopping').name },
+        { label: '🚿 D4 월 스파·공항이동', value: getSelectedOption('d4_depart_strategy').name },
+        { label: '🏠 올 때 공항버스', value: getSelectedOption('d4_bus_back').name }
+      ];
+
+      document.getElementById('summary-content').innerHTML = `
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-amber-800">항공권 제외 예상 총경비 (숙소 + 공항버스 + 선택일정 + 예비비)</div>
+            <div class="text-lg font-extrabold text-slate-900 mt-0.5">
+              1인 약 ${formatWon(b.totalPerPerson)}
+              <span class="text-sm font-semibold text-slate-500">(2인 약 ${formatWon(b.totalTwoPerson)})</span>
+            </div>
+          </div>
+          <div class="text-[11px] text-amber-900 bg-white/80 rounded-lg px-2.5 py-1.5 border border-amber-200/80">
+            숙소(1인) ${formatWon(b.hotelPerPerson)} · 버스 ${formatWon(b.busPerPerson)} · 현지 ${formatWon(b.activitiesPerPerson + b.miscPerPerson)}
+          </div>
+        </div>
+
+        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+          ${items.map(it => `
+            <div class="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 bg-white">
+              <span class="text-xs font-extrabold text-slate-500 shrink-0">${it.label}</span>
+              <div class="flex items-center gap-2 sm:justify-end flex-wrap">
+                <span class="text-xs sm:text-sm font-bold text-slate-900 sm:text-right">${it.value}</span>
+                ${it.link ? `<a href="${it.link}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">${it.linkLabel}</a>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      const modal = document.getElementById('summary-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSummaryModal() {
+      const modal = document.getElementById('summary-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 9. 전역 이벤트 바인딩 & 초기화
+    // =========================================================================
+    function renderAll() {
+      renderHotels();
+      renderItinerary();
+      updateHeaderBudget();
+      updateDayToggleUI();
+      updateTransitUI();
+      updateMap();
+    }
+
+    function bindGlobalEvents() {
+      // 좌측 Day 필터 탭
+      document.querySelectorAll('.day-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dayFilter = btn.getAttribute('data-day-filter');
+          document.querySelectorAll('.day-filter-btn').forEach(b => {
+            const active = b.getAttribute('data-day-filter') === state.dayFilter;
+            b.className = `day-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${
+              active ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+            }`;
+          });
+          renderItinerary();
+        });
+      });
+
+      // 지도 줌 프리셋 버튼
+      document.querySelectorAll('.zoom-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = btn.getAttribute('data-zoom');
+          document.querySelectorAll('.zoom-btn').forEach(b => {
+            const active = b.getAttribute('data-zoom') === preset;
+            b.className = `zoom-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${
+              active ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
+            }`;
+          });
+          applyZoomPreset(preset);
+        });
+      });
+
+      // 지도 교통 노선 토글
+      document.querySelectorAll('.transit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-transit');
+          state.transitVisible[key] = !state.transitVisible[key];
+          updateTransitUI();
+          updateMap();
+        });
+      });
+
+      // 지도 Day별 동선 ON/OFF 토글
+      document.querySelectorAll('.day-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.getAttribute('data-day-toggle'));
+          state.dayRoutesVisible[d] = !state.dayRoutesVisible[d];
+          updateDayToggleUI();
+          updateMap();
+        });
+      });
+
+      document.getElementById('btn-days-all-on').addEventListener('click', () => {
+        [1, 2, 3, 4].forEach(d => { state.dayRoutesVisible[d] = true; });
+        updateDayToggleUI();
+        updateMap();
+      });
+
+      document.getElementById('btn-days-all-off').addEventListener('click', () => {
+        [1, 2, 3, 4].forEach(d => { state.dayRoutesVisible[d] = false; });
+        updateDayToggleUI();
+        updateMap();
+      });
+
+      // 모바일 탭 전환
+      document.getElementById('mob-tab-planner').addEventListener('click', () => setMobileView('planner'));
+      document.getElementById('mob-tab-map').addEventListener('click', () => setMobileView('map'));
+      window.addEventListener('resize', () => setMobileView(state.mobileView));
+
+      // 요약 모달 & 복사
+      document.getElementById('btn-open-summary').addEventListener('click', openSummaryModal);
+      document.getElementById('btn-close-summary').addEventListener('click', closeSummaryModal);
+      document.getElementById('btn-close-summary-2').addEventListener('click', closeSummaryModal);
+      document.getElementById('summary-modal').addEventListener('click', e => {
+        if (e.target.id === 'summary-modal') closeSummaryModal();
+      });
+
+      document.getElementById('btn-copy-summary').addEventListener('click', () => {
+        const text = buildSummaryPlainText();
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('📋 카톡 공유용 일정표가 복사되었습니다!');
+        } catch (err) {
+          console.error('Copy failed:', err);
+          showToast('복사에 실패했습니다. 요약 내용을 직접 선택해 복사해 주세요.');
+        }
+      });
+    }
+
+    function bootstrapApp() {
+      if (window.__bkkPlannerInitialized) return;
+      window.__bkkPlannerInitialized = true;
+      initMap();
+      renderAll();
+      bindGlobalEvents();
+      setMobileView('planner');
+    }
+
+    if (document.readyState === 'complete') {
+      bootstrapApp();
+    } else {
+      window.addEventListener('load', bootstrapApp);
+    }
+  </script>
+
+  <script>
+    // ===== 보완판: 선택 저장 + 동선 경고 =====
+    (function(){
+      const KEY='bkk-planner-v2';
+      function save(){
+        try{
+          const prep={};
+          document.querySelectorAll('[data-prep]').forEach(c=>prep[c.dataset.prep]=c.checked);
+          localStorage.setItem(KEY, JSON.stringify({hotel:state.selectedHotelId, selections:state.selections, prep}));
+        }catch(e){}
+      }
+      function load(){
+        try{
+          const raw=localStorage.getItem(KEY); if(!raw) return false;
+          const d=JSON.parse(raw);
+          if(d.hotel && HOTELS.some(h=>h.id===d.hotel)) state.selectedHotelId=d.hotel;
+          if(d.selections) Object.keys(state.selections).forEach(k=>{ if(d.selections[k]) state.selections[k]=d.selections[k]; });
+          if(d.prep) document.querySelectorAll('[data-prep]').forEach(c=>{ c.checked=!!d.prep[c.dataset.prep]; });
+          return true;
+        }catch(e){ return false; }
+      }
+      function warnings(){
+        const el=document.getElementById('plan-warnings'); if(!el) return;
+        const h=getSelectedHotel(); const w=[];
+        const farFromRiver=['gcp55','innside','indigo'].includes(h.id);
+        if(farFromRiver) w.push(['D2 토','숙소에서 아이콘시암까지 토요일 오후 40~60분 걸릴 수 있어요. 수영 후 샤워까지 마치고 <b>15:30에는 출발</b>하세요. 16:30 도착으로 잡으면 크루즈 티켓 교환이 촉박해집니다.']);
+        if(h.id==='ramada') w.push(['D1·D3','강변 숙소라 크루즈 동선은 최고지만, 통로·티츄카 왕복은 차로 30~45분씩 잡아야 해요. D3 밤은 이동을 줄이는 조합이 편합니다.']);
+        if(h.id==='innside') w.push(['D1 금','온눗 숙소는 공항에서 가깝지만 첫날 밤 통로/소이11까지는 BTS 막차 시간을 확인하세요. 늦으면 그랩으로 돌아오는 게 안전합니다.']);
+        w.push(['D1 금','21:35 착륙 후 입국·수하물·이동까지 하면 체크인은 23시 전후가 현실적이에요. 첫날 2차까지 무리하지 말고, 숙소 근처에서 가볍게 끝내는 쪽을 권합니다.']);
+        if(state.selections.d3_rooftop==='tichuca' && state.selections.d3_night==='joddfairs')
+          w.push(['D3 일','티츄카(통로)에서 쩟페어 라차다까지 30~40분, 다시 숙소로 돌아오는 이동이 겹쳐요. 쩟페어를 갈 거면 루프탑을 짧게, 아니면 D3 밤을 통로 올인으로 바꾸는 게 덜 지칩니다.']);
+        if(state.selections.d2_after==='khaosan')
+          w.push(['D2 토','크루즈 하선 직후 카오산은 이동+혼잡이 커요. 다음 날 수영·마사지 일정이 있으니 귀가 그랩을 미리 잡아두세요.']);
+        if(state.selections.d4_depart_strategy==='spa_arl')
+          w.push(['D4 월','스파→호텔 짐 픽업→마까산역 동선에 캐리어 끌고 걷는 구간이 있어요. 짐이 많으면 스파를 마까산/아속 근처로 잡거나 B안(그랩 직행)이 낫습니다. 공항에는 20:00 도착을 목표로 하세요.']);
+        w.push(['D4 월','쇼핑한 액체류(소스·화장품)는 위탁수하물에 넣고, 마지막 날 가방 무게를 호텔에서 미리 재보세요. 진에어 위탁 한도는 예약 등급별로 확인이 필요합니다.']);
+        el.innerHTML=w.map(x=>'<div class="flex gap-2 bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs text-slate-700 leading-relaxed"><span class="shrink-0 font-extrabold text-amber-700">'+x[0]+'</span><span>'+x[1]+'</span></div>').join('');
+      }
+      function refresh(){ warnings(); save(); }
+      const had=load();
+      // 최초 렌더가 끝난 뒤 저장된 선택 반영
+      window.addEventListener('load', function(){
+        setTimeout(function(){
+          load();
+          if(typeof renderAll==='function') renderAll();
+          refresh();
+        }, 50);
+      });
+      document.addEventListener('click', function(e){
+        if(e.target.closest('.hotel-card')||e.target.closest('.choice-opt')) setTimeout(refresh,80);
+      });
+      document.addEventListener('change', function(e){
+        if(e.target.matches('[data-prep]')) save();
+      });
+      const reset=document.getElementById('btn-reset-plan');
+      if(reset) reset.addEventListener('click', function(){
+        try{localStorage.removeItem(KEY);}catch(e){}
+        location.reload();
+      });
+    })();
+  </script>
+
+  <script>
+    (function(){
+      function cash(){
+        var el=document.getElementById('cash-estimate'); if(!el||typeof state==='undefined') return;
+        var base=6000;
+        if(state.selections.d3_night==='joddfairs') base+=1500;
+        if(state.selections.d2_after==='khaosan') base+=1000;
+        if(state.selections.d1_night==='seven_chill') base-=500;
+        el.textContent='약 '+base.toLocaleString('ko-KR')+'~'+(base+3000).toLocaleString('ko-KR')+'바트';
+      }
+      window.addEventListener('load',function(){ setTimeout(cash,120); });
+      document.addEventListener('click',function(e){ if(e.target.closest('.choice-opt')) setTimeout(cash,120); });
+    })();
+  </script>
+<style>
+  .v4-tab-btn{flex:1;padding:.65rem .5rem;border-radius:.85rem;font-size:.8rem;font-weight:800;background:#e2e8f0;color:#475569;transition:all .15s}
+  .v4-tab-btn.active{background:#0f172a;color:#fff;box-shadow:0 4px 14px rgba(15,23,42,.25)}
+  .v4-pane{display:none;flex-direction:column;gap:1.25rem}
+  .v4-pane.active{display:flex}
+  #v4-pane-schedule>div.sticky{top:96px}
+  @media print{
+    header,#map-panel,.v4-tabbar{display:none!important}
+    #planner-panel{width:100%!important;overflow:visible!important}
+    .v4-pane{display:flex!important}
+    body{overflow:visible!important;height:auto!important}
+  }
+</style>
+<script>
+(function(){
+  var planner=document.getElementById('planner-panel');
+  if(!planner) return;
+  var children=Array.prototype.slice.call(planner.children);
+  var panes={schedule:[],checklist:[],money:[]};
+  children.forEach(function(el){
+    var t=el.textContent||'';
+    if(t.indexOf('환전·결제 전략')>-1) panes.money.push(el);
+    else if(t.indexOf('예약 체크리스트')>-1) panes.checklist.push(el);
+    else panes.schedule.push(el);
+  });
+  planner.innerHTML='';
+  planner.classList.remove('space-y-6');
+
+  var dday=Math.ceil((new Date('2027-01-29T17:20:00+09:00')-new Date())/86400000);
+  var bar=document.createElement('div');
+  bar.className='v4-tabbar sticky top-0 z-20 bg-slate-50/95 backdrop-blur pb-2';
+  bar.innerHTML=
+    '<div class="flex items-center justify-between gap-2 mb-2">'+
+      '<span class="text-xs font-extrabold text-slate-700">✈️ 출국까지 '+(dday>0?('D-'+dday):'여행 중/완료')+' <span class="font-semibold text-slate-400">2027.1.29</span></span>'+
+      '<span class="flex gap-1.5">'+
+        '<button id="v4-share" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700">🔗 조합 링크 복사</button>'+
+        '<button id="v4-print" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700">🖨️ 인쇄/PDF</button>'+
+      '</span>'+
+    '</div>'+
+    '<div class="flex gap-1.5">'+
+      '<button class="v4-tab-btn" data-v4tab="schedule">🧩 일정 조합</button>'+
+      '<button class="v4-tab-btn" data-v4tab="checklist">✅ 체크리스트 <span id="v4-progress-label"></span></button>'+
+      '<button class="v4-tab-btn" data-v4tab="money">💱 돈·규칙</button>'+
+    '</div>'+
+    '<div class="mt-2 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="v4-progress" class="h-full bg-emerald-500 rounded-full transition-all" style="width:0%"></div></div>';
+  planner.appendChild(bar);
+
+  var paneEls={};
+  ['schedule','checklist','money'].forEach(function(k){
+    var p=document.createElement('div');
+    p.className='v4-pane'; p.id='v4-pane-'+k;
+    panes[k].forEach(function(el){ p.appendChild(el); });
+    planner.appendChild(p); paneEls[k]=p;
+  });
+
+  // 돈 탭: 바트 계산기 추가
+  var calc=document.createElement('div');
+  calc.className='bg-white rounded-2xl border border-slate-200 shadow-sm p-4';
+  calc.innerHTML='<h3 class="text-sm font-extrabold text-slate-900">💱 바트 → 원화 빠른 계산</h3>'+
+    '<div class="flex items-center gap-2 mt-3 flex-wrap text-xs">'+
+    '<label class="font-bold text-slate-600">1바트 = <input id="v4-rate" type="number" step="0.1" value="41" class="w-20 px-2 py-1.5 border border-slate-300 rounded-lg font-bold"> 원</label>'+
+    '<span class="text-slate-400">(출발 전 실제 환율로 바꿔 입력, 자동 저장)</span></div>'+
+    '<div id="v4-calc-rows" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 text-xs"></div>';
+  paneEls.money.appendChild(calc);
+
+  function renderCalc(){
+    var rate=parseFloat(document.getElementById('v4-rate').value)||41;
+    try{localStorage.setItem('bkk-thb-rate',rate);}catch(e){}
+    var amounts=[20,50,100,300,500,1000,3000,6000,10000];
+    document.getElementById('v4-calc-rows').innerHTML=amounts.map(function(a){
+      return '<div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"><b>'+a.toLocaleString()+'바트</b><br><span class="text-slate-500">약 '+Math.round(a*rate).toLocaleString()+'원</span></div>';
+    }).join('');
+  }
+  try{var savedRate=localStorage.getItem('bkk-thb-rate'); if(savedRate) document.getElementById('v4-rate').value=savedRate;}catch(e){}
+  document.getElementById('v4-rate').addEventListener('input',renderCalc);
+  renderCalc();
+
+  function progress(){
+    var boxes=document.querySelectorAll('[data-prep]');
+    var done=0; boxes.forEach(function(c){ if(c.checked) done++; });
+    var pct=boxes.length?Math.round(done/boxes.length*100):0;
+    document.getElementById('v4-progress').style.width=pct+'%';
+    document.getElementById('v4-progress-label').textContent=done+'/'+boxes.length;
+  }
+  document.addEventListener('change',function(e){ if(e.target.matches('[data-prep]')) progress(); });
+  window.addEventListener('load',function(){ setTimeout(progress,200); });
+
+  function showTab(k){
+    document.querySelectorAll('.v4-tab-btn').forEach(function(b){ b.classList.toggle('active',b.dataset.v4tab===k); });
+    Object.keys(paneEls).forEach(function(key){ paneEls[key].classList.toggle('active',key===k); });
+    try{localStorage.setItem('bkk-planner-tab',k);}catch(e){}
+    planner.scrollTop=0;
+  }
+  document.querySelectorAll('.v4-tab-btn').forEach(function(b){
+    b.addEventListener('click',function(){ showTab(b.dataset.v4tab); });
+  });
+  var initial='schedule';
+  try{initial=localStorage.getItem('bkk-planner-tab')||'schedule';}catch(e){}
+  if(!paneEls[initial]) initial='schedule';
+  showTab(initial);
+
+  // 공유 링크: 선택 조합을 URL 해시에 인코딩 / 해시로 열면 복원
+  function applyHash(){
+    if(!location.hash || location.hash.indexOf('#plan=')!==0) return;
+    try{
+      var d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
+      if(typeof state!=='undefined'){
+        if(d.hotel) state.selectedHotelId=d.hotel;
+        if(d.selections) Object.assign(state.selections,d.selections);
+      }
+    }catch(e){}
+  }
+  applyHash();
+  window.addEventListener('load',function(){
+    setTimeout(function(){ applyHash(); if(typeof renderAll==='function') renderAll(); progress(); },150);
+  });
+  document.getElementById('v4-share').addEventListener('click',function(){
+    var payload={hotel:state.selectedHotelId,selections:state.selections};
+    var url=location.href.split('#')[0]+'#plan='+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    function done(){ if(typeof showToast==='function') showToast('🔗 조합 링크가 복사됐어요. 이 링크로 열면 같은 선택이 복원됩니다.'); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(function(){ prompt('링크를 복사하세요',url); }); }
+    else prompt('링크를 복사하세요',url);
+  });
+  document.getElementById('v4-print').addEventListener('click',function(){ window.print(); });
+})();
+</script>
+</body>
+</html>
