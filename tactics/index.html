@@ -125,6 +125,28 @@
   .dot.on{background:var(--accent);transform:scale(1.35)}
   .player.key{box-shadow:0 0 0 3px #facc15,0 0 18px 4px rgba(250,204,21,.75)!important;z-index:5}
   .player.key::after{content:"⭐";position:absolute;top:-14px;right:-8px;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--surface);color:var(--text);border-radius:22px;padding:24px;max-width:520px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .modal h3{margin:0 0 12px;font-size:18px}
+  .modal input[type=password]{width:100%;padding:13px;border:1px solid var(--border);border-radius:12px;font-size:16px;background:var(--bg);color:var(--text);box-sizing:border-box}
+  .guide-demo{position:relative;height:220px;border-radius:16px;background:linear-gradient(180deg,#16a34a,#15803d);overflow:hidden;margin:14px 0}
+  .guide-demo::before{content:"";position:absolute;inset:10px;border:2px solid rgba(255,255,255,.7);border-radius:6px}
+  .guide-demo::after{content:"";position:absolute;left:10px;right:10px;top:50%;border-top:2px solid rgba(255,255,255,.7)}
+  .g-player{position:absolute;width:34px;height:34px;border-radius:50%;background:#2563eb;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);border:2px solid #fff;z-index:2}
+  .g-lb{left:18%;top:78%;animation:gLb 4s ease-in-out infinite}
+  .g-dm{left:50%;top:68%;animation:gDm 4s ease-in-out infinite}
+  .g-lw{left:12%;top:34%;animation:gLw 4s ease-in-out infinite}
+  .g-ball{position:absolute;font-size:18px;transform:translate(-50%,-50%);z-index:3;animation:gBall 4s ease-in-out infinite}
+  .g-arrow{position:absolute;height:0;border-top:3px solid #fff;transform-origin:left center;z-index:1;animation:gArrow 4s ease-in-out infinite}
+  .g-arrow::after{content:"";position:absolute;right:-2px;top:-6px;border-left:10px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent}
+  @keyframes gLb{0%,20%{left:18%;top:78%}55%,100%{left:40%;top:60%}}
+  @keyframes gDm{0%,20%{left:50%;top:68%}55%,100%{left:60%;top:62%}}
+  @keyframes gLw{0%,55%{left:12%;top:34%}85%,100%{left:14%;top:20%}}
+  @keyframes gBall{0%,20%{left:18%;top:72%}55%,70%{left:40%;top:54%}92%,100%{left:14%;top:15%}}
+  @keyframes gArrow{0%,15%{left:20%;top:76%;width:0;opacity:0;transform:rotate(-38deg)}25%{opacity:1}55%,100%{left:20%;top:76%;width:24%;opacity:.25;transform:rotate(-38deg)}}
+  .guide-steps{font-size:14px;line-height:1.75;padding-left:20px;margin:10px 0}
+  .guide-steps b{color:var(--accent)}
   .lib-row .detail{flex:1;min-width:0}
   .lib-row .detail b{flex:none}
   .lib-row .note-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:3px}
@@ -144,6 +166,7 @@
   <div class="mode-bar">
     <button class="btn" id="modeView">👀 전술 보기</button>
     <button class="btn" id="modeEdit">✏️ 전술 만들기</button>
+    <button class="btn" id="guideBtn">❓ 만드는 법</button>
   </div>
 
   <section class="library view-only" id="library">
@@ -273,6 +296,42 @@
     </div>
   </div>
 </main>
+<div class="modal-bg" id="pwModal">
+  <div class="modal">
+    <h3>🔒 비밀번호 입력</h3>
+    <p class="hint" style="margin-bottom:12px">전술 생성·수정·삭제는 비밀번호를 입력해야 가능해요.</p>
+    <input type="password" id="pwInput" placeholder="비밀번호" autocomplete="off">
+    <div class="toolbar" style="margin:16px 0 0;justify-content:flex-end">
+      <button class="btn" id="pwCancel">취소</button>
+      <button class="btn primary" id="pwOk">확인</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="guideModal">
+  <div class="modal">
+    <h3>❓ 전술 만드는 법</h3>
+    <div class="guide-demo">
+      <div class="g-arrow"></div>
+      <div class="g-player g-lb">LB</div>
+      <div class="g-player g-dm">DM</div>
+      <div class="g-player g-lw">LW</div>
+      <div class="g-ball">⚽</div>
+    </div>
+    <p class="hint" style="text-align:center;margin:0">▲ 장면을 복제해 선수 위치를 바꾸면, 화살표와 공 이동이 자동으로 만들어져요</p>
+    <ol class="guide-steps">
+      <li><b>✏️ 전술 만들기</b>를 누르고 비밀번호를 입력해요</li>
+      <li>전술 이름·포메이션을 정하고, 선수를 <b>드래그</b>해 첫 장면을 배치해요</li>
+      <li>공을 선수 근처에 놓으면 그 선수 <b>앞에 자동</b>으로 붙어요</li>
+      <li><b>＋ 장면 복제</b> 후 선수들을 다음 위치로 옮겨요. 흰 화살표(선수 움직임)와 노란 점선(공 이동)은 <b>자동 생성</b>돼요</li>
+      <li>선수를 눌러 포지션 변경, <b>⭐ 핵심 선수</b> 지정(그 선수 화살표만 표시)</li>
+      <li>장면마다 설명을 적고, 태그(공격·수비·빌드업·세트피스)와 감독/코치 이름을 넣어요</li>
+      <li><b>💾 저장</b>하면 목록에 추가되고, 📌로 이번주 전술 고정, 🔗 공유 링크·🎬 영상 다운로드도 가능해요</li>
+    </ol>
+    <div class="toolbar" style="margin:16px 0 0;justify-content:flex-end">
+      <button class="btn primary" id="guideClose">닫기</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -987,7 +1046,8 @@
     render();
   }
   $("#viewShare").onclick = () => $("#shareBtn").click();
-  $("#dupEdit").onclick = () => {
+  $("#dupEdit").onclick = async () => {
+    if (!(await requirePw())) return;
     state.title = (state.title || "전술") + " (복제)";
     delete state.builtin;
     setAppMode("edit");
@@ -996,7 +1056,38 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   $("#modeView").onclick = () => setAppMode("view");
-  $("#modeEdit").onclick = () => setAppMode("edit");
+  const EDIT_PW_HASH = "71d23cd0684d64e8f45720b8bd8bc75692f6a178a85bdd5266b69c32bd71cb3a"; // sha256 placeholder replaced below
+  let editUnlocked = sessionStorage.getItem("tactics-unlocked") === "1";
+  async function checkPw(v){
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
+    const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    return hex === EDIT_PW_HASH;
+  }
+  let pwResolve = null;
+  function requirePw(){
+    if (editUnlocked) return Promise.resolve(true);
+    $("#pwModal").classList.add("open");
+    $("#pwInput").value = "";
+    setTimeout(() => $("#pwInput").focus(), 50);
+    return new Promise(r => pwResolve = r);
+  }
+  $("#pwCancel").onclick = () => { $("#pwModal").classList.remove("open"); pwResolve?.(false); };
+  $("#pwOk").onclick = async () => {
+    if (await checkPw($("#pwInput").value.trim())) {
+      editUnlocked = true;
+      sessionStorage.setItem("tactics-unlocked", "1");
+      $("#pwModal").classList.remove("open");
+      pwResolve?.(true);
+    } else {
+      toast("비밀번호가 틀렸어요 🔒");
+      $("#pwInput").select();
+    }
+  };
+  $("#pwInput").addEventListener("keydown", e => { if (e.key === "Enter") $("#pwOk").click(); });
+  $("#modeEdit").onclick = async () => { if (await requirePw()) setAppMode("edit"); };
+  $("#guideBtn").onclick = () => $("#guideModal").classList.add("open");
+  $("#guideClose").onclick = () => $("#guideModal").classList.remove("open");
+  $("#guideModal").addEventListener("click", e => { if (e.target.id === "guideModal") e.target.classList.remove("open"); });
 
   // ---------- 영상 다운로드 ----------
   $("#videoBtn").onclick = async () => {
