@@ -32,13 +32,13 @@
   .pitch::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0 9.09%,transparent 9.09% 18.18%)}
   .pitch svg.lines{position:absolute;inset:0;width:100%;height:100%}
   .pitch svg.draw{position:absolute;inset:0;width:100%;height:100%;z-index:3}
-  .player{position:absolute;z-index:5;width:36px;height:36px;margin:-18px 0 0 -18px;transition:left .85s var(--spring),top .85s var(--spring),box-shadow .2s;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;cursor:grab;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2.5px solid rgba(255,255,255,.9);transition:box-shadow .2s;touch-action:none}
+  .player{position:absolute;z-index:5;width:36px;height:36px;margin:-18px 0 0 -18px;transition:left 1.6s var(--spring),top 1.6s var(--spring),box-shadow .2s;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;cursor:grab;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2.5px solid rgba(255,255,255,.9);transition:box-shadow .2s;touch-action:none}
   .player:active{cursor:grabbing}
   .player .num{font-size:13px;line-height:1}
   .player .nm{font-size:8px;font-weight:800;max-width:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.5);margin-top:1px}
   .player.sel{box-shadow:0 0 0 4px rgba(250,204,21,.85),0 6px 18px rgba(0,0,0,.4)}
   
-  .ball{position:absolute;z-index:6;width:22px;height:22px;margin:-11px 0 0 -11px;transition:left .85s var(--spring),top .85s var(--spring);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#cbd5e1);border:2px solid #334155;cursor:grab;box-shadow:0 3px 10px rgba(0,0,0,.4);display:grid;place-items:center;font-size:12px;touch-action:none}
+  .ball{position:absolute;z-index:6;width:22px;height:22px;margin:-11px 0 0 -11px;transition:left 1.6s var(--spring),top 1.6s var(--spring);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#cbd5e1);border:2px solid #334155;cursor:grab;box-shadow:0 3px 10px rgba(0,0,0,.4);display:grid;place-items:center;font-size:12px;touch-action:none}
   
   .panel{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px}
   .panel h3{margin:0 0 12px;font-size:14px;letter-spacing:.04em}
@@ -56,6 +56,8 @@
   .saved-item span{font-size:11px;color:var(--muted)}
   .saved-item button{border:0;background:transparent;cursor:pointer;font-size:14px;color:var(--muted)}
   .hint{font-size:12px;color:var(--muted);line-height:1.7}
+  @keyframes drawArrow{from{stroke-dashoffset:100;opacity:0}25%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+  .arrow-anim{stroke-dasharray:100;animation:drawArrow 1.5s cubic-bezier(.22,1,.36,1) .35s both}
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s var(--spring);z-index:90;max-width:92vw;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   a{color:var(--accent)}
@@ -118,7 +120,7 @@
         <button class="btn" id="nextScene">다음 ▶</button>
         <span class="hint" id="sceneLabel"></span>
       </div>
-      <p class="hint" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 번호/팀 수정 · 화살표 모드에서 피치를 드래그해 동선 그리기</p>
+      <p class="hint" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 포지션/팀 수정 · 화살표 모드에서 피치를 드래그해 동선 그리기</p>
     </div>
 
     <div>
@@ -135,7 +137,7 @@
 
       <div class="panel">
         <h3>👤 선수 편집</h3>
-        <div id="playerEdit"><p class="hint">선수를 선택하면 번호·팀 색을 바꿀 수 있어요.</p></div>
+        <div id="playerEdit"><p class="hint">선수를 선택하면 포지션·팀 색을 바꿀 수 있어요.</p></div>
         <div class="toolbar" style="margin:6px 0 0">
           <button class="btn" id="addHome">＋ 우리팀</button>
           <button class="btn" id="addAway">＋ 상대팀</button>
@@ -177,13 +179,23 @@
     "4-1-4-1": [[50,94],[16,78],[38,82],[62,82],[84,78],[50,64],[14,44],[38,46],[62,46],[86,44],[50,24]]
   };
   const ROLES = ["GK","LB","CB","CB","RB","LM","CM","CM","RM","ST","ST"];
+  const FORMATION_ROLES = {
+    "4-4-2":   ["GK","LB","CB","CB","RB","LM","CM","CM","RM","ST","ST"],
+    "4-3-3":   ["GK","LB","CB","CB","RB","CM","DM","CM","LW","ST","RW"],
+    "4-2-3-1": ["GK","LB","CB","CB","RB","DM","DM","LM","AM","RM","ST"],
+    "3-5-2":   ["GK","CB","CB","CB","LWB","CM","DM","CM","RWB","ST","ST"],
+    "3-4-3":   ["GK","CB","CB","CB","LM","CM","CM","RM","LW","ST","RW"],
+    "5-3-2":   ["GK","LWB","CB","CB","CB","RWB","CM","DM","CM","ST","ST"],
+    "4-1-4-1": ["GK","LB","CB","CB","RB","DM","LM","CM","CM","RM","ST"]
+  };
 
   let uid = 1;
   let state, sceneIdx = 0, selectedId = null, mode = "move", playing = false;
 
   function makePlayers(formation){
     const pos = FORMATIONS[formation] || FORMATIONS["4-4-2"];
-    return pos.map(([x,y],i) => ({ id: uid++, x, y, num: i+1, name: ROLES[i] || "", team: i === 0 ? "gk" : "home" }));
+    const roles = FORMATION_ROLES[formation] || ROLES;
+    return pos.map(([x,y],i) => ({ id: uid++, x, y, num: i+1, name: roles[i] || "MF", team: i === 0 ? "gk" : "home" }));
   }
   function freshState(){
     uid = 1;
@@ -226,27 +238,27 @@
         wrap.appendChild(el);
       }
       el.className = "player" + (p.id === selectedId ? " sel" : "");
-      el.style.transition = animate ? "left .85s cubic-bezier(.22,1,.36,1), top .85s cubic-bezier(.22,1,.36,1), box-shadow .2s" : "none";
+      el.style.transition = animate ? "left 1.6s cubic-bezier(.22,1,.36,1), top 1.6s cubic-bezier(.22,1,.36,1), box-shadow .2s" : "none";
       el.style.background = COLORS[p.team] || COLORS.home;
-      el.innerHTML = `<span class="num">${p.num}</span>`;
+      el.innerHTML = `<span class="num" style="font-size:11px;letter-spacing:.02em">${escapeHtml(p.name || "MF")}</span>`;
       const px = p.x, py = p.y;
       requestAnimationFrame(() => requestAnimationFrame(() => { el.style.left = px + "%"; el.style.top = py + "%"; }));
     });
     Object.entries(existing).forEach(([id, el]) => { if (!seen.has(id)) el.remove(); });
     const ball = $("#ball");
     ball.className = "ball";
-    ball.style.transition = animate ? "left .85s cubic-bezier(.22,1,.36,1), top .85s cubic-bezier(.22,1,.36,1)" : "none";
+    ball.style.transition = animate ? "left 1.6s cubic-bezier(.22,1,.36,1), top 1.6s cubic-bezier(.22,1,.36,1)" : "none";
     const bx = scene().ball[0], by = scene().ball[1];
     requestAnimationFrame(() => requestAnimationFrame(() => { ball.style.left = bx + "%"; ball.style.top = by + "%"; }));
-    renderDrawings();
+    renderDrawings(animate);
     renderScenes();
     renderPlayerEdit();
   }
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-  function renderDrawings(){
+  function renderDrawings(animate = false){
     $("#drawLayer").innerHTML = scene().drawings.map(d =>
-      `<polyline points="${d.map(([x,y]) => x + "," + y).join(" ")}" fill="none" stroke="#facc15" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" vector-effect="non-scaling-stroke" style="stroke-width:3px"/>`
+      `<polyline class="${animate ? "arrow-anim" : ""}" pathLength="100" points="${d.map(([x,y]) => x + "," + y).join(" ")}" fill="none" stroke="#facc15" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" vector-effect="non-scaling-stroke" style="stroke-width:3px"/>`
     ).join("");
   }
   function renderScenes(){
@@ -261,11 +273,11 @@
   function renderPlayerEdit(){
     const p = scene().players.find(x => x.id === selectedId);
     const box = $("#playerEdit");
-    if (!p) { box.innerHTML = `<p class="hint">선수를 선택하면 번호·팀 색을 바꿀 수 있어요.</p>`; return; }
+    if (!p) { box.innerHTML = `<p class="hint">선수를 선택하면 포지션·팀 색을 바꿀 수 있어요.</p>`; return; }
     box.innerHTML = `
       <div class="field">
-        <input class="num" id="peNum" type="number" min="1" max="99" value="${p.num}">
-        <span class="hint" style="align-self:center">등번호</span>
+        <input class="num" id="pePos" type="text" maxlength="4" value="${escapeHtml(p.name || "MF")}" style="text-transform:uppercase">
+        <span class="hint" style="align-self:center">포지션 (예: ST, CM, LWB)</span>
       </div>
       <div class="toolbar" style="margin:0">
         <button class="btn ${p.team === "home" ? "on" : ""}" data-team="home">🔵 우리팀</button>
@@ -273,7 +285,7 @@
         <button class="btn ${p.team === "gk" ? "on" : ""}" data-team="gk">🟠 GK</button>
         <button class="btn danger" id="peDel">삭제</button>
       </div>`;
-    $("#peNum").oninput = e => { p.num = e.target.value; render(); $("#peNum").focus(); };
+    $("#pePos").oninput = e => { p.name = e.target.value.toUpperCase(); render(); const el = $("#pePos"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
     box.querySelectorAll("[data-team]").forEach(b => b.onclick = () => { p.team = b.dataset.team; render(); });
     $("#peDel").onclick = () => { scene().players = scene().players.filter(x => x.id !== p.id); selectedId = null; render(); };
   }
@@ -371,7 +383,7 @@
 
   function addPlayer(team){
     const n = scene().players.filter(p => p.team === team).length + 1;
-    const p = { id: uid++, x: 30 + Math.random() * 40, y: 40 + Math.random() * 20, num: n, name: "", team };
+    const p = { id: uid++, x: 30 + Math.random() * 40, y: 40 + Math.random() * 20, num: n, name: "MF", team };
     scene().players.push(p);
     selectedId = p.id;
     render();
@@ -382,7 +394,7 @@
     scene().players = scene().players.filter(p => p.team !== "away");
     const pos = FORMATIONS["4-4-2"];
     pos.forEach(([x, y], i) => {
-      scene().players.push({ id: uid++, x: 100 - x, y: 100 - y, num: i + 1, name: ROLES[i] || "", team: i === 0 ? "gk" : "away" });
+      scene().players.push({ id: uid++, x: 100 - x, y: 100 - y, num: i + 1, name: FORMATION_ROLES["4-4-2"][i] || "MF", team: i === 0 ? "gk" : "away" });
     });
     render(true);
     toast("상대팀 11명을 배치했어요 🔴");
@@ -415,7 +427,7 @@
     $("#playBtn").textContent = "⏳ 재생 중";
     for (let i = 0; i < state.scenes.length; i++) {
       sceneIdx = i; selectedId = null; render(true);
-      await new Promise(r => setTimeout(r, 1300));
+      await new Promise(r => setTimeout(r, 2200));
     }
     playing = false;
     $("#playBtn").textContent = "▶ 재생";
@@ -494,8 +506,7 @@
       c.fillStyle = COLORS[p.team] || COLORS.home; c.fill();
       c.lineWidth = 3; c.strokeStyle = "#fff"; c.stroke();
       c.fillStyle = "#fff"; c.textAlign = "center";
-      c.font = "900 19px sans-serif"; c.fillText(p.num, x, y + 2);
-      c.font = "800 11px sans-serif"; c.fillText(p.name || "", x, y + 16);
+      c.font = "900 15px sans-serif"; c.fillText(p.name || "MF", x, y + 5);
     });
     const [bx, by] = scene().ball;
     c.font = "26px sans-serif"; c.fillText("⚽", bx / 100 * W, by / 100 * H + 9);
