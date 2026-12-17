@@ -50,6 +50,12 @@
   .card-actions{position:absolute;top:14px;right:14px;display:flex;gap:6px}
   .icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--muted);width:32px;height:32px;border-radius:10px;font-size:14px;cursor:pointer;display:grid;place-items:center}
   .icon-btn.on{color:#f59e0b;border-color:#f59e0b}
+  .toolbar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .toolbar .spacer{flex:1}
+  .sort-sel{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+  .lock-btn{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+  .lock-btn.on{color:var(--accent);border-color:var(--accent)}
+  .badge-lock{font-size:11px;font-weight:800;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
   .empty{text-align:center;color:var(--muted);padding:56px 0;font-size:14px;display:none}
   footer{margin-top:52px;font-size:12px;color:var(--muted);line-height:1.7}
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .2s;z-index:50}
@@ -76,6 +82,16 @@
       <kbd>/</kbd>
     </label>
     <div class="chips" id="chips"></div>
+    <div class="toolbar">
+      <select class="sort-sel" id="sortSel" title="정렬">
+        <option value="fav">⭐ 즐겨찾기·최신순</option>
+        <option value="newest">🕐 최신순</option>
+        <option value="oldest">🕐 오래된순</option>
+        <option value="title">🔤 이름순</option>
+      </select>
+      <span class="spacer"></span>
+      <button class="lock-btn" id="lockBtn" title="숨겨진 페이지 보기">🔒 숨겨진 페이지</button>
+    </div>
   </div>
 
   <div id="sections"></div>
@@ -91,6 +107,9 @@
 <script>
   // 새 페이지를 추가할 때 이 목록에 항목을 하나 추가하세요.
   // category: 여행 / 도구 / 기록 / 실험 중 하나 (새 카테고리도 자유롭게)
+  // hidden: true 를 넣으면 잠금 해제(비밀번호) 전에는 목록·검색·통계에 나타나지 않아요.
+  // 주의: 정적 사이트라 주소(slug)를 직접 알면 페이지 자체는 열립니다. 목록에서만 숨기는 용도예요.
+  const UNLOCK_HASH = "__UNLOCK_HASH__"; // 잠금 해제 비밀번호의 SHA-256 해시
   const PAGES = [
     {
       slug: "bangkok",
@@ -109,6 +128,9 @@
   let activeCat = "전체";
   let query = "";
   let favs = new Set(JSON.parse(localStorage.getItem("swp-favs") || "[]"));
+  let sortMode = localStorage.getItem("swp-sort") || "fav";
+  let unlocked = localStorage.getItem("swp-unlocked") === "1";
+  const visiblePages = () => PAGES.filter(p => unlocked || !p.hidden);
 
   // 테마: 저장값 > 시스템 설정
   const savedTheme = localStorage.getItem("swp-theme");
@@ -131,15 +153,15 @@
 
   function categories(){
     const counts = {};
-    PAGES.forEach(p => counts[p.category] = (counts[p.category] || 0) + 1);
+    visiblePages().forEach(p => counts[p.category] = (counts[p.category] || 0) + 1);
     return counts;
   }
 
   function renderStats(){
     const cats = Object.keys(categories()).length;
-    const latest = PAGES.map(p => p.date).sort().pop() || "-";
+    const latest = visiblePages().map(p => p.date).sort().pop() || "-";
     $("#stats").innerHTML =
-      `<div class="stat"><b>${PAGES.length}</b>페이지</div>` +
+      `<div class="stat"><b>${visiblePages().length}</b>페이지</div>` +
       `<div class="stat"><b>${cats}</b>카테고리</div>` +
       `<div class="stat"><b>${favs.size}</b>즐겨찾기</div>` +
       `<div class="stat">최근 추가 <b>${latest}</b></div>`;
@@ -149,7 +171,7 @@
     const counts = categories();
     const cats = ["전체", "⭐ 즐겨찾기", ...Object.keys(counts)];
     $("#chips").innerHTML = cats.map(c => {
-      const n = c === "전체" ? PAGES.length : c === "⭐ 즐겨찾기" ? favs.size : counts[c];
+      const n = c === "전체" ? visiblePages().length : c === "⭐ 즐겨찾기" ? favs.size : counts[c];
       return `<button class="chip ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}<span class="n">${n}</span></button>`;
     }).join("");
     document.querySelectorAll(".chip").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; render(); });
@@ -164,7 +186,7 @@
         <button class="icon-btn" data-copy="${p.slug}" title="링크 복사">🔗</button>
       </div>
       <div class="emoji">${p.emoji}</div>
-      <h2>${p.title}</h2>
+      <h2>${p.title}${p.hidden ? '<span class="badge-lock">🔒 숨김</span>' : ""}</h2>
       <p>${p.desc}</p>
       <div class="tags">${p.tags.map(t => `<span class="tag">#${t}</span>`).join("")}</div>
       <div class="meta"><span>${p.meta} →</span><span class="date">${p.date}</span></div>
@@ -175,21 +197,35 @@
     renderStats();
     renderChips();
     const q = query.trim().toLowerCase();
-    const filtered = PAGES.filter(p => {
+    const filtered = visiblePages().filter(p => {
       if (activeCat === "⭐ 즐겨찾기" && !favs.has(p.slug)) return false;
       if (activeCat !== "전체" && activeCat !== "⭐ 즐겨찾기" && p.category !== activeCat) return false;
       if (!q) return true;
       return (p.title + " " + p.desc + " " + p.category + " " + p.tags.join(" ")).toLowerCase().includes(q);
-    }).sort((a, b) => (favs.has(b.slug) - favs.has(a.slug)) || b.date.localeCompare(a.date));
+    });
+    const byDateDesc = (a, b) => b.date.localeCompare(a.date);
+    if (sortMode === "newest") filtered.sort(byDateDesc);
+    else if (sortMode === "oldest") filtered.sort((a, b) => a.date.localeCompare(b.date));
+    else if (sortMode === "title") filtered.sort((a, b) => a.title.localeCompare(b.title, "ko"));
+    else filtered.sort((a, b) => (favs.has(b.slug) - favs.has(a.slug)) || byDateDesc(a, b));
 
-    // 카테고리별 섹션으로 묶어서 표시 (특정 카테고리 선택 시에는 한 섹션)
-    const groups = {};
-    filtered.forEach(p => (groups[p.category] = groups[p.category] || []).push(p));
-    $("#sections").innerHTML = Object.entries(groups).map(([cat, items]) => `
-      <section>
-        <h3>${cat.toUpperCase()} · ${items.length}</h3>
-        <div class="grid">${items.map(cardHTML).join("")}</div>
-      </section>`).join("");
+    if (sortMode === "fav") {
+      // 기본 정렬: 카테고리별 섹션으로 묶어서 표시
+      const groups = {};
+      filtered.forEach(p => (groups[p.category] = groups[p.category] || []).push(p));
+      $("#sections").innerHTML = Object.entries(groups).map(([cat, items]) => `
+        <section>
+          <h3>${cat.toUpperCase()} · ${items.length}</h3>
+          <div class="grid">${items.map(cardHTML).join("")}</div>
+        </section>`).join("");
+    } else {
+      // 그 외 정렬: 전체를 한 목록으로 정렬해 표시
+      $("#sections").innerHTML = filtered.length ? `
+        <section>
+          <h3>${activeCat.toUpperCase()} · ${filtered.length}</h3>
+          <div class="grid">${filtered.map(cardHTML).join("")}</div>
+        </section>` : "";
+    }
     $("#empty").style.display = filtered.length ? "none" : "block";
 
     document.querySelectorAll("[data-fav]").forEach(b => b.onclick = e => {
@@ -211,6 +247,45 @@
       e.preventDefault(); $("#q").focus();
     }
   });
+
+  const sortSel = $("#sortSel");
+  sortSel.value = sortMode;
+  sortSel.onchange = () => {
+    sortMode = sortSel.value;
+    localStorage.setItem("swp-sort", sortMode);
+    render();
+  };
+
+  async function sha256(text){
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  function renderLockBtn(){
+    const btn = $("#lockBtn");
+    btn.textContent = unlocked ? "🔓 숨겨진 페이지 표시 중" : "🔒 숨겨진 페이지";
+    btn.classList.toggle("on", unlocked);
+  }
+  $("#lockBtn").onclick = async () => {
+    if (unlocked) {
+      unlocked = false;
+      localStorage.removeItem("swp-unlocked");
+      renderLockBtn(); render();
+      toast("숨겨진 페이지를 다시 숨겼어요 🔒");
+      return;
+    }
+    if (!PAGES.some(p => p.hidden)) { toast("아직 숨겨진 페이지가 없어요"); return; }
+    const pw = prompt("비밀번호를 입력하세요");
+    if (pw === null) return;
+    if (await sha256(pw) === UNLOCK_HASH) {
+      unlocked = true;
+      localStorage.setItem("swp-unlocked", "1");
+      renderLockBtn(); render();
+      toast("숨겨진 페이지가 보여요 🔓");
+    } else {
+      toast("비밀번호가 맞지 않아요");
+    }
+  };
+  renderLockBtn();
 
   render();
 </script>
