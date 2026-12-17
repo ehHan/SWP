@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전술 보드 — SWP</title>
+<meta name="description" content="축구 전술을 짜고 장면별로 저장·공유하는 전략 모음판.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
+<style>
+  :root{--bg:#f8fafc;--surface:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--accent:#16a34a;--chip:#eef2f7;--spring:cubic-bezier(.22,1,.36,1)}
+  html[data-theme="dark"]{--bg:#0b1120;--surface:#131c30;--text:#e8edf6;--muted:#93a3bb;--border:#22304c;--accent:#4ade80;--chip:#1a2740}
+  *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Segoe UI",sans-serif}
+  body{margin:0;background:var(--bg);color:var(--text);transition:background .35s,color .35s}
+  main{max-width:1060px;margin:0 auto;padding:28px 16px 60px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  h1{font-size:26px;margin:0;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:13px;margin:6px 0 0;line-height:1.6}
+  .btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:700;cursor:pointer;transition:all .25s var(--spring)}
+  .btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .btn:active{transform:scale(.94)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.danger:hover{border-color:#ef4444;color:#ef4444}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px;align-items:center}
+  .toolbar select,.toolbar input[type=text]{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;outline:0}
+  .toolbar input[type=text]{min-width:190px}
+  .spacer{flex:1}
+  .layout{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}}
+  .pitch-wrap{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:14px}
+  .pitch{position:relative;width:100%;aspect-ratio:68/105;max-height:78vh;margin:0 auto;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#1a9e4b,#15803d);touch-action:none;user-select:none;-webkit-user-select:none}
+  .pitch::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0 9.09%,transparent 9.09% 18.18%)}
+  .pitch svg.lines{position:absolute;inset:0;width:100%;height:100%}
+  .pitch svg.draw{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+  .player{position:absolute;z-index:5;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;cursor:grab;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2.5px solid rgba(255,255,255,.9);transition:box-shadow .2s;touch-action:none}
+  .player:active{cursor:grabbing}
+  .player .num{font-size:15px;line-height:1}
+  .player .nm{font-size:9px;font-weight:800;max-width:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.5);margin-top:1px}
+  .player.sel{box-shadow:0 0 0 4px rgba(250,204,21,.85),0 6px 18px rgba(0,0,0,.4)}
+  .player.anim{transition:left .9s var(--spring),top .9s var(--spring)}
+  .ball{position:absolute;z-index:6;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#cbd5e1);border:2px solid #334155;cursor:grab;box-shadow:0 3px 10px rgba(0,0,0,.4);display:grid;place-items:center;font-size:12px;touch-action:none}
+  .ball.anim{transition:left .9s var(--spring),top .9s var(--spring)}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px}
+  .panel h3{margin:0 0 12px;font-size:14px;letter-spacing:.04em}
+  .panel + .panel{margin-top:16px}
+  .scenes{display:flex;gap:8px;flex-wrap:wrap}
+  .scene-btn{width:40px;height:40px;border-radius:13px;border:1px solid var(--border);background:var(--chip);color:var(--muted);font-weight:900;cursor:pointer;transition:all .25s var(--spring)}
+  .scene-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.06)}
+  textarea{width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:14px;padding:12px;font-size:13px;line-height:1.6;resize:vertical;min-height:74px;outline:0}
+  .field{display:flex;gap:8px;margin-bottom:10px}
+  .field input{flex:1;min-width:0;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:12px;padding:9px 12px;font-size:13px;outline:0}
+  .field input.num{flex:0 0 64px;text-align:center}
+  .saved-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;margin-bottom:8px;cursor:pointer;transition:all .2s var(--spring)}
+  .saved-item:hover{border-color:var(--accent)}
+  .saved-item b{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .saved-item span{font-size:11px;color:var(--muted)}
+  .saved-item button{border:0;background:transparent;cursor:pointer;font-size:14px;color:var(--muted)}
+  .hint{font-size:12px;color:var(--muted);line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s var(--spring);z-index:90;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  a{color:var(--accent)}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>⚽ 전술 보드</h1>
+      <p class="sub">선수를 드래그해서 전술을 짜고, 장면을 나눠 저장·재생·공유하세요.<br>김청축 FC 대시보드 탭으로 들어가기 전 테스트 버전입니다.</p>
+    </div>
+    <button class="btn" id="themeBtn">🌙 다크</button>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="title" placeholder="전술 이름 (예: 빌드업 시 풀백 전진)">
+    <select id="formation" title="포메이션">
+      <option value="">포메이션 선택</option>
+      <option>4-4-2</option><option>4-3-3</option><option>4-2-3-1</option>
+      <option>3-5-2</option><option>3-4-3</option><option>5-3-2</option><option>4-1-4-1</option>
+    </select>
+    <button class="btn" id="flipBtn" title="공격 방향 뒤집기">⇅ 방향</button>
+    <span class="spacer"></span>
+    <button class="btn" id="modeMove">✋ 이동</button>
+    <button class="btn" id="modeDraw">➰ 화살표</button>
+    <button class="btn" id="clearDraw">🧹 화살표 지우기</button>
+  </div>
+
+  <div class="layout">
+    <div class="pitch-wrap">
+      <div class="pitch" id="pitch">
+        <svg class="lines" viewBox="0 0 68 105" preserveAspectRatio="none">
+          <g fill="none" stroke="rgba(255,255,255,.85)" stroke-width="0.45">
+            <rect x="1.5" y="1.5" width="65" height="102"/>
+            <line x1="1.5" y1="52.5" x2="66.5" y2="52.5"/>
+            <circle cx="34" cy="52.5" r="9.15"/>
+            <rect x="13.8" y="1.5" width="40.4" height="16.5"/>
+            <rect x="24.8" y="1.5" width="18.4" height="5.5"/>
+            <rect x="13.8" y="87" width="40.4" height="16.5"/>
+            <rect x="24.8" y="98" width="18.4" height="5.5"/>
+            <path d="M27.5 18 A9.15 9.15 0 0 0 40.5 18"/>
+            <path d="M27.5 87 A9.15 9.15 0 0 1 40.5 87"/>
+          </g>
+          <circle cx="34" cy="52.5" r="0.7" fill="rgba(255,255,255,.9)"/>
+          <circle cx="34" cy="12.5" r="0.7" fill="rgba(255,255,255,.9)"/>
+          <circle cx="34" cy="92.5" r="0.7" fill="rgba(255,255,255,.9)"/>
+        </svg>
+        <svg class="draw" id="drawSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#facc15"/></marker></defs>
+          <g id="drawLayer"></g>
+        </svg>
+        <div id="players"></div>
+        <div class="ball" id="ball" title="공">⚽</div>
+      </div>
+      <p class="hint" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 이름/번호 수정 · 화살표 모드에서 피치를 드래그해 동선 그리기</p>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h3>🎬 장면</h3>
+        <div class="scenes" id="scenes"></div>
+        <div class="toolbar" style="margin:14px 0 0">
+          <button class="btn" id="addScene">＋ 장면 복제</button>
+          <button class="btn danger" id="delScene">장면 삭제</button>
+          <button class="btn primary" id="playBtn">▶ 재생</button>
+        </div>
+        <p class="hint" style="margin:12px 0 6px">이 장면 설명</p>
+        <textarea id="note" placeholder="예: 센터백이 볼을 잡으면 풀백이 측면으로 넓게 벌리고, 수비형 미드는 센터백 사이로 내려온다."></textarea>
+      </div>
+
+      <div class="panel">
+        <h3>👤 선수 편집</h3>
+        <div id="playerEdit"><p class="hint">선수를 선택하면 이름·번호·팀 색을 바꿀 수 있어요.</p></div>
+        <div class="toolbar" style="margin:6px 0 0">
+          <button class="btn" id="addHome">＋ 우리팀</button>
+          <button class="btn" id="addAway">＋ 상대팀</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>💾 저장 · 공유</h3>
+        <div class="toolbar" style="margin:0 0 12px">
+          <button class="btn primary" id="saveBtn">저장</button>
+          <button class="btn" id="shareBtn">🔗 공유 링크 복사</button>
+          <button class="btn" id="pngBtn">🖼 이미지 저장</button>
+          <button class="btn" id="newBtn">새 전술</button>
+        </div>
+        <div id="savedList"></div>
+        <p class="hint">저장은 이 브라우저에, 공유 링크는 전술 전체가 주소에 담겨요. 링크를 받은 사람이 열면 그대로 보이고 수정도 가능해요.</p>
+      </div>
+      <p class="hint" style="margin-top:14px">SWP · <a href="../">← 목록으로</a></p>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+  const $ = s => document.querySelector(s);
+  const COLORS = { home:"#2563eb", away:"#dc2626", gk:"#f59e0b" };
+  const FORMATIONS = {
+    "4-4-2":   [[50,94],[16,78],[38,82],[62,82],[84,78],[16,55],[38,58],[62,58],[84,55],[36,30],[64,30]],
+    "4-3-3":   [[50,94],[16,78],[38,82],[62,82],[84,78],[30,56],[50,60],[70,56],[16,30],[50,24],[84,30]],
+    "4-2-3-1": [[50,94],[16,78],[38,82],[62,82],[84,78],[36,62],[64,62],[16,42],[50,45],[84,42],[50,24]],
+    "3-5-2":   [[50,94],[24,80],[50,83],[76,80],[10,56],[32,60],[50,55],[68,60],[90,56],[36,28],[64,28]],
+    "3-4-3":   [[50,94],[24,80],[50,83],[76,80],[12,55],[38,58],[62,58],[88,55],[16,28],[50,24],[84,28]],
+    "5-3-2":   [[50,94],[10,72],[28,82],[50,84],[72,82],[90,72],[30,55],[50,58],[70,55],[36,28],[64,28]],
+    "4-1-4-1": [[50,94],[16,78],[38,82],[62,82],[84,78],[50,64],[14,44],[38,46],[62,46],[86,44],[50,24]]
+  };
+  const ROLES = ["GK","LB","CB","CB","RB","LM","CM","CM","RM","ST","ST"];
+
+  let uid = 1;
+  let state, sceneIdx = 0, selectedId = null, mode = "move", playing = false;
+
+  function makePlayers(formation){
+    const pos = FORMATIONS[formation] || FORMATIONS["4-4-2"];
+    return pos.map(([x,y],i) => ({ id: uid++, x, y, num: i+1, name: ROLES[i] || "", team: i === 0 ? "gk" : "home" }));
+  }
+  function freshState(){
+    uid = 1;
+    return {
+      title: "", formation: "4-4-2",
+      scenes: [{ note: "", players: makePlayers("4-4-2"), ball: [50, 52], drawings: [] }]
+    };
+  }
+  const scene = () => state.scenes[sceneIdx];
+
+  // 테마
+  setTheme(localStorage.getItem("swp-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  function setTheme(t){
+    document.documentElement.dataset.theme = t;
+    localStorage.setItem("swp-theme", t);
+    $("#themeBtn").textContent = t === "dark" ? "☀️ 라이트" : "🌙 다크";
+  }
+  $("#themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+  function toast(msg){
+    const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2300);
+  }
+
+  // ---------- 렌더 ----------
+  function render(animate = false){
+    $("#title").value = state.title;
+    $("#note").value = scene().note || "";
+    const wrap = $("#players");
+    wrap.innerHTML = "";
+    scene().players.forEach(p => {
+      const el = document.createElement("div");
+      el.className = "player" + (p.id === selectedId ? " sel" : "") + (animate ? " anim" : "");
+      el.style.left = p.x + "%"; el.style.top = p.y + "%";
+      el.style.background = COLORS[p.team] || COLORS.home;
+      el.dataset.id = p.id;
+      el.innerHTML = `<span class="num">${p.num}</span><span class="nm">${escapeHtml(p.name)}</span>`;
+      wrap.appendChild(el);
+    });
+    const ball = $("#ball");
+    ball.className = "ball" + (animate ? " anim" : "");
+    ball.style.left = scene().ball[0] + "%"; ball.style.top = scene().ball[1] + "%";
+    renderDrawings();
+    renderScenes();
+    renderPlayerEdit();
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+  function renderDrawings(){
+    $("#drawLayer").innerHTML = scene().drawings.map(d =>
+      `<polyline points="${d.map(([x,y]) => x + "," + y).join(" ")}" fill="none" stroke="#facc15" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" vector-effect="non-scaling-stroke" style="stroke-width:3px"/>`
+    ).join("");
+  }
+  function renderScenes(){
+    $("#scenes").innerHTML = state.scenes.map((_, i) =>
+      `<button class="scene-btn ${i === sceneIdx ? "on" : ""}" data-scene="${i}">${i + 1}</button>`).join("");
+    document.querySelectorAll("[data-scene]").forEach(b => b.onclick = () => {
+      sceneIdx = Number(b.dataset.scene); selectedId = null; render(true);
+    });
+  }
+  function renderPlayerEdit(){
+    const p = scene().players.find(x => x.id === selectedId);
+    const box = $("#playerEdit");
+    if (!p) { box.innerHTML = `<p class="hint">선수를 선택하면 이름·번호·팀 색을 바꿀 수 있어요.</p>`; return; }
+    box.innerHTML = `
+      <div class="field">
+        <input class="num" id="peNum" type="number" min="1" max="99" value="${p.num}">
+        <input id="peName" type="text" placeholder="이름/역할" value="${escapeHtml(p.name)}">
+      </div>
+      <div class="toolbar" style="margin:0">
+        <button class="btn ${p.team === "home" ? "on" : ""}" data-team="home">🔵 우리팀</button>
+        <button class="btn ${p.team === "away" ? "on" : ""}" data-team="away">🔴 상대팀</button>
+        <button class="btn ${p.team === "gk" ? "on" : ""}" data-team="gk">🟠 GK</button>
+        <button class="btn danger" id="peDel">삭제</button>
+      </div>`;
+    $("#peNum").oninput = e => { p.num = e.target.value; render(); $("#peNum").focus(); };
+    $("#peName").oninput = e => { p.name = e.target.value; render(); const el = $("#peName"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
+    box.querySelectorAll("[data-team]").forEach(b => b.onclick = () => { p.team = b.dataset.team; render(); });
+    $("#peDel").onclick = () => { scene().players = scene().players.filter(x => x.id !== p.id); selectedId = null; render(); };
+  }
+
+  // ---------- 드래그 ----------
+  const pitch = $("#pitch");
+  let drag = null, drawing = null;
+  function pitchPos(e){
+    const r = pitch.getBoundingClientRect();
+    return [
+      Math.min(98, Math.max(2, (e.clientX - r.left) / r.width * 100)),
+      Math.min(98, Math.max(2, (e.clientY - r.top) / r.height * 100))
+    ];
+  }
+  pitch.addEventListener("pointerdown", e => {
+    if (playing) return;
+    const playerEl = e.target.closest(".player");
+    if (mode === "draw" && !playerEl) {
+      drawing = [pitchPos(e)];
+      scene().drawings.push(drawing);
+      pitch.setPointerCapture(e.pointerId);
+      return;
+    }
+    if (playerEl) {
+      selectedId = Number(playerEl.dataset.id);
+      drag = { type: "player", id: selectedId };
+      pitch.setPointerCapture(e.pointerId);
+      render();
+    } else if (e.target.closest(".ball")) {
+      drag = { type: "ball" };
+      pitch.setPointerCapture(e.pointerId);
+    } else {
+      selectedId = null; render();
+    }
+  });
+  pitch.addEventListener("pointermove", e => {
+    if (drawing) {
+      const [x, y] = pitchPos(e);
+      const last = drawing[drawing.length - 1];
+      if (Math.hypot(x - last[0], y - last[1]) > 1.2) { drawing.push([x, y]); renderDrawings(); }
+      return;
+    }
+    if (!drag) return;
+    const [x, y] = pitchPos(e);
+    if (drag.type === "ball") {
+      scene().ball = [x, y];
+      const ball = $("#ball"); ball.style.left = x + "%"; ball.style.top = y + "%";
+    } else {
+      const p = scene().players.find(v => v.id === drag.id);
+      if (!p) return;
+      p.x = x; p.y = y;
+      const el = pitch.querySelector(`.player[data-id="${p.id}"]`);
+      if (el) { el.style.left = x + "%"; el.style.top = y + "%"; }
+    }
+  });
+  const endDrag = () => { drag = null; drawing = null; };
+  pitch.addEventListener("pointerup", endDrag);
+  pitch.addEventListener("pointercancel", endDrag);
+
+  // ---------- 도구 ----------
+  function setMode(m){
+    mode = m;
+    $("#modeMove").classList.toggle("on", m === "move");
+    $("#modeDraw").classList.toggle("on", m === "draw");
+    pitch.style.cursor = m === "draw" ? "crosshair" : "";
+  }
+  $("#modeMove").onclick = () => setMode("move");
+  $("#modeDraw").onclick = () => setMode("draw");
+  setMode("move");
+  $("#clearDraw").onclick = () => { scene().drawings = []; renderDrawings(); };
+
+  $("#formation").onchange = e => {
+    const f = e.target.value;
+    if (!f) return;
+    if (!confirm(`포메이션을 ${f}(으)로 바꾸면 현재 장면 선수 배치가 초기화돼요. 계속할까요?`)) { e.target.value = ""; return; }
+    state.formation = f;
+    scene().players = makePlayers(f);
+    selectedId = null;
+    render(true);
+    e.target.value = "";
+  };
+  $("#flipBtn").onclick = () => {
+    scene().players.forEach(p => { p.x = 100 - p.x; p.y = 100 - p.y; });
+    scene().ball = [100 - scene().ball[0], 100 - scene().ball[1]];
+    scene().drawings = scene().drawings.map(d => d.map(([x, y]) => [100 - x, 100 - y]));
+    render(true);
+  };
+  $("#title").oninput = e => { state.title = e.target.value; };
+  $("#note").oninput = e => { scene().note = e.target.value; };
+
+  function addPlayer(team){
+    const n = scene().players.filter(p => p.team === team).length + 1;
+    const p = { id: uid++, x: 30 + Math.random() * 40, y: 40 + Math.random() * 20, num: n, name: "", team };
+    scene().players.push(p);
+    selectedId = p.id;
+    render();
+  }
+  $("#addHome").onclick = () => addPlayer("home");
+  $("#addAway").onclick = () => addPlayer("away");
+
+  // ---------- 장면 ----------
+  $("#addScene").onclick = () => {
+    const copy = JSON.parse(JSON.stringify(scene()));
+    state.scenes.splice(sceneIdx + 1, 0, copy);
+    sceneIdx++;
+    render(true);
+    toast(`장면 ${sceneIdx + 1} 추가됨 — 위치를 바꿔서 다음 움직임을 만드세요`);
+  };
+  $("#delScene").onclick = () => {
+    if (state.scenes.length === 1) { toast("장면이 하나뿐이라 삭제할 수 없어요"); return; }
+    state.scenes.splice(sceneIdx, 1);
+    sceneIdx = Math.max(0, sceneIdx - 1);
+    render(true);
+  };
+  $("#playBtn").onclick = async () => {
+    if (playing) return;
+    if (state.scenes.length === 1) { toast("장면을 2개 이상 만들면 애니메이션으로 재생돼요"); return; }
+    playing = true;
+    $("#playBtn").textContent = "⏳ 재생 중";
+    for (let i = 0; i < state.scenes.length; i++) {
+      sceneIdx = i; selectedId = null; render(true);
+      await new Promise(r => setTimeout(r, 1300));
+    }
+    playing = false;
+    $("#playBtn").textContent = "▶ 재생";
+  };
+
+  // ---------- 저장/공유 ----------
+  const loadSaved = () => { try { return JSON.parse(localStorage.getItem("tactics-saved") || "[]"); } catch { return []; } };
+  function renderSaved(){
+    const list = loadSaved();
+    $("#savedList").innerHTML = list.length ? list.map((t, i) => `
+      <div class="saved-item" data-load="${i}">
+        <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
+        <span>${t.scenes.length}장면</span>
+        <button data-del-saved="${i}" title="삭제">🗑</button>
+      </div>`).join("") : `<p class="hint">저장된 전술이 없어요.</p>`;
+    document.querySelectorAll("[data-load]").forEach(el => el.onclick = e => {
+      if (e.target.closest("[data-del-saved]")) return;
+      state = JSON.parse(JSON.stringify(list[Number(el.dataset.load)]));
+      uid = Math.max(0, ...state.scenes.flatMap(s => s.players.map(p => p.id))) + 1;
+      sceneIdx = 0; selectedId = null; render(true);
+      toast("불러왔어요 ⚽");
+    });
+    document.querySelectorAll("[data-del-saved]").forEach(b => b.onclick = () => {
+      const list2 = loadSaved();
+      list2.splice(Number(b.dataset.delSaved), 1);
+      localStorage.setItem("tactics-saved", JSON.stringify(list2));
+      renderSaved();
+    });
+  }
+  $("#saveBtn").onclick = () => {
+    if (!state.title.trim()) state.title = "이름 없는 전술";
+    const list = loadSaved();
+    const idx = list.findIndex(t => t.title === state.title);
+    const copy = JSON.parse(JSON.stringify(state));
+    if (idx >= 0) list[idx] = copy; else list.unshift(copy);
+    localStorage.setItem("tactics-saved", JSON.stringify(list));
+    renderSaved(); render();
+    toast("저장됐어요 💾");
+  };
+  const encode = obj => btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const decode = str => JSON.parse(decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/")))));
+  $("#shareBtn").onclick = () => {
+    const url = location.origin + location.pathname + "#t=" + encode(state);
+    history.replaceState(null, "", url);
+    navigator.clipboard?.writeText(url).then(() => toast("공유 링크가 복사됐어요 🔗"));
+  };
+  $("#newBtn").onclick = () => {
+    if (!confirm("새 전술을 시작할까요? 저장 안 한 내용은 사라져요.")) return;
+    state = freshState(); sceneIdx = 0; selectedId = null;
+    history.replaceState(null, "", location.pathname);
+    render(true);
+  };
+
+  // PNG 내보내기
+  $("#pngBtn").onclick = () => {
+    const W = 680, H = 1050, cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const c = cv.getContext("2d");
+    c.fillStyle = "#15803d"; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 11; i += 2) { c.fillStyle = "rgba(255,255,255,.06)"; c.fillRect(0, H / 11 * i, W, H / 11); }
+    c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 3;
+    c.strokeRect(15, 15, W - 30, H - 30);
+    c.beginPath(); c.moveTo(15, H / 2); c.lineTo(W - 15, H / 2); c.stroke();
+    c.beginPath(); c.arc(W / 2, H / 2, 92, 0, 7); c.stroke();
+    c.strokeRect(138, 15, 404, 165); c.strokeRect(248, 15, 184, 55);
+    c.strokeRect(138, H - 180, 404, 165); c.strokeRect(248, H - 70, 184, 55);
+    c.strokeStyle = "#facc15"; c.lineWidth = 5; c.lineCap = "round";
+    scene().drawings.forEach(d => {
+      c.beginPath();
+      d.forEach(([x, y], i) => i ? c.lineTo(x / 100 * W, y / 100 * H) : c.moveTo(x / 100 * W, y / 100 * H));
+      c.stroke();
+    });
+    scene().players.forEach(p => {
+      const x = p.x / 100 * W, y = p.y / 100 * H;
+      c.beginPath(); c.arc(x, y, 24, 0, 7);
+      c.fillStyle = COLORS[p.team] || COLORS.home; c.fill();
+      c.lineWidth = 3; c.strokeStyle = "#fff"; c.stroke();
+      c.fillStyle = "#fff"; c.textAlign = "center";
+      c.font = "900 19px sans-serif"; c.fillText(p.num, x, y + 2);
+      c.font = "800 11px sans-serif"; c.fillText(p.name || "", x, y + 16);
+    });
+    const [bx, by] = scene().ball;
+    c.font = "26px sans-serif"; c.fillText("⚽", bx / 100 * W, by / 100 * H + 9);
+    if (state.title) {
+      c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(0, H - 52, W, 52);
+      c.fillStyle = "#fff"; c.font = "800 22px sans-serif"; c.textAlign = "left";
+      c.fillText(state.title + `  (${sceneIdx + 1}/${state.scenes.length})`, 20, H - 18);
+    }
+    const a = document.createElement("a");
+    a.download = (state.title || "tactics") + ".png";
+    a.href = cv.toDataURL("image/png");
+    a.click();
+    toast("이미지가 저장됐어요 🖼");
+  };
+
+  // ---------- 시작 ----------
+  state = freshState();
+  if (location.hash.startsWith("#t=")) {
+    try {
+      state = decode(location.hash.slice(3));
+      uid = Math.max(0, ...state.scenes.flatMap(s => s.players.map(p => p.id))) + 1;
+      toast("공유받은 전술을 열었어요 ⚽ 수정해서 다시 공유할 수 있어요");
+    } catch { toast("공유 링크를 읽지 못했어요"); }
+  }
+  render();
+  renderSaved();
+</script>
+</body>
+</html>
