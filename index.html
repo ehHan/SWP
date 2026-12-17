@@ -107,6 +107,7 @@
 <script>
   // 새 페이지를 추가할 때 이 목록에 항목을 하나 추가하세요.
   // category: 여행 / 도구 / 기록 / 실험 중 하나 (새 카테고리도 자유롭게)
+  // url: "https://..." 를 넣으면 외부 사이트로 연결돼요 (slug는 고유 식별자로만 사용).
   // hidden: true 를 넣으면 잠금 해제(비밀번호) 전에는 목록·검색·통계에 나타나지 않아요.
   // 주의: 정적 사이트라 주소(slug)를 직접 알면 페이지 자체는 열립니다. 목록에서만 숨기는 용도예요.
   const UNLOCK_HASH = "__UNLOCK_HASH__"; // 잠금 해제 비밀번호의 SHA-256 해시
@@ -121,6 +122,18 @@
       meta: "2027.1.29 ~ 2.2",
       date: "2026-12-17",
       grad: "linear-gradient(90deg,#f59e0b,#e11d63)"
+    },
+    {
+      slug: "kcc-dashboard",
+      url: "https://kccdashboard.streamlit.app/",
+      emoji: "⚽",
+      title: "김청축 FC Analytics Dashboard",
+      desc: "김청축 FC 2026 시즌 개인기록·경기기록 대시보드. 종합·득점·도움·밸런스·수비·골키퍼 리더보드와 매치 리포트를 담은 Streamlit 앱.",
+      category: "기록",
+      tags: ["축구", "김청축FC", "대시보드", "Streamlit"],
+      meta: "2026 시즌",
+      date: "2026-12-17",
+      grad: "linear-gradient(90deg,#16a34a,#2563eb)"
     }
   ];
 
@@ -180,7 +193,7 @@
   function cardHTML(p){
     const fav = favs.has(p.slug);
     return `
-    <a class="card" href="./${p.slug}/" style="--card-grad:${p.grad || ""}">
+    <a class="card" href="${p.url || "./" + p.slug + "/"}" ${p.url ? 'target="_blank" rel="noopener"' : ""} style="--card-grad:${p.grad || ""}">
       <div class="card-actions">
         <button class="icon-btn ${fav ? "on" : ""}" data-fav="${p.slug}" title="즐겨찾기">${fav ? "★" : "☆"}</button>
         <button class="icon-btn" data-copy="${p.slug}" title="링크 복사">🔗</button>
@@ -236,7 +249,8 @@
     });
     document.querySelectorAll("[data-copy]").forEach(b => b.onclick = e => {
       e.preventDefault(); e.stopPropagation();
-      const url = new URL("./" + b.dataset.copy + "/", location.href).href;
+      const page = PAGES.find(p => p.slug === b.dataset.copy);
+      const url = page?.url || new URL("./" + b.dataset.copy + "/", location.href).href;
       navigator.clipboard?.writeText(url).then(() => toast("링크가 복사됐어요 🔗"));
     });
   }
