@@ -32,14 +32,14 @@
   .pitch::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0 9.09%,transparent 9.09% 18.18%)}
   .pitch svg.lines{position:absolute;inset:0;width:100%;height:100%}
   .pitch svg.draw{position:absolute;inset:0;width:100%;height:100%;z-index:3}
-  .player{position:absolute;z-index:5;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;cursor:grab;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2.5px solid rgba(255,255,255,.9);transition:box-shadow .2s;touch-action:none}
+  .player{position:absolute;z-index:5;width:36px;height:36px;margin:-18px 0 0 -18px;transition:left .85s var(--spring),top .85s var(--spring),box-shadow .2s;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;cursor:grab;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2.5px solid rgba(255,255,255,.9);transition:box-shadow .2s;touch-action:none}
   .player:active{cursor:grabbing}
-  .player .num{font-size:15px;line-height:1}
-  .player .nm{font-size:9px;font-weight:800;max-width:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.5);margin-top:1px}
+  .player .num{font-size:13px;line-height:1}
+  .player .nm{font-size:8px;font-weight:800;max-width:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.5);margin-top:1px}
   .player.sel{box-shadow:0 0 0 4px rgba(250,204,21,.85),0 6px 18px rgba(0,0,0,.4)}
-  .player.anim{transition:left .9s var(--spring),top .9s var(--spring)}
-  .ball{position:absolute;z-index:6;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#cbd5e1);border:2px solid #334155;cursor:grab;box-shadow:0 3px 10px rgba(0,0,0,.4);display:grid;place-items:center;font-size:12px;touch-action:none}
-  .ball.anim{transition:left .9s var(--spring),top .9s var(--spring)}
+  
+  .ball{position:absolute;z-index:6;width:22px;height:22px;margin:-11px 0 0 -11px;transition:left .85s var(--spring),top .85s var(--spring);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#cbd5e1);border:2px solid #334155;cursor:grab;box-shadow:0 3px 10px rgba(0,0,0,.4);display:grid;place-items:center;font-size:12px;touch-action:none}
+  
   .panel{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px}
   .panel h3{margin:0 0 12px;font-size:14px;letter-spacing:.04em}
   .panel + .panel{margin-top:16px}
@@ -134,6 +134,8 @@
         <div class="toolbar" style="margin:6px 0 0">
           <button class="btn" id="addHome">＋ 우리팀</button>
           <button class="btn" id="addAway">＋ 상대팀</button>
+          <button class="btn" id="addOpponentTeam">🔴 상대팀 11명 배치</button>
+          <button class="btn danger" id="removeOpponent">상대팀 제거</button>
         </div>
       </div>
 
@@ -144,6 +146,9 @@
           <button class="btn" id="shareBtn">🔗 공유 링크 복사</button>
           <button class="btn" id="pngBtn">🖼 이미지 저장</button>
           <button class="btn" id="newBtn">새 전술</button>
+        </div>
+        <div class="toolbar" style="margin:0 0 12px">
+          <button class="btn" id="exampleBtn">📘 예시: 인버티드 풀백 불러오기</button>
         </div>
         <div id="savedList"></div>
         <p class="hint">저장은 이 브라우저에, 공유 링크는 전술 전체가 주소에 담겨요. 링크를 받은 사람이 열면 그대로 보이고 수정도 가능해요.</p>
@@ -203,18 +208,28 @@
     $("#title").value = state.title;
     $("#note").value = scene().note || "";
     const wrap = $("#players");
-    wrap.innerHTML = "";
+    const existing = {};
+    wrap.querySelectorAll(".player").forEach(el => existing[el.dataset.id] = el);
+    const seen = new Set();
     scene().players.forEach(p => {
-      const el = document.createElement("div");
-      el.className = "player" + (p.id === selectedId ? " sel" : "") + (animate ? " anim" : "");
-      el.style.left = p.x + "%"; el.style.top = p.y + "%";
+      seen.add(String(p.id));
+      let el = existing[p.id];
+      if (!el) {
+        el = document.createElement("div");
+        el.dataset.id = p.id;
+        el.style.left = p.x + "%"; el.style.top = p.y + "%";
+        wrap.appendChild(el);
+      }
+      el.className = "player" + (p.id === selectedId ? " sel" : "");
+      if (!animate) el.style.transition = "none"; else el.style.transition = "";
       el.style.background = COLORS[p.team] || COLORS.home;
-      el.dataset.id = p.id;
       el.innerHTML = `<span class="num">${p.num}</span><span class="nm">${escapeHtml(p.name)}</span>`;
-      wrap.appendChild(el);
+      requestAnimationFrame(() => { el.style.left = p.x + "%"; el.style.top = p.y + "%"; });
     });
+    Object.entries(existing).forEach(([id, el]) => { if (!seen.has(id)) el.remove(); });
     const ball = $("#ball");
-    ball.className = "ball" + (animate ? " anim" : "");
+    ball.className = "ball";
+    if (!animate) ball.style.transition = "none"; else ball.style.transition = "";
     ball.style.left = scene().ball[0] + "%"; ball.style.top = scene().ball[1] + "%";
     renderDrawings();
     renderScenes();
@@ -350,6 +365,19 @@
   }
   $("#addHome").onclick = () => addPlayer("home");
   $("#addAway").onclick = () => addPlayer("away");
+  $("#addOpponentTeam").onclick = () => {
+    if (scene().players.some(p => p.team === "away")) { toast("이미 상대팀이 있어요"); return; }
+    const pos = FORMATIONS["4-4-2"];
+    pos.forEach(([x, y], i) => {
+      scene().players.push({ id: uid++, x: 100 - x, y: 100 - y, num: i + 1, name: ROLES[i] || "", team: i === 0 ? "gk" : "away" });
+    });
+    render(true);
+    toast("상대팀 11명을 배치했어요 🔴");
+  };
+  $("#removeOpponent").onclick = () => {
+    scene().players = scene().players.filter(p => p.team !== "away");
+    render(true);
+  };
 
   // ---------- 장면 ----------
   $("#addScene").onclick = () => {
@@ -468,6 +496,43 @@
     toast("이미지가 저장됐어요 🖼");
   };
 
+  // ---------- 예시 전술: 인버티드 풀백 ----------
+  function exampleInvertedFullback(){
+    let id = 1;
+    const P = (x, y, num, name, team = "home") => ({ id: id++, x, y, num, name, team });
+    const base = () => [
+      P(50,94,1,"GK","gk"), P(16,78,3,"LB"), P(38,82,4,"CB"), P(62,82,5,"CB"), P(84,78,2,"RB"),
+      P(50,64,6,"DM"), P(30,48,8,"CM"), P(70,48,10,"CM"),
+      P(14,30,11,"LW"), P(50,24,9,"ST"), P(86,30,7,"RW"),
+      P(36,16,9,"ST","away"), P(64,16,10,"AM","away"), P(50,34,6,"DM","away")
+    ];
+    const s1 = base(), s2 = base(), s3 = base();
+    // 장면2: LB가 안으로 접어 DM 옆으로, LW가 측면 폭 유지
+    s2.forEach(p => {
+      if (p.name === "LB") { p.x = 34; p.y = 62; }
+      if (p.name === "LW") { p.x = 10; p.y = 38; }
+      if (p.name === "DM" && p.team === "home") { p.x = 56; p.y = 62; }
+    });
+    // 장면3: 중원 수적 우위로 전진, RB는 반대쪽 폭 유지
+    s3.forEach(p => {
+      if (p.name === "LB") { p.x = 36; p.y = 46; }
+      if (p.name === "LW") { p.x = 12; p.y = 26; }
+      if (p.name === "CM" && p.num === 8) { p.x = 30; p.y = 34; }
+      if (p.name === "ST" && p.team === "home") { p.x = 52; p.y = 18; }
+      if (p.name === "RB") { p.x = 88; p.y = 44; }
+    });
+    // 장면 간 선수 id 통일 (부드러운 이동)
+    [s2, s3].forEach(list => list.forEach((p, i) => p.id = s1[i].id));
+    return {
+      title: "예시: 인버티드 풀백", formation: "4-3-3",
+      scenes: [
+        { note: "장면 1: 빌드업 시작. LB가 볼을 잡으면 LW는 측면에 넓게 벌려 폭을 만든다.", players: s1, ball: [16, 78], drawings: [[[16,78],[34,62]]] },
+        { note: "장면 2: LB가 안쪽으로 접어 들어와 DM 옆에서 중원 숫자를 늘린다(인버티드 풀백). 상대 압박이 따라오면 LW 쪽 공간이 열린다.", players: s2, ball: [34, 62], drawings: [[[34,62],[10,38]]] },
+        { note: "장면 3: 중원 수적 우위로 전진 패스. 반대쪽 RB는 넓게 벌려 스위칭 옵션을 유지한다.", players: s3, ball: [36, 46], drawings: [[[36,46],[30,34]]] }
+      ]
+    };
+  }
+
   // ---------- 시작 ----------
   state = freshState();
   if (location.hash.startsWith("#t=")) {
@@ -477,6 +542,14 @@
       toast("공유받은 전술을 열었어요 ⚽ 수정해서 다시 공유할 수 있어요");
     } catch { toast("공유 링크를 읽지 못했어요"); }
   }
+  $("#exampleBtn").onclick = () => {
+    state = exampleInvertedFullback();
+    uid = Math.max(...state.scenes.flatMap(s => s.players.map(p => p.id))) + 1;
+    sceneIdx = 0; selectedId = null;
+    render(true);
+    toast("예시 전술을 불러왔어요 📘 ▶ 재생을 눌러보세요");
+  };
+
   render();
   renderSaved();
 </script>
