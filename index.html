@@ -96,11 +96,24 @@
   .tile .tile-cat{font-size:11px;color:var(--muted);font-weight:700}
   .tile .tile-fav{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:15px;cursor:pointer;color:var(--muted);padding:2px}
   .tile .tile-fav.on{color:#f59e0b}
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);display:none;place-items:center;z-index:80;padding:20px}
+  .modal.show{display:grid}
+  .modal-box{background:var(--surface);color:var(--text);border-radius:24px;padding:28px;text-align:center;max-width:320px;width:100%;animation:rise .4s var(--spring) both;box-shadow:0 24px 60px rgba(15,23,42,.3)}
+  .modal-box h3{margin:0 0 4px;font-size:17px}
+  .modal-box p{margin:0 0 18px;font-size:12px;color:var(--muted);word-break:break-all}
+  #qrBox{display:grid;place-items:center;background:#fff;border-radius:16px;padding:16px;margin:0 auto 18px;width:fit-content}
+  .modal-box .close{border:0;background:var(--text);color:var(--bg);border-radius:999px;padding:11px 26px;font-weight:800;cursor:pointer;transition:transform .2s var(--spring)}
+  .modal-box .close:active{transform:scale(.94)}
+  .preview{position:fixed;z-index:70;width:340px;height:240px;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 24px 56px rgba(15,23,42,.28);overflow:hidden;opacity:0;pointer-events:none;transform:translateY(8px) scale(.97);transition:all .3s var(--spring)}
+  .preview.show{opacity:1;transform:none}
+  .preview iframe{width:1020px;height:720px;border:0;transform:scale(.333);transform-origin:0 0;pointer-events:none;background:#fff}
+  .preview .pv-label{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(8px);font-size:12px;font-weight:700;padding:8px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .empty{text-align:center;color:var(--muted);padding:56px 0;font-size:14px;display:none}
   footer{margin-top:52px;font-size:12px;color:var(--muted);line-height:1.7}
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .2s;z-index:50}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 </head>
 <body>
 <main>
@@ -135,6 +148,7 @@
       <button class="view-btn" id="viewList" title="간단 리스트형">☰ 리스트</button>
       <button class="view-btn" id="viewDetail" title="상세정보형">▤ 상세</button>
       <span class="spacer"></span>
+      <button class="view-btn" id="siteQr" title="ehhan.kr QR 코드">▩ QR</button>
       <button class="lock-btn" id="lockBtn" title="숨겨진 페이지 보기">🔒 숨겨진 페이지</button>
     </div>
   </div>
@@ -148,6 +162,15 @@
   </footer>
 </main>
 <div class="toast" id="toast"></div>
+<div class="modal" id="qrModal" role="dialog" aria-label="QR 코드">
+  <div class="modal-box">
+    <h3 id="qrTitle">QR 코드</h3>
+    <p id="qrUrl"></p>
+    <div id="qrBox"></div>
+    <button class="close" id="qrClose">닫기</button>
+  </div>
+</div>
+<div class="preview" id="preview"><iframe id="pvFrame" title="미리보기" loading="lazy"></iframe><div class="pv-label" id="pvLabel"></div></div>
 
 <script>
   // 새 페이지를 추가할 때 이 목록에 항목을 하나 추가하세요.
@@ -290,7 +313,8 @@
       <div class="thumb">${p.emoji}</div>
       <div class="card-actions">
         <button class="icon-btn ${fav ? "on" : ""}" data-fav="${p.slug}" title="즐겨찾기" aria-label="즐겨찾기">${fav ? "★" : "☆"}</button>
-        <button class="icon-btn" data-copy="${p.slug}" title="링크 복사" aria-label="링크 복사">🔗</button>
+        <button class="icon-btn" data-copy="${p.slug}" title="단축 주소 복사" aria-label="단축 주소 복사">🔗</button>
+        <button class="icon-btn" data-qr="${p.slug}" title="QR 코드" aria-label="QR 코드">▩</button>
       </div>
       <h2>${p.title}${isNew(p) ? '<span class="badge-new">NEW</span>' : ""}${p.hidden ? '<span class="badge-lock">🔒 숨김</span>' : ""}${p.archived ? '<span class="badge-lock">🗄 아카이브</span>' : ""}</h2>
       <p>${p.desc}</p>
@@ -311,7 +335,8 @@
       <div class="row-meta">${p.meta}<span class="date">${p.date}</span></div>
       <div class="row-actions">
         <button class="icon-btn ${fav ? "on" : ""}" data-fav="${p.slug}" title="즐겨찾기">${fav ? "★" : "☆"}</button>
-        <button class="icon-btn" data-copy="${p.slug}" title="링크 복사">🔗</button>
+        <button class="icon-btn" data-copy="${p.slug}" title="단축 주소 복사">🔗</button>
+        <button class="icon-btn" data-qr="${p.slug}" title="QR 코드">▩</button>
       </div>
     </a>`;
   }
@@ -409,9 +434,8 @@
     checkStatuses();
     document.querySelectorAll("[data-copy]").forEach(b => b.onclick = e => {
       e.preventDefault(); e.stopPropagation();
-      const page = PAGES.find(p => p.slug === b.dataset.copy);
-      const url = page?.url || new URL("./" + b.dataset.copy + "/", location.href).href;
-      navigator.clipboard?.writeText(url).then(() => toast("링크가 복사됐어요 🔗"));
+      const url = new URL("./go/" + b.dataset.copy + "/", location.href).href;
+      navigator.clipboard?.writeText(url).then(() => toast("단축 주소가 복사됐어요 🔗 " + url.replace("https://", "")));
     });
   }
 
@@ -486,6 +510,53 @@
     }
   };
   renderLockBtn();
+
+  // QR 코드
+  function showQR(title, url){
+    $("#qrTitle").textContent = title;
+    $("#qrUrl").textContent = url;
+    const box = $("#qrBox");
+    box.innerHTML = "";
+    if (window.QRCode) new QRCode(box, { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+    else box.textContent = "QR 라이브러리를 불러오지 못했어요";
+    $("#qrModal").classList.add("show");
+  }
+  $("#qrClose").onclick = () => $("#qrModal").classList.remove("show");
+  $("#qrModal").onclick = e => { if (e.target.id === "qrModal") e.target.classList.remove("show"); };
+  $("#siteQr").onclick = () => showQR("SWP — ehhan.kr", "https://ehhan.kr/");
+  document.addEventListener("click", e => {
+    const btn = e.target.closest("[data-qr]");
+    if (!btn) return;
+    e.preventDefault(); e.stopPropagation();
+    const page = PAGES.find(p => p.slug === btn.dataset.qr);
+    if (page) showQR(page.title, new URL("./go/" + page.slug + "/", location.href).href);
+  });
+
+  // 호버 미리보기 (데스크톱)
+  if (matchMedia("(pointer: fine)").matches) {
+    const pv = $("#preview"), frame = $("#pvFrame"), label = $("#pvLabel");
+    let pvTimer = null;
+    document.addEventListener("mouseover", e => {
+      const a = e.target.closest("[data-slug]");
+      clearTimeout(pvTimer);
+      if (!a) { pv.classList.remove("show"); return; }
+      const page = PAGES.find(p => p.slug === a.dataset.slug);
+      if (!page) return;
+      pvTimer = setTimeout(() => {
+        const url = page.url || new URL("./" + page.slug + "/", location.href).href;
+        if (frame.dataset.src !== url) { frame.src = url; frame.dataset.src = url; }
+        label.textContent = page.emoji + " " + page.title + (page.url ? " · 외부 사이트는 미리보기가 막힐 수 있어요" : "");
+        const r = a.getBoundingClientRect();
+        pv.style.left = Math.min(r.left, innerWidth - 356) + "px";
+        pv.style.top = (r.bottom + 10 + 240 > innerHeight ? Math.max(10, r.top - 250) : r.bottom + 10) + "px";
+        pv.classList.add("show");
+      }, 650);
+    });
+    document.addEventListener("mouseout", e => {
+      if (e.target.closest("[data-slug]")) { clearTimeout(pvTimer); pv.classList.remove("show"); }
+    });
+    addEventListener("scroll", () => pv.classList.remove("show"), { passive: true });
+  }
 
   render();
 </script>
