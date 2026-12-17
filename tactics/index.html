@@ -72,6 +72,10 @@
   .arrow-pass.arrow-anim{animation:drawArrow .5s ease .15s both,march .45s linear infinite}
   .arrow-move{stroke-dasharray:none;opacity:.9}
   .arrow-move.arrow-anim{animation:fadeArrow 1.7s ease both}
+  @keyframes shrinkArrow{from{stroke-dashoffset:0;opacity:.95}85%{opacity:.95}to{stroke-dashoffset:100;opacity:0}}
+  .arrow-auto{stroke-dasharray:100;opacity:.9}
+  .arrow-auto.shrink{animation:shrinkArrow 1.6s cubic-bezier(.22,1,.36,1) both}
+  .arrow-auto.fadein{animation:drawArrow .6s ease 1.25s both}
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s var(--spring);z-index:90;max-width:92vw;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   a{color:var(--accent)}
@@ -192,7 +196,10 @@
           <circle cx="34" cy="92.5" r="0.7" fill="rgba(255,255,255,.9)"/>
         </svg>
         <svg class="draw" id="drawSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#facc15"/></marker></defs>
+          <defs>
+            <marker id="arrow" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#facc15"/></marker>
+            <marker id="arrowWhite" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ffffff"/></marker>
+          </defs>
           <g id="drawLayer"></g>
         </svg>
         <div id="players"></div>
@@ -290,7 +297,7 @@
 
   let uid = 1;
   let appMode = "view";
-  let state, sceneIdx = 0, selectedId = null, mode = "move", playing = false;
+  let state, sceneIdx = 0, selectedId = null, mode = "move", playing = false, lastSceneIdx = 0;
 
   function makePlayers(formation){
     const pos = FORMATIONS[formation] || FORMATIONS["4-4-2"];
@@ -361,6 +368,7 @@
     }
     requestAnimationFrame(() => requestAnimationFrame(() => { ball.style.left = bx + "%"; ball.style.top = by + "%"; }));
     renderDrawings(animate);
+    lastSceneIdx = sceneIdx;
     renderScenes();
     renderPlayerEdit();
   }
@@ -368,14 +376,41 @@
 
   const drawingPoints = d => Array.isArray(d) ? d : d.points;
   const drawingType = d => Array.isArray(d) ? "pass" : (d.type || "pass");
+  function autoArrows(fromIdx, cls){
+    const from = state.scenes[fromIdx], to = state.scenes[fromIdx + 1];
+    if (!from || !to) return "";
+    return from.players.map(pl => {
+      const next = to.players.find(v => v.id === pl.id);
+      if (!next) return "";
+      const dist = Math.hypot(next.x - pl.x, next.y - pl.y);
+      if (dist < 4) return "";
+      // 선수 원 가장자리에서 시작/종료
+      const ux = (next.x - pl.x) / dist, uy = (next.y - pl.y) / dist;
+      const x1 = pl.x + ux * 3.2, y1 = pl.y + uy * 3.2;
+      const x2 = next.x - ux * 3.6, y2 = next.y - uy * 3.6;
+      return `<line class="arrow-auto ${cls}" pathLength="100" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" marker-end="url(#arrowWhite)"/>`;
+    }).join("");
+  }
   function renderDrawings(animate = false){
-    $("#drawLayer").innerHTML = scene().drawings.map(d => {
+    const manual = scene().drawings.map(d => {
       const type = drawingType(d);
       const pts = drawingPoints(d).map(([x,y]) => x + "," + y).join(" ");
       return type === "move"
         ? `<polyline class="arrow-move ${animate ? "arrow-anim" : ""}" points="${pts}" fill="none" stroke="#ffffff" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowWhite)"/>`
         : `<polyline class="arrow-pass ${animate ? "arrow-anim" : ""}" points="${pts}" fill="none" stroke="#facc15" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>`;
     }).join("");
+    let auto = "";
+    if (animate && lastSceneIdx === sceneIdx - 1) {
+      // 이전 장면의 예상 화살표가 선수 이동 싱크에 맞춰 꼬리부터 사라짐
+      auto += autoArrows(lastSceneIdx, "shrink");
+      // 도착 후 다음 장면 예상 화살표 등장
+      auto += autoArrows(sceneIdx, "fadein");
+    } else if (!animate) {
+      auto += autoArrows(sceneIdx, "");
+    } else {
+      auto += autoArrows(sceneIdx, "fadein");
+    }
+    $("#drawLayer").innerHTML = auto + manual;
   }
   function renderScenes(){
     const lbl = $("#sceneLabel");
