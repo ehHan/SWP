@@ -66,9 +66,12 @@
   .mini-tag{font-size:10px;font-weight:800;background:var(--chip);color:var(--muted);border-radius:999px;padding:2px 8px;margin-right:4px}
   .hint{font-size:12px;color:var(--muted);line-height:1.7}
   @keyframes drawArrow{from{opacity:0}to{opacity:1}}
+  @keyframes fadeArrow{0%,55%{opacity:.95}100%{opacity:.35}}
   @keyframes march{to{stroke-dashoffset:-2.8}}
-  .arrow-line{stroke-dasharray:0.1 1.4;animation:march .5s linear infinite}
-  .arrow-anim{animation:drawArrow .8s ease .5s both,march .5s linear infinite}
+  .arrow-pass{stroke-dasharray:0.1 1.4;animation:march .45s linear infinite}
+  .arrow-pass.arrow-anim{animation:drawArrow .5s ease .15s both,march .45s linear infinite}
+  .arrow-move{stroke-dasharray:none;opacity:.9}
+  .arrow-move.arrow-anim{animation:fadeArrow 1.7s ease both}
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s var(--spring);z-index:90;max-width:92vw;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   a{color:var(--accent)}
@@ -347,7 +350,7 @@
     Object.entries(existing).forEach(([id, el]) => { if (!seen.has(id)) el.remove(); });
     const ball = $("#ball");
     ball.className = "ball";
-    ball.style.transition = animate ? "left 1.6s cubic-bezier(.22,1,.36,1), top 1.6s cubic-bezier(.22,1,.36,1)" : "none";
+    ball.style.transition = animate ? "left 1.15s cubic-bezier(.3,.7,.4,1) .2s, top 1.15s cubic-bezier(.3,.7,.4,1) .2s" : "none";
     let bx = scene().ball[0], by = scene().ball[1];
     const owner = scene().players.find(v => v.id === scene().ballOwner);
     if (owner) {
@@ -362,10 +365,16 @@
   }
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
+  const drawingPoints = d => Array.isArray(d) ? d : d.points;
+  const drawingType = d => Array.isArray(d) ? "pass" : (d.type || "pass");
   function renderDrawings(animate = false){
-    $("#drawLayer").innerHTML = scene().drawings.map(d =>
-      `<polyline class="arrow-line ${animate ? "arrow-anim" : ""}" points="${d.map(([x,y]) => x + "," + y).join(" ")}" fill="none" stroke="#facc15" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>`
-    ).join("");
+    $("#drawLayer").innerHTML = scene().drawings.map(d => {
+      const type = drawingType(d);
+      const pts = drawingPoints(d).map(([x,y]) => x + "," + y).join(" ");
+      return type === "move"
+        ? `<polyline class="arrow-move ${animate ? "arrow-anim" : ""}" points="${pts}" fill="none" stroke="#ffffff" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowWhite)"/>`
+        : `<polyline class="arrow-pass ${animate ? "arrow-anim" : ""}" points="${pts}" fill="none" stroke="#facc15" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>`;
+    }).join("");
   }
   function renderScenes(){
     const lbl = $("#sceneLabel");
@@ -837,6 +846,14 @@
         ball: [50,13], drawings: [[[30,18],[50,14]]] }
     ])
   ];
+  // 예시 화살표 타입 구분: 선수 움직임(흰 실선) 추가
+  const addMove = (ex, sceneIdx, pts) => EXAMPLES[ex].scenes[sceneIdx].drawings.push({ type: "move", points: pts });
+  addMove(0, 1, [[16,78],[34,62]]); addMove(0, 2, [[10,40],[12,26]]);
+  addMove(1, 1, [[84,78],[90,52]]); addMove(1, 2, [[90,52],[92,18]]);
+  addMove(2, 0, [[50,24],[44,18]]); addMove(2, 1, [[18,32],[14,24]]);
+  addMove(3, 1, [[86,46],[86,30]]); addMove(3, 2, [[86,30],[78,22]]);
+  addMove(4, 1, [[56,12],[42,9]]);
+  addMove(5, 0, [[16,78],[10,68]]); addMove(5, 1, [[10,68],[8,46]]);
   EXAMPLES[0].author = "김성준"; EXAMPLES[1].author = "김성준"; EXAMPLES[5].author = "김성준";
   EXAMPLES[2].author = "유상근"; EXAMPLES[3].author = "유상근"; EXAMPLES[4].author = "유상근";
 
@@ -855,8 +872,11 @@
     if (!sc) return "";
     const dots = sc.players.map(pl =>
       `<circle cx="${pl.x}" cy="${pl.y * 0.75}" r="2.6" fill="${pl.team === "away" ? "#ef4444" : pl.team === "gk" ? "#facc15" : "#fff"}" stroke="rgba(0,0,0,.35)" stroke-width="0.5"/>`).join("");
-    const arrows = (sc.drawings || []).map(d =>
-      `<polyline points="${d.map(([x,y]) => x + "," + (y * 0.75)).join(" ")}" fill="none" stroke="#fde047" stroke-width="1.2" stroke-dasharray="0.1 2.2" stroke-linecap="round"/>`).join("");
+    const arrows = (sc.drawings || []).map(d => {
+      const pts = (Array.isArray(d) ? d : d.points).map(([x,y]) => x + "," + (y * 0.75)).join(" ");
+      const move = !Array.isArray(d) && d.type === "move";
+      return `<polyline points="${pts}" fill="none" stroke="${move ? "#fff" : "#fde047"}" stroke-width="1.2" ${move ? "" : 'stroke-dasharray="0.1 2.2"'} stroke-linecap="round"/>`;
+    }).join("");
     return `<div class="thumb"><svg viewBox="0 0 100 75" preserveAspectRatio="none">
       <rect width="100" height="75" fill="#15803d"/>
       <rect x="2" y="2" width="96" height="71" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="0.7"/>
@@ -1007,10 +1027,14 @@
         c.strokeRect(W*0.22, 18, W*0.56, 92); c.strokeRect(W*0.22, H-110, W*0.56, 92);
         // arrows fade in
         c.save(); c.globalAlpha = Math.min(1, Math.max(0, (t - 0.25) / 0.5));
-        c.strokeStyle = "#fde047"; c.lineWidth = 4; c.setLineDash([1, 10]); c.lineCap = "round";
+        c.lineWidth = 4; c.lineCap = "round";
         (to.drawings || []).forEach(d => {
+          const pts = Array.isArray(d) ? d : d.points;
+          const move = !Array.isArray(d) && d.type === "move";
+          c.strokeStyle = move ? "#fff" : "#fde047";
+          c.setLineDash(move ? [] : [1, 10]);
           c.beginPath();
-          d.forEach(([x,y], i) => i ? c.lineTo(x/100*W, y/100*H) : c.moveTo(x/100*W, y/100*H));
+          pts.forEach(([x,y], i) => i ? c.lineTo(x/100*W, y/100*H) : c.moveTo(x/100*W, y/100*H));
           c.stroke();
         });
         c.restore(); c.setLineDash([]);
