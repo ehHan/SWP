@@ -123,6 +123,8 @@
   .pager-btn.on{background:var(--accent);color:#fff}
   .dot{width:11px;height:11px;border-radius:50%;border:0;background:var(--border);cursor:pointer;transition:all .3s var(--spring);padding:0}
   .dot.on{background:var(--accent);transform:scale(1.35)}
+  .player.key{box-shadow:0 0 0 3px #facc15,0 0 18px 4px rgba(250,204,21,.75)!important;z-index:5}
+  .player.key::after{content:"⭐";position:absolute;top:-14px;right:-8px;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
   .lib-row .detail{flex:1;min-width:0}
   .lib-row .detail b{flex:none}
   .lib-row .note-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:3px}
@@ -217,7 +219,7 @@
       <div id="progressDots" style="display:flex;gap:8px;justify-content:center;margin:14px 0 0"></div>
       <button class="btn primary" id="videoBtn" style="width:100%;margin-top:14px;padding:14px;font-size:15px">🎬 이 전술 영상 생성해서 다운로드</button>
       <div class="view-note view-only" id="viewNote"></div>
-      <p class="hint edit-only" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 포지션/팀 수정 · 화살표는 다음 장면 위치 기준으로 자동 생성돼요 (흰 실선=선수 움직임, 노란 점선=공 이동)</p>
+      <p class="hint edit-only" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 포지션/팀 수정 · ⭐ 핵심 선수를 지정하면 그 선수 화살표만 표시돼요 (흰 실선=선수 움직임, 노란 점선=공 이동)</p>
     </div>
 
     <div>
@@ -349,7 +351,7 @@
         el.style.left = p.x + "%"; el.style.top = p.y + "%";
         wrap.appendChild(el);
       }
-      el.className = "player" + (p.id === selectedId ? " sel" : "");
+      el.className = "player" + (p.id === selectedId ? " sel" : "") + (p.key ? " key" : "");
       el.style.transition = animate ? "left 1.6s cubic-bezier(.22,1,.36,1), top 1.6s cubic-bezier(.22,1,.36,1), box-shadow .2s" : "none";
       el.style.background = COLORS[p.team] || COLORS.home;
       el.innerHTML = `<span class="num" style="font-size:11px;letter-spacing:.02em">${escapeHtml(p.name || "MF")}</span>`;
@@ -380,11 +382,16 @@
   function autoArrows(fromIdx, cls){
     const from = state.scenes[fromIdx], to = state.scenes[fromIdx + 1];
     if (!from || !to) return "";
-    return from.players.map(pl => {
-      const next = to.players.find(v => v.id === pl.id);
-      if (!next) return "";
-      const dist = Math.hypot(next.x - pl.x, next.y - pl.y);
-      if (dist < 4) return "";
+    const hasKey = from.players.some(pl => pl.key);
+    const movers = from.players
+      .map(pl => {
+        const next = to.players.find(v => v.id === pl.id);
+        return next ? { pl, next, dist: Math.hypot(next.x - pl.x, next.y - pl.y) } : null;
+      })
+      .filter(m => m && m.dist >= 4 && (!hasKey || m.pl.key))
+      .sort((a, b) => b.dist - a.dist)
+      .slice(0, hasKey ? 99 : 5);
+    return movers.map(({ pl, next, dist }) => {
       // 선수 원 가장자리에서 시작/종료
       const ux = (next.x - pl.x) / dist, uy = (next.y - pl.y) / dist;
       const x1 = pl.x + ux * 3.2, y1 = pl.y + uy * 3.2;
@@ -451,6 +458,7 @@
       </div>
       <div class="toolbar" style="margin:10px 0 0">
         <button class="btn" id="peBall">⚽ 이 선수에게 공 주기</button>
+        <button class="btn ${p.key ? "on" : ""}" id="peKey">⭐ 핵심 선수</button>
         <select id="peFormation" title="포메이션 변경">
           <option value="">포메이션 변경</option>
           <option>4-4-2</option><option>4-3-3</option><option>4-2-3-1</option>
@@ -460,6 +468,7 @@
     $("#pePos").oninput = e => { p.name = e.target.value.toUpperCase(); render(); const el = $("#pePos"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
     box.querySelectorAll("[data-team]").forEach(b => b.onclick = () => { p.team = b.dataset.team; render(); });
     $("#peDel").onclick = () => { scene().players = scene().players.filter(x => x.id !== p.id); if (scene().ballOwner === p.id) scene().ballOwner = null; selectedId = null; render(); };
+    $("#peKey").onclick = () => { p.key = !p.key; render(); };
     $("#peBall").onclick = () => { scene().ballOwner = p.id; render(true); toast("⚽ " + (p.name || "선수") + " 앞에 공을 뒀어요"); };
     $("#peFormation").onchange = e => {
       const f = e.target.value;
@@ -900,6 +909,16 @@
         ball: [50,13], drawings: [[[30,18],[50,14]]] }
     ])
   ];
+  const markKey = (ex, sceneIdx, names) => names.forEach(n => {
+    const pl = EXAMPLES[ex].scenes[sceneIdx].players.find(v => v.name === n && v.team !== "away");
+    if (pl) pl.key = true;
+  });
+  markKey(0,0,["LB","LW"]); markKey(0,1,["LB","LW","DM"]); markKey(0,2,["LW","CM"]); markKey(0,3,["ST","CM"]);
+  markKey(1,0,["RW"]); markKey(1,1,["RW","RB"]); markKey(1,2,["RB","ST"]); markKey(1,3,["CM"]);
+  markKey(2,0,["ST","LW"]); markKey(2,1,["LW","CM"]); markKey(2,2,["CM","ST"]); markKey(2,3,["ST","RW"]);
+  markKey(3,0,["DM","ST"]); markKey(3,1,["ST","RW"]); markKey(3,2,["RW","ST"]); markKey(3,3,["ST"]);
+  markKey(4,0,["RW","ST"]); markKey(4,1,["ST","CB"]); markKey(4,2,["CB"]); markKey(4,3,["DM"]);
+  markKey(5,0,["DM","LB"]); markKey(5,1,["LB","LW"]); markKey(5,2,["LB","LW"]); markKey(5,3,["LW","ST"]);
   EXAMPLES[0].author = "김성준"; EXAMPLES[1].author = "김성준"; EXAMPLES[5].author = "김성준";
   EXAMPLES[2].author = "유상근"; EXAMPLES[3].author = "유상근"; EXAMPLES[4].author = "유상근";
 
