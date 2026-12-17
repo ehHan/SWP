@@ -70,6 +70,16 @@
   .row-meta{flex:none;text-align:right;font-size:12px;font-weight:700;color:var(--accent)}
   .row-meta .date{display:block;color:var(--muted);font-weight:600;margin-top:2px}
   .row-actions{display:flex;gap:6px;flex:none}
+  /* 카드형: 인스타 피드/앱 아이콘 같은 컴팩트 정사각 타일 */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+  .tile{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px 10px;text-decoration:none;color:inherit;text-align:center;transition:all .15s;overflow:hidden}
+  .tile::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--card-grad,linear-gradient(90deg,#d97706,#e11d63))}
+  .tile:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(15,23,42,.12)}
+  .tile .emoji{font-size:36px;line-height:1}
+  .tile b{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tile .tile-cat{font-size:11px;color:var(--muted);font-weight:700}
+  .tile .tile-fav{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:15px;cursor:pointer;color:var(--muted);padding:2px}
+  .tile .tile-fav.on{color:#f59e0b}
   .empty{text-align:center;color:var(--muted);padding:56px 0;font-size:14px;display:none}
   footer{margin-top:52px;font-size:12px;color:var(--muted);line-height:1.7}
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .2s;z-index:50}
@@ -103,8 +113,9 @@
         <option value="oldest">🕐 오래된순</option>
         <option value="title">🔤 이름순</option>
       </select>
-      <button class="view-btn" id="viewCard" title="카드형으로 보기">▦ 카드</button>
-      <button class="view-btn" id="viewList" title="간단 리스트형으로 보기">☰ 리스트</button>
+      <button class="view-btn" id="viewCard" title="컴팩트 카드형">▦ 카드</button>
+      <button class="view-btn" id="viewList" title="간단 리스트형">☰ 리스트</button>
+      <button class="view-btn" id="viewDetail" title="상세정보형">▤ 상세</button>
       <span class="spacer"></span>
       <button class="lock-btn" id="lockBtn" title="숨겨진 페이지 보기">🔒 숨겨진 페이지</button>
     </div>
@@ -124,6 +135,7 @@
   // 새 페이지를 추가할 때 이 목록에 항목을 하나 추가하세요.
   // category: 여행 / 도구 / 기록 / 실험 중 하나 (새 카테고리도 자유롭게)
   // url: "https://..." 를 넣으면 외부 사이트로 연결돼요 (slug는 고유 식별자로만 사용).
+  // archived: true 를 넣으면 메인(전체·카테고리·검색·통계)에서 빠지고 '🗄 아카이브' 칩에서만 보여요.
   // hidden: true 를 넣으면 잠금 해제(비밀번호) 전에는 목록·검색·통계에 나타나지 않아요.
   // 주의: 정적 사이트라 주소(slug)를 직접 알면 페이지 자체는 열립니다. 목록에서만 숨기는 용도예요.
   const UNLOCK_HASH = "__UNLOCK_HASH__"; // 잠금 해제 비밀번호의 SHA-256 해시
@@ -173,6 +185,18 @@
       meta: "v4.5",
       date: "2026-12-17",
       grad: "linear-gradient(90deg,#e11d63,#f59e0b)"
+    },
+    {
+      slug: "halloween-2026",
+      url: "https://winclead.github.io/2026halloween/",
+      emoji: "🎃",
+      title: "HALLOWEEN 2026: SURVIVAL GAME",
+      desc: "2026 할로윈 서바이벌 게임 메인 페이지. TV·모바일·관리자 화면으로 이어지는 이벤트 게임.",
+      category: "실험",
+      tags: ["할로윈", "게임", "이벤트"],
+      meta: "2026 Halloween",
+      date: "2026-12-17",
+      grad: "linear-gradient(90deg,#7c3aed,#f97316)"
     }
   ];
 
@@ -181,9 +205,11 @@
   let query = "";
   let favs = new Set(JSON.parse(localStorage.getItem("swp-favs") || "[]"));
   let sortMode = localStorage.getItem("swp-sort") || "fav";
-  let viewMode = localStorage.getItem("swp-view") || "card"; // card | list
+  let viewMode = localStorage.getItem("swp-view") || "detail"; // card(컴팩트) | list | detail(상세)
   let unlocked = localStorage.getItem("swp-unlocked") === "1";
   const visiblePages = () => PAGES.filter(p => unlocked || !p.hidden);
+  const mainPages = () => visiblePages().filter(p => !p.archived);
+  const archivedPages = () => visiblePages().filter(p => p.archived);
 
   // 테마: 저장값 > 시스템 설정
   const savedTheme = localStorage.getItem("swp-theme");
@@ -206,15 +232,15 @@
 
   function categories(){
     const counts = {};
-    visiblePages().forEach(p => counts[p.category] = (counts[p.category] || 0) + 1);
+    mainPages().forEach(p => counts[p.category] = (counts[p.category] || 0) + 1);
     return counts;
   }
 
   function renderStats(){
     const cats = Object.keys(categories()).length;
-    const latest = visiblePages().map(p => p.date).sort().pop() || "-";
+    const latest = mainPages().map(p => p.date).sort().pop() || "-";
     $("#stats").innerHTML =
-      `<div class="stat"><b>${visiblePages().length}</b>페이지</div>` +
+      `<div class="stat"><b>${mainPages().length}</b>페이지</div>` +
       `<div class="stat"><b>${cats}</b>카테고리</div>` +
       `<div class="stat"><b>${favs.size}</b>즐겨찾기</div>` +
       `<div class="stat">최근 추가 <b>${latest}</b></div>`;
@@ -222,9 +248,9 @@
 
   function renderChips(){
     const counts = categories();
-    const cats = ["전체", "⭐ 즐겨찾기", ...Object.keys(counts)];
+    const cats = ["전체", "⭐ 즐겨찾기", ...Object.keys(counts), ...(archivedPages().length ? ["🗄 아카이브"] : [])];
     $("#chips").innerHTML = cats.map(c => {
-      const n = c === "전체" ? visiblePages().length : c === "⭐ 즐겨찾기" ? favs.size : counts[c];
+      const n = c === "전체" ? mainPages().length : c === "⭐ 즐겨찾기" ? mainPages().filter(p => favs.has(p.slug)).length : c === "🗄 아카이브" ? archivedPages().length : counts[c];
       return `<button class="chip ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}<span class="n">${n}</span></button>`;
     }).join("");
     document.querySelectorAll(".chip").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; render(); });
@@ -239,7 +265,7 @@
         <button class="icon-btn" data-copy="${p.slug}" title="링크 복사">🔗</button>
       </div>
       <div class="emoji">${p.emoji}</div>
-      <h2>${p.title}${p.hidden ? '<span class="badge-lock">🔒 숨김</span>' : ""}</h2>
+      <h2>${p.title}${p.hidden ? '<span class="badge-lock">🔒 숨김</span>' : ""}${p.archived ? '<span class="badge-lock">🗄 아카이브</span>' : ""}</h2>
       <p>${p.desc}</p>
       <div class="tags">${p.tags.map(t => `<span class="tag">#${t}</span>`).join("")}</div>
       <div class="meta"><span>${p.meta} →</span><span class="date">${p.date}</span></div>
@@ -252,7 +278,7 @@
     <a class="row" href="${p.url || "./" + p.slug + "/"}" ${p.url ? 'target="_blank" rel="noopener"' : ""} style="--card-grad:${p.grad || ""}">
       <div class="emoji">${p.emoji}</div>
       <div class="row-main">
-        <b>${p.title}${p.hidden ? '<span class="badge-lock">🔒 숨김</span>' : ""}</b>
+        <b>${p.title}${p.hidden ? '<span class="badge-lock">🔒 숨김</span>' : ""}${p.archived ? '<span class="badge-lock">🗄 아카이브</span>' : ""}</b>
         <span>${p.desc}</span>
       </div>
       <div class="row-meta">${p.meta}<span class="date">${p.date}</span></div>
@@ -262,17 +288,30 @@
       </div>
     </a>`;
   }
+  function tileHTML(p){
+    const fav = favs.has(p.slug);
+    return `
+    <a class="tile" href="${p.url || "./" + p.slug + "/"}" ${p.url ? 'target="_blank" rel="noopener"' : ""} style="--card-grad:${p.grad || ""}" title="${p.title}">
+      <button class="tile-fav ${fav ? "on" : ""}" data-fav="${p.slug}" title="즐겨찾기">${fav ? "★" : "☆"}</button>
+      <div class="emoji">${p.emoji}</div>
+      <b>${p.title}</b>
+      <span class="tile-cat">${p.category}${p.hidden ? " · 🔒" : ""}${p.archived ? " · 🗄" : ""}</span>
+    </a>`;
+  }
   const itemsHTML = items => viewMode === "list"
     ? `<div class="list">${items.map(rowHTML).join("")}</div>`
-    : `<div class="grid">${items.map(cardHTML).join("")}</div>`;
+    : viewMode === "card"
+      ? `<div class="tiles">${items.map(tileHTML).join("")}</div>`
+      : `<div class="grid">${items.map(cardHTML).join("")}</div>`;
 
   function render(){
     renderStats();
     renderChips();
     const q = query.trim().toLowerCase();
-    const filtered = visiblePages().filter(p => {
+    const source = activeCat === "🗄 아카이브" ? archivedPages() : mainPages();
+    const filtered = source.filter(p => {
       if (activeCat === "⭐ 즐겨찾기" && !favs.has(p.slug)) return false;
-      if (activeCat !== "전체" && activeCat !== "⭐ 즐겨찾기" && p.category !== activeCat) return false;
+      if (activeCat !== "전체" && activeCat !== "⭐ 즐겨찾기" && activeCat !== "🗄 아카이브" && p.category !== activeCat) return false;
       if (!q) return true;
       return (p.title + " " + p.desc + " " + p.category + " " + p.tags.join(" ")).toLowerCase().includes(q);
     });
@@ -325,6 +364,7 @@
   function renderViewBtns(){
     $("#viewCard").classList.toggle("on", viewMode === "card");
     $("#viewList").classList.toggle("on", viewMode === "list");
+    $("#viewDetail").classList.toggle("on", viewMode === "detail");
   }
   function setView(v){
     viewMode = v;
@@ -333,6 +373,7 @@
   }
   $("#viewCard").onclick = () => setView("card");
   $("#viewList").onclick = () => setView("list");
+  $("#viewDetail").onclick = () => setView("detail");
   renderViewBtns();
 
   const sortSel = $("#sortSel");
