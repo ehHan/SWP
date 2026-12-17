@@ -56,6 +56,20 @@
   .lock-btn{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
   .lock-btn.on{color:var(--accent);border-color:var(--accent)}
   .badge-lock{font-size:11px;font-weight:800;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+  .view-btn{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+  .view-btn.on{color:var(--accent);border-color:var(--accent)}
+  /* 간단 리스트형 */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{position:relative;display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px;text-decoration:none;color:inherit;transition:all .15s;overflow:hidden}
+  .row::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--card-grad,linear-gradient(180deg,#d97706,#e11d63))}
+  .row:hover{border-color:var(--accent)}
+  .row .emoji{font-size:22px;flex:none}
+  .row-main{flex:1;min-width:0}
+  .row-main b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row-main span{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .row-meta{flex:none;text-align:right;font-size:12px;font-weight:700;color:var(--accent)}
+  .row-meta .date{display:block;color:var(--muted);font-weight:600;margin-top:2px}
+  .row-actions{display:flex;gap:6px;flex:none}
   .empty{text-align:center;color:var(--muted);padding:56px 0;font-size:14px;display:none}
   footer{margin-top:52px;font-size:12px;color:var(--muted);line-height:1.7}
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .2s;z-index:50}
@@ -89,6 +103,8 @@
         <option value="oldest">🕐 오래된순</option>
         <option value="title">🔤 이름순</option>
       </select>
+      <button class="view-btn" id="viewCard" title="카드형으로 보기">▦ 카드</button>
+      <button class="view-btn" id="viewList" title="간단 리스트형으로 보기">☰ 리스트</button>
       <span class="spacer"></span>
       <button class="lock-btn" id="lockBtn" title="숨겨진 페이지 보기">🔒 숨겨진 페이지</button>
     </div>
@@ -153,6 +169,7 @@
   let query = "";
   let favs = new Set(JSON.parse(localStorage.getItem("swp-favs") || "[]"));
   let sortMode = localStorage.getItem("swp-sort") || "fav";
+  let viewMode = localStorage.getItem("swp-view") || "card"; // card | list
   let unlocked = localStorage.getItem("swp-unlocked") === "1";
   const visiblePages = () => PAGES.filter(p => unlocked || !p.hidden);
 
@@ -217,6 +234,26 @@
     </a>`;
   }
 
+  function rowHTML(p){
+    const fav = favs.has(p.slug);
+    return `
+    <a class="row" href="${p.url || "./" + p.slug + "/"}" ${p.url ? 'target="_blank" rel="noopener"' : ""} style="--card-grad:${p.grad || ""}">
+      <div class="emoji">${p.emoji}</div>
+      <div class="row-main">
+        <b>${p.title}${p.hidden ? '<span class="badge-lock">🔒 숨김</span>' : ""}</b>
+        <span>${p.desc}</span>
+      </div>
+      <div class="row-meta">${p.meta}<span class="date">${p.date}</span></div>
+      <div class="row-actions">
+        <button class="icon-btn ${fav ? "on" : ""}" data-fav="${p.slug}" title="즐겨찾기">${fav ? "★" : "☆"}</button>
+        <button class="icon-btn" data-copy="${p.slug}" title="링크 복사">🔗</button>
+      </div>
+    </a>`;
+  }
+  const itemsHTML = items => viewMode === "list"
+    ? `<div class="list">${items.map(rowHTML).join("")}</div>`
+    : `<div class="grid">${items.map(cardHTML).join("")}</div>`;
+
   function render(){
     renderStats();
     renderChips();
@@ -240,14 +277,14 @@
       $("#sections").innerHTML = Object.entries(groups).map(([cat, items]) => `
         <section>
           <h3>${cat.toUpperCase()} · ${items.length}</h3>
-          <div class="grid">${items.map(cardHTML).join("")}</div>
+          ${itemsHTML(items)}
         </section>`).join("");
     } else {
       // 그 외 정렬: 전체를 한 목록으로 정렬해 표시
       $("#sections").innerHTML = filtered.length ? `
         <section>
           <h3>${activeCat.toUpperCase()} · ${filtered.length}</h3>
-          <div class="grid">${filtered.map(cardHTML).join("")}</div>
+          ${itemsHTML(filtered)}
         </section>` : "";
     }
     $("#empty").style.display = filtered.length ? "none" : "block";
@@ -272,6 +309,19 @@
       e.preventDefault(); $("#q").focus();
     }
   });
+
+  function renderViewBtns(){
+    $("#viewCard").classList.toggle("on", viewMode === "card");
+    $("#viewList").classList.toggle("on", viewMode === "list");
+  }
+  function setView(v){
+    viewMode = v;
+    localStorage.setItem("swp-view", v);
+    renderViewBtns(); render();
+  }
+  $("#viewCard").onclick = () => setView("card");
+  $("#viewList").onclick = () => setView("list");
+  renderViewBtns();
 
   const sortSel = $("#sortSel");
   sortSel.value = sortMode;
