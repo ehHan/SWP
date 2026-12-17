@@ -101,6 +101,15 @@
   .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#0ea5e9);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0}
   .author-line{display:flex;align-items:center;gap:8px;margin-top:10px}
   .author-line span{margin-top:0!important}
+  .thumb{width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;margin-bottom:10px;background:#15803d}
+  .thumb svg{width:100%;height:100%;display:block}
+  .lib-card{padding:12px}
+  .lib-card b{font-size:14px}
+  .pager-btn{border:0;background:var(--chip);color:var(--muted);border-radius:10px;min-width:36px;height:36px;padding:0 10px;font-weight:800;cursor:pointer}
+  .pager-btn.on{background:var(--accent);color:#fff}
+  .lib-row .detail{flex:1;min-width:0}
+  .lib-row .detail b{flex:none}
+  .lib-row .note-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:3px}
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -130,9 +139,7 @@
     <div class="toolbar" id="authorChips" style="margin:0 0 8px"></div>
     <div class="toolbar" id="libTagChips" style="margin:0 0 14px"></div>
     <div class="lib-grid" id="libGrid"></div>
-    <div style="text-align:center;margin-top:16px">
-      <button class="btn" id="libMore">더보기</button>
-    </div>
+    <div class="toolbar" id="libPager" style="justify-content:center;margin-top:16px"></div>
     <h2 id="viewTitle"></h2>
   </section>
 
@@ -557,7 +564,7 @@
 
   // ---------- 저장/공유 ----------
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem("tactics-saved") || "[]"); } catch { return []; } };
-  const PRESET_TAGS = ["공격", "수비", "전환", "세트피스", "빌드업", "압박"];
+  const PRESET_TAGS = ["공격", "수비", "빌드업", "세트피스"];
   let savedView = localStorage.getItem("tactics-saved-view") || "card";
   function renderTagChips(){
     state.tags = state.tags || [];
@@ -730,7 +737,7 @@
   }
 
   const EXAMPLES = [
-    buildExample("인버티드 풀백", ["공격", "빌드업"], [
+    buildExample("인버티드 풀백", ["빌드업"], [
       { note: "장면 1: LB가 볼을 잡으면 LW는 측면에 넓게 벌려 폭을 만든다.",
         ballOwner: "LB", drawings: [[[16,78],[34,62]]] },
       { note: "장면 2: LB가 안으로 접어 DM 옆에서 중원 숫자를 늘린다. 볼은 넓게 벌린 LW에게 패스.",
@@ -750,7 +757,7 @@
         move: { "RW":[58,22], "RB":[92,16], "ST":[50,18], "CM":[66,28] },
         ballOwner: "RB", drawings: [[[92,16],[50,18]]] }
     ]),
-    buildExample("전방 압박", ["수비", "압박"], [
+    buildExample("전방 압박", ["수비"], [
       { note: "장면 1: 상대 CB가 볼을 잡으면 ST가 각도를 좁히며 압박을 시작한다.",
         move: { "ST":[44,20], "LW":[20,34], "RW":[80,34] },
         ball: [36,16], drawings: [[[50,24],[38,18]]] },
@@ -761,7 +768,7 @@
         move: { "LW":[16,22], "ST":[48,16], "RW":[72,20] },
         ballOwner: "LW", drawings: [[[16,22],[48,16]]] }
     ]),
-    buildExample("역습 전환", ["전환", "공격"], [
+    buildExample("역습 전환", ["공격"], [
       { note: "장면 1: 우리 진영에서 탈취. DM이 볼을 잡고 전방을 본다.",
         move: { "DM":[50,70], "ST":[50,36], "LW":[16,44], "RW":[84,44] },
         ballOwner: "DM", drawings: [[[50,70],[50,36]]] },
@@ -772,7 +779,7 @@
         move: { "ST":[50,18], "LW":[30,16], "RW":[80,20] },
         ballOwner: "RW", drawings: [[[80,20],[50,16]]] }
     ]),
-    buildExample("코너킥 세트피스", ["세트피스", "공격"], [
+    buildExample("코너킥 세트피스", ["세트피스"], [
       { note: "장면 1: RW가 코너에서 킥 준비. CB 2명이 박스 안으로, DM은 박스 앞 세컨드볼 대비.",
         move: { "RW":[96,6], "CB":[42,14], "ST":[56,12], "DM":[50,26], "LW":[30,18] },
         ball: [97,5], drawings: [[[96,6],[50,12]]] },
@@ -783,7 +790,7 @@
         move: { "DM":[50,22] },
         ball: [50,18], drawings: [[[50,22],[50,8]]] }
     ]),
-    buildExample("3백 빌드업 전환", ["빌드업", "공격"], [
+    buildExample("3백 빌드업 전환", ["빌드업"], [
       { note: "장면 1: DM이 센터백 사이로 내려와 3백을 만든다.",
         move: { "DM":[50,84], "LB":[10,66], "RB":[90,66] },
         ballOwner: "CB", drawings: [[[50,64],[50,84]]] },
@@ -809,20 +816,36 @@
     sceneIdx = 0; selectedId = null;
     render(true); renderTagChips();
   }
-  let libAuthor = "", libTag = "", libQuery = "", libLimit = 6;
+  function tacticThumb(t){
+    const sc = t.scenes[0];
+    if (!sc) return "";
+    const dots = sc.players.map(pl =>
+      `<circle cx="${pl.x}" cy="${pl.y * 0.75}" r="2.6" fill="${pl.team === "away" ? "#ef4444" : pl.team === "gk" ? "#facc15" : "#fff"}" stroke="rgba(0,0,0,.35)" stroke-width="0.5"/>`).join("");
+    const arrows = (sc.drawings || []).map(d =>
+      `<polyline points="${d.map(([x,y]) => x + "," + (y * 0.75)).join(" ")}" fill="none" stroke="#fde047" stroke-width="1.2" stroke-dasharray="0.1 2.2" stroke-linecap="round"/>`).join("");
+    return `<div class="thumb"><svg viewBox="0 0 100 75" preserveAspectRatio="none">
+      <rect width="100" height="75" fill="#15803d"/>
+      <rect x="2" y="2" width="96" height="71" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="0.7"/>
+      <line x1="2" y1="37.5" x2="98" y2="37.5" stroke="rgba(255,255,255,.55)" stroke-width="0.7"/>
+      <circle cx="50" cy="37.5" r="8" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="0.7"/>
+      ${arrows}${dots}
+      <circle cx="${sc.ball[0]}" cy="${sc.ball[1] * 0.75}" r="1.7" fill="#111" stroke="#fff" stroke-width="0.6"/>
+    </svg></div>`;
+  }
+  let libAuthor = "", libTag = "", libQuery = "", libPage = 1; const LIB_PER_PAGE = 6;
   let libView = localStorage.getItem("tactics-lib-view") || "card";
   function renderLibrary(){
     const list = allTactics();
     const authors = [...new Set(list.map(t => t.author).filter(Boolean))];
-    const tags = [...new Set(list.flatMap(t => t.tags || []))];
+    const tags = PRESET_TAGS;
     $("#authorChips").innerHTML =
       `<button class="tag-chip ${!libAuthor ? "on" : ""}" data-author="">전체</button>` +
       authors.map(a => `<button class="tag-chip ${libAuthor === a ? "on" : ""}" data-author="${escapeHtml(a)}">👤 ${escapeHtml(a)}</button>`).join("");
     $("#libTagChips").innerHTML =
       `<button class="tag-chip ${!libTag ? "on" : ""}" data-libtag="">태그 전체</button>` +
       tags.map(t => `<button class="tag-chip ${libTag === t ? "on" : ""}" data-libtag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("");
-    document.querySelectorAll("[data-author]").forEach(b => b.onclick = () => { libAuthor = b.dataset.author; libLimit = 6; renderLibrary(); });
-    document.querySelectorAll("[data-libtag]").forEach(b => b.onclick = () => { libTag = b.dataset.libtag; libLimit = 6; renderLibrary(); });
+    document.querySelectorAll("[data-author]").forEach(b => b.onclick = () => { libAuthor = b.dataset.author; libPage = 1; renderLibrary(); });
+    document.querySelectorAll("[data-libtag]").forEach(b => b.onclick = () => { libTag = b.dataset.libtag; libPage = 1; renderLibrary(); });
     $("#libCard").classList.toggle("on", libView === "card");
     $("#libList").classList.toggle("on", libView === "list");
 
@@ -841,7 +864,9 @@
       (!libTag || (t.tags || []).includes(libTag)) &&
       (!q || [t.title, t.author, ...(t.tags || [])].join(" ").toLowerCase().includes(q)));
     $("#libCount").textContent = items.length + "개";
-    const shown = items.slice(0, libLimit);
+    const pages = Math.max(1, Math.ceil(items.length / LIB_PER_PAGE));
+    if (libPage > pages) libPage = pages;
+    const shown = items.slice((libPage - 1) * LIB_PER_PAGE, libPage * LIB_PER_PAGE);
     const pinBtn = t => `<button class="pin-btn ${pinKey(t) === pinnedKey ? "on" : ""}" data-pin="${escapeHtml(pinKey(t))}" title="이번주 전술로 고정">📌</button>`;
     const tagHtml = t => (t.tags || []).map(x => `<span class="mini-tag">#${escapeHtml(x)}</span>`).join("");
     const grid = $("#libGrid");
@@ -849,20 +874,30 @@
     grid.innerHTML = shown.length ? shown.map(t => libView === "card" ? `
       <div class="lib-card" data-lib="${escapeHtml(pinKey(t))}">
         ${pinBtn(t)}
-        <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
-        <span>${t.scenes.length}장면<br>${tagHtml(t)}</span>
-        <div class="author-line"><span class="avatar">${escapeHtml((t.author || "?").slice(-2))}</span><span>${escapeHtml(t.author || "작성자 없음")}</span></div>
+        ${tacticThumb(t)}
+        <b>${escapeHtml(t.title || "이름 없는 전술")}</b>
+        <span>${escapeHtml(t.author || "")} · ${t.scenes.length}장면 ${tagHtml(t)}</span>
       </div>` : `
       <div class="lib-row" data-lib="${escapeHtml(pinKey(t))}">
         <span class="avatar">${escapeHtml((t.author || "?").slice(-2))}</span>
-        <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
-        <span>${tagHtml(t)}</span>
-        <span>${t.scenes.length}장면 · ${escapeHtml(t.author || "")}</span>
+        <div class="detail">
+          <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
+          <span class="note-preview">${escapeHtml(t.scenes[0]?.note || "")}</span>
+          <span>${escapeHtml(t.author || "작성자 없음")} · ${t.formation || ""} · ${t.scenes.length}장면 ${tagHtml(t)}</span>
+        </div>
         ${pinBtn(t)}
       </div>`).join("")
       : `<p class="hint">조건에 맞는 전술이 없어요. 검색어나 필터를 바꿔보세요.</p>`;
-    $("#libMore").style.display = items.length > libLimit ? "" : "none";
-    $("#libMore").textContent = `더보기 (${items.length - libLimit}개 더)`;
+    $("#libPager").innerHTML = pages > 1
+      ? `<button class="pager-btn" data-page="prev" ${libPage === 1 ? "disabled" : ""}>‹</button>` +
+        Array.from({ length: pages }, (_, i) => `<button class="pager-btn ${libPage === i + 1 ? "on" : ""}" data-page="${i + 1}">${i + 1}</button>`).join("") +
+        `<button class="pager-btn" data-page="next" ${libPage === pages ? "disabled" : ""}>›</button>`
+      : "";
+    document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => {
+      const v = b.dataset.page;
+      libPage = v === "prev" ? Math.max(1, libPage - 1) : v === "next" ? Math.min(pages, libPage + 1) : Number(v);
+      renderLibrary();
+    });
     document.querySelectorAll("[data-lib]").forEach(el => el.onclick = e => {
       if (e.target.closest("[data-pin]")) return;
       const t = list.find(x => pinKey(x) === el.dataset.lib);
@@ -878,8 +913,7 @@
     });
     $("#viewTitle").textContent = state.title ? "▶ " + state.title : "";
   }
-  $("#libSearch").addEventListener("input", e => { libQuery = e.target.value; libLimit = 6; renderLibrary(); });
-  $("#libMore").onclick = () => { libLimit += 6; renderLibrary(); };
+  $("#libSearch").addEventListener("input", e => { libQuery = e.target.value; libPage = 1; renderLibrary(); });
   $("#libCard").onclick = () => { libView = "card"; localStorage.setItem("tactics-lib-view", libView); renderLibrary(); };
   $("#libList").onclick = () => { libView = "list"; localStorage.setItem("tactics-lib-view", libView); renderLibrary(); };
   function setAppMode(m){
