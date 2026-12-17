@@ -76,6 +76,10 @@
   .arrow-auto{stroke-dasharray:100;opacity:.9}
   .arrow-auto.shrink{animation:shrinkArrow 1.6s cubic-bezier(.22,1,.36,1) both}
   .arrow-auto.fadein{animation:drawArrow .6s ease 1.25s both}
+  @keyframes shrinkPass{from{stroke-dashoffset:0;opacity:1}80%{opacity:1}to{stroke-dashoffset:100;opacity:0}}
+  .arrow-autopass{stroke-dasharray:0.1 1.4;animation:march .45s linear infinite}
+  .arrow-autopass.shrink-pass{stroke-dasharray:100;animation:shrinkPass 1.35s cubic-bezier(.3,.7,.4,1) .2s both}
+  .arrow-autopass.fadein{animation:drawArrow .6s ease 1.25s both,march .45s linear infinite}
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s var(--spring);z-index:90;max-width:92vw;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   a{color:var(--accent)}
@@ -171,9 +175,6 @@
     <button class="btn" id="flipBtn" title="공격 방향 뒤집기">⇅ 방향</button>
     <span class="spacer"></span>
     <button class="btn" id="modeMove">✋ 이동</button>
-    <button class="btn" id="drawTypeMove">🏃 선수 움직임</button>
-    <button class="btn" id="drawTypePass">⚽ 패스 방향</button>
-    <button class="btn" id="clearDraw">🧹 화살표 지우기</button>
   </div>
 
   <div class="layout">
@@ -197,8 +198,8 @@
         </svg>
         <svg class="draw" id="drawSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
           <defs>
-            <marker id="arrow" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#facc15"/></marker>
-            <marker id="arrowWhite" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ffffff"/></marker>
+            <marker id="arrow" markerWidth="3.2" markerHeight="3.2" refX="2.4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#facc15"/></marker>
+            <marker id="arrowWhite" markerWidth="3.2" markerHeight="3.2" refX="2.4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ffffff"/></marker>
           </defs>
           <g id="drawLayer"></g>
         </svg>
@@ -216,7 +217,7 @@
       <div id="progressDots" style="display:flex;gap:8px;justify-content:center;margin:14px 0 0"></div>
       <button class="btn primary" id="videoBtn" style="width:100%;margin-top:14px;padding:14px;font-size:15px">🎬 이 전술 영상 생성해서 다운로드</button>
       <div class="view-note view-only" id="viewNote"></div>
-      <p class="hint edit-only" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 포지션/팀 수정 · 🏃 선수 움직임(흰 실선)·⚽ 패스 방향(노란 점선) 선택 후 피치를 드래그해 그리기</p>
+      <p class="hint edit-only" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 포지션/팀 수정 · 화살표는 다음 장면 위치 기준으로 자동 생성돼요 (흰 실선=선수 움직임, 노란 점선=공 이동)</p>
     </div>
 
     <div>
@@ -391,6 +392,17 @@
       return `<line class="arrow-auto ${cls}" pathLength="100" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" marker-end="url(#arrowWhite)"/>`;
     }).join("");
   }
+  function ballPosOf(sc){
+    const owner = sc.players.find(v => v.id === sc.ballOwner);
+    return owner ? [owner.x, owner.y + (owner.team === "away" ? 4.6 : -4.6)] : sc.ball;
+  }
+  function autoPassArrow(fromIdx, cls){
+    const from = state.scenes[fromIdx], to = state.scenes[fromIdx + 1];
+    if (!from || !to) return "";
+    const [x1, y1] = ballPosOf(from), [x2, y2] = ballPosOf(to);
+    if (Math.hypot(x2 - x1, y2 - y1) < 5) return "";
+    return `<line class="arrow-autopass ${cls}" pathLength="100" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#facc15" stroke-width="1.1" stroke-linecap="round" marker-end="url(#arrow)"/>`;
+  }
   function renderDrawings(animate = false){
     const manual = scene().drawings.map(d => {
       const type = drawingType(d);
@@ -399,7 +411,8 @@
         ? `<polyline class="arrow-move ${animate ? "arrow-anim" : ""}" points="${pts}" fill="none" stroke="#ffffff" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowWhite)"/>`
         : `<polyline class="arrow-pass ${animate ? "arrow-anim" : ""}" points="${pts}" fill="none" stroke="#facc15" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>`;
     }).join("");
-    let auto = "";
+    let auto = autoPassArrow(sceneIdx, animate ? "fadein" : "");
+    if (animate && lastSceneIdx === sceneIdx - 1) auto += autoPassArrow(lastSceneIdx, "shrink-pass");
     if (animate && lastSceneIdx === sceneIdx - 1) {
       // 이전 장면의 예상 화살표가 선수 이동 싱크에 맞춰 꼬리부터 사라짐
       auto += autoArrows(lastSceneIdx, "shrink");
@@ -410,7 +423,7 @@
     } else {
       auto += autoArrows(sceneIdx, "fadein");
     }
-    $("#drawLayer").innerHTML = auto + manual;
+    $("#drawLayer").innerHTML = auto;
   }
   function renderScenes(){
     const lbl = $("#sceneLabel");
@@ -543,15 +556,10 @@
   function setMode(m){
     mode = m;
     $("#modeMove").classList.toggle("on", m === "move");
-    $("#drawTypeMove").classList.toggle("on", m === "draw" && drawType === "move");
-    $("#drawTypePass").classList.toggle("on", m === "draw" && drawType === "pass");
     pitch.style.cursor = m === "draw" ? "crosshair" : "";
   }
   $("#modeMove").onclick = () => setMode("move");
-  $("#drawTypeMove").onclick = () => { drawType = "move"; setMode("draw"); };
-  $("#drawTypePass").onclick = () => { drawType = "pass"; setMode("draw"); };
   setMode("move");
-  $("#clearDraw").onclick = () => { scene().drawings = []; renderDrawings(); };
 
   $("#formation").onchange = e => {
     const f = e.target.value;
