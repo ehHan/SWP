@@ -83,7 +83,8 @@
   .pinned-card .pin-label{font-size:12px;font-weight:900;letter-spacing:.08em;opacity:.85}
   .pinned-card b{font-size:22px;display:block;margin:6px 0 4px}
   .pinned-card span{font-size:13px;opacity:.9}
-  .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .lib-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:640px){.lib-grid{grid-template-columns:repeat(2,1fr)}}
   .lib-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;cursor:pointer;transition:all .3s var(--spring);position:relative}
   .lib-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,23,42,.1)}
   .lib-card b{font-size:15px;display:block;padding-right:34px;line-height:1.4}
@@ -103,8 +104,10 @@
   .author-line span{margin-top:0!important}
   .thumb{width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;margin-bottom:10px;background:#15803d}
   .thumb svg{width:100%;height:100%;display:block}
-  .lib-card{padding:12px}
-  .lib-card b{font-size:14px}
+  .lib-card{padding:9px}
+  .lib-card b{font-size:12.5px;line-height:1.35}
+  .lib-card span{font-size:11px;margin-top:4px}
+  .thumb{margin-bottom:7px;border-radius:9px}
   .pager-btn{border:0;background:var(--chip);color:var(--muted);border-radius:10px;min-width:36px;height:36px;padding:0 10px;font-weight:800;cursor:pointer}
   .pager-btn.on{background:var(--accent);color:#fff}
   .dot{width:11px;height:11px;border-radius:50%;border:0;background:var(--border);cursor:pointer;transition:all .3s var(--spring);padding:0}
@@ -719,7 +722,8 @@
       P(50,94,1,"GK","gk"), P(16,78,3,"LB"), P(38,82,4,"CB"), P(62,82,5,"CB"), P(84,78,2,"RB"),
       P(50,64,6,"DM"), P(30,48,8,"CM"), P(70,48,10,"CM"),
       P(14,30,11,"LW"), P(50,24,9,"ST"), P(86,30,7,"RW"),
-      P(36,16,9,"ST","away"), P(64,16,10,"AM","away"), P(50,34,6,"DM","away"), P(86,36,3,"LB","away")
+      P(36,16,9,"ST","away"), P(64,16,10,"AM","away"), P(50,34,6,"DM","away"), P(86,36,3,"LB","away"),
+      P(14,36,2,"RB","away"), P(38,10,4,"CB","away"), P(62,10,5,"CB","away")
     ];
     const scenes = sceneSpecs.map(spec => {
       const players = base();
@@ -749,71 +753,90 @@
 
   const EXAMPLES = [
     buildExample("인버티드 풀백", ["빌드업"], [
-      { note: "장면 1: LB가 볼을 잡으면 LW는 측면에 넓게 벌려 폭을 만든다.",
+      { note: "장면 1 (유발): GK→CB 전개. 상대 윙어가 CB를 압박하면 LB가 측면 터치라인에 넓게 서서 패스 각도를 만든다. LW는 하프스페이스에 좁혀 상대 풀백을 안으로 끌어들인다.",
+        move: { "LW":[24,36], "ST:away":[44,26] },
+        ballOwner: "CB", drawings: [[[38,82],[16,78]]] },
+      { note: "장면 2 (전개): LB가 볼을 받는 순간 안으로 접어 DM 옆 더블 피벗을 만든다. 상대 윙어가 따라 들어오면 측면이 비고, LW가 그 공간으로 벌린다. 핵심은 LB·DM·CM 삼각형으로 중원 수적 우위(3대2) 확보.",
+        move: { "LB":[34,62], "LW":[10,40], "DM":[58,64], "RB:away":[20,44] },
         ballOwner: "LB", drawings: [[[16,78],[34,62]]] },
-      { note: "장면 2: LB가 안으로 접어 DM 옆에서 중원 숫자를 늘린다. 볼은 넓게 벌린 LW에게 패스.",
-        move: { "LB":[34,62], "LW":[10,38], "DM":[56,62] },
-        ballOwner: "LW", drawings: [[[34,62],[10,38]]] },
-      { note: "장면 3: LW가 안으로 파고들고 CM이 박스 침투. 반대쪽 RB는 폭 유지.",
-        move: { "LB":[36,46], "LW":[24,24], "CM":[30,30], "ST":[52,16], "RB":[88,44] },
-        ball: [24,20], drawings: [[[24,24],[52,16]]] }
+      { note: "장면 3 (전진): LB가 상대 미드필더를 끌어낸 뒤 LW에게 아웃사이드 패스. LW는 1대1, CM은 하프스페이스로 침투해 컷백·크로스 두 선택지를 만든다. 반대쪽 RB는 폭 유지로 전환 대비.",
+        move: { "LB":[36,48], "LW":[12,26], "CM":[28,32], "RB":[88,46], "ST":[50,18] },
+        ballOwner: "LW", drawings: [[[34,62],[12,26]]] },
+      { note: "장면 4 (마무리+대비): LW 컷백에 ST·CM 동시 침투(니어/중앙). 볼 잃으면 LB·DM이 이미 중앙에 있어 역습을 바로 차단하는 레스트 디펜스 구조가 완성된다.",
+        move: { "LW":[22,14], "ST":[46,14], "CM":[34,20], "LB":[40,44], "DM":[56,50] },
+        ball: [30,14], drawings: [[[22,14],[46,14]]] }
     ]),
     buildExample("우측 오버랩 → 컷백", ["공격"], [
-      { note: "장면 1: RW가 볼을 잡고 안으로 접을 준비를 한다.",
-        ballOwner: "RW", drawings: [[[86,30],[68,34]]] },
-      { note: "장면 2: RW가 안으로 접으며 상대 풀백을 끌고 들어가고, RB가 바깥으로 오버랩한다. 볼은 RW가 운반.",
-        move: { "RW":[68,34], "RB":[90,46], "LB:away":[74,32] },
-        ballOwner: "RW", drawings: [[[84,78],[90,46]]] },
-      { note: "장면 3: 볼이 오버랩한 RB에게 패스되고, 골라인에서 ST·CM에게 컷백한다.",
-        move: { "RW":[58,22], "RB":[92,16], "ST":[50,18], "CM":[66,28] },
-        ballOwner: "RB", drawings: [[[92,16],[50,18]]] }
+      { note: "장면 1 (고정): RW가 터치라인에 넓게 서서 상대 LB를 측면에 고정한다. CM이 하프스페이스로 이동해 3자 패스 각도를 준비.",
+        move: { "RW":[90,36], "CM":[66,40] },
+        ballOwner: "CM", drawings: [[[66,40],[90,36]]] },
+      { note: "장면 2 (유인): RW가 볼을 받고 안으로 접으면 상대 LB가 따라 들어온다. 이때 RB가 바깥 레인으로 오버랩 시작. 상대 DM이 RW를 막으러 오면 CM이 자유로워진다.",
+        move: { "RW":[70,34], "RB":[90,52], "LB:away":[76,32], "DM:away":[62,32] },
+        ballOwner: "RW", drawings: [[[84,78],[90,52]]] },
+      { note: "장면 3 (돌파): RW가 오버랩한 RB에게 스루패스. RB는 골라인까지 전진하고, ST는 니어포스트, LW는 먼 포스트, CM은 박스 앞 컷백 지점으로 분담 침투한다.",
+        move: { "RW":[60,24], "RB":[92,18], "ST":[48,16], "LW":[28,16], "CM":[64,26] },
+        ballOwner: "RB", drawings: [[[70,34],[92,18]]] },
+      { note: "장면 4 (컷백): 크로스보다 컷백이 확률 높다. RB가 뒤로 빼주면 CM이 달려오며 슈팅, ST·LW는 리바운드 대비. LB·DM은 역습 대비 위치 유지.",
+        move: { "RB":[90,10], "CM":[58,20], "ST":[44,12] },
+        ball: [58,18], drawings: [[[90,10],[58,20]]] }
     ]),
     buildExample("전방 압박", ["수비"], [
-      { note: "장면 1: 상대 CB가 볼을 잡으면 ST가 각도를 좁히며 압박을 시작한다.",
-        move: { "ST":[44,20], "LW":[20,34], "RW":[80,34] },
-        ball: [36,16], drawings: [[[50,24],[38,18]]] },
-      { note: "장면 2: ST가 반대쪽 CB 패스 길을 막고, 윙어가 풀백까지 압박해 측면으로 몰아넣는다.",
-        move: { "ST":[40,18], "LW":[14,26], "RW":[84,26], "CM":[34,40] },
-        ball: [20,22], drawings: [[[14,30],[16,24]]] },
-      { note: "장면 3: 측면에서 탈취하면 바로 ST에게 전진 패스, 반대쪽 윙어가 박스로 침투한다.",
-        move: { "LW":[16,22], "ST":[48,16], "RW":[72,20] },
-        ballOwner: "LW", drawings: [[[16,22],[48,16]]] }
+      { note: "장면 1 (유발): 상대 CB가 볼을 잡으면 ST가 곡선으로 달려 반대쪽 CB 패스 길을 몸으로 막으며 압박한다(커버 섀도). 윙어는 상대 풀백을 마크해 바깥 패스를 유도.",
+        move: { "ST":[44,18], "LW":[18,32], "RW":[82,32], "CM":[36,42] },
+        ball: [38,12], drawings: [[[50,24],[42,16]]] },
+      { note: "장면 2 (몰이): 볼이 풀백으로 가면 LW가 전력 압박, ST는 CB 리턴 패스 차단, CM은 상대 DM을 마크. 측면에 가둬서 롱볼을 강제하는 게 목표.",
+        move: { "ST":[34,16], "LW":[14,24], "CM":[30,34], "DM":[46,48] },
+        ball: [16,30], drawings: [[[18,32],[14,26]]] },
+      { note: "장면 3 (탈취): 상대가 무리한 패스를 하면 CM이 인터셉트. 탈취 직후 3초 안에 ST에게 전진 패스하는 게 핵심. 반대쪽 RW는 박스로 침투.",
+        move: { "CM":[28,28], "ST":[48,16], "RW":[70,20], "LW":[16,20] },
+        ballOwner: "CM", drawings: [[[28,28],[48,16]]] },
+      { note: "장면 4 (마무리): ST가 버티고 RW에게 내주거나 직접 슈팅. 실패해도 팀 전체가 전진한 상태라 세컨드볼 압박을 이어간다.",
+        move: { "ST":[50,14], "RW":[66,16], "LW":[34,16] },
+        ballOwner: "ST", drawings: [[[50,14],[66,16]]] }
     ]),
     buildExample("역습 전환", ["공격"], [
-      { note: "장면 1: 우리 진영에서 탈취. DM이 볼을 잡고 전방을 본다.",
-        move: { "DM":[50,70], "ST":[50,36], "LW":[16,44], "RW":[84,44] },
-        ballOwner: "DM", drawings: [[[50,70],[50,36]]] },
-      { note: "장면 2: ST에게 세로 패스, 양 윙어가 전속력으로 침투한다.",
-        move: { "ST":[50,30], "LW":[14,28], "RW":[86,28], "CM":[66,42] },
-        ballOwner: "ST", drawings: [[[50,30],[86,24]]] },
-      { note: "장면 3: ST가 RW에게 내주고 박스로, 반대쪽 LW가 먼 포스트로 들어간다.",
-        move: { "ST":[50,18], "LW":[30,16], "RW":[80,20] },
-        ballOwner: "RW", drawings: [[[80,20],[50,16]]] }
+      { note: "장면 1 (탈취): 우리 진영에서 DM이 탈취하면 첫 패스는 무조건 전방. ST는 상대 CB 사이, 윙어는 넓게 벌려 역습 폭을 만든다. 상대 풀백이 올라온 뒷공간이 표적.",
+        move: { "DM":[50,68], "ST":[50,38], "LW":[14,46], "RW":[86,46] },
+        ballOwner: "DM", drawings: [[[50,68],[50,38]]] },
+      { note: "장면 2 (전진): ST가 등지고 받아 윙어에게 내주는 벽 패스, 또는 직접 돌아서 드리블. CM 한 명이 뒤따라가 세컨드볼·컷백 옵션 추가.",
+        move: { "ST":[50,32], "LW":[14,30], "RW":[86,30], "CM":[64,42] },
+        ballOwner: "ST", drawings: [[[50,32],[86,28]]] },
+      { note: "장면 3 (침투): RW가 볼을 운반하며 상대 CB를 끌어내고, ST는 중앙, LW는 먼 포스트로 동시 침투. 수비 2명 대 공격 3명 구도를 만든다.",
+        move: { "RW":[78,22], "ST":[50,18], "LW":[30,18], "CB:away":[64,14] },
+        ballOwner: "RW", drawings: [[[78,22],[50,16]]] },
+      { note: "장면 4 (마무리): RW가 컷백 또는 ST 스루패스 선택. 슈팅 후에도 CM이 박스 앞에서 세컨드볼 대기.",
+        move: { "RW":[72,14], "ST":[48,14], "CM":[58,24] },
+        ball: [48,13], drawings: [[[72,14],[48,14]]] }
     ]),
     buildExample("코너킥 세트피스", ["세트피스"], [
-      { note: "장면 1: RW가 코너에서 킥 준비. CB 2명이 박스 안으로, DM은 박스 앞 세컨드볼 대비.",
-        move: { "RW":[96,6], "CB":[42,14], "ST":[56,12], "DM":[50,26], "LW":[30,18] },
-        ball: [97,5], drawings: [[[96,6],[50,12]]] },
-      { note: "장면 2: 니어포스트로 강하게 감아 차고, ST가 앞쪽으로 파고든다.",
-        move: { "ST":[44,10], "LW":[36,14] },
-        ball: [48,9], drawings: [[[97,5],[46,9]]] },
-      { note: "장면 3: 헤더 경합 후 세컨드볼은 DM이 슈팅, 풀백은 역습 대비 위치 유지.",
-        move: { "DM":[50,22] },
-        ball: [50,18], drawings: [[[50,22],[50,8]]] }
+      { note: "장면 1 (배치): RW 코너 킥. CB 2명+ST가 박스 안, LW는 니어포스트 앞, DM은 박스 앞 세컨드볼, 풀백 2명은 역습 대비 하프라인 근처 유지.",
+        move: { "RW":[96,6], "CB":[40,14], "ST":[56,12], "LW":[34,16], "DM":[50,28], "LB":[24,40], "RB":[76,40] },
+        ball: [97,5], drawings: [[[96,6],[48,12]]] },
+      { note: "장면 2 (움직임): 킥 직전 ST가 니어포스트로 파고들어 마커를 끌고, CB 한 명이 그 뒤 공간으로 늦게 침투한다(블로킹+지연 침투).",
+        move: { "ST":[42,9], "CB":[52,13], "LW":[36,13] },
+        ball: [97,5], drawings: [[[56,12],[42,9]]] },
+      { note: "장면 3 (킥): 니어포스트 쪽으로 강하게 감아 차서 GK가 나오기 어렵게. ST가 스치거나 CB가 헤더로 마무리.",
+        move: { "ST":[42,9], "CB":[50,11] },
+        ball: [46,9], drawings: [[[97,5],[46,9]]] },
+      { note: "장면 4 (세컨드볼): 걷어낸 볼은 DM이 슈팅하거나 다시 측면으로 전개해 재크로스. 풀백은 역습 첫 패스를 끊을 위치 유지.",
+        move: { "DM":[50,24], "RW":[88,18] },
+        ball: [50,20], drawings: [[[50,24],[50,8]]] }
     ]),
     buildExample("3백 빌드업 전환", ["빌드업"], [
-      { note: "장면 1: DM이 센터백 사이로 내려와 3백을 만든다.",
-        move: { "DM":[50,84], "LB":[10,66], "RB":[90,66] },
+      { note: "장면 1 (형성): DM이 CB 사이로 내려와 3백 형성. 상대 투톱 압박을 3대2로 풀고, 풀백은 윙백처럼 높게 올라간다.",
+        move: { "DM":[50,84], "LB":[10,68], "RB":[90,68], "CB":[32,80] },
         ballOwner: "CB", drawings: [[[50,64],[50,84]]] },
-      { note: "장면 2: 풀백이 윙백처럼 높게 올라가 폭을 만들고, 볼은 측면으로 전개된다.",
-        move: { "DM":[50,84], "LB":[8,44], "RB":[92,44], "LW":[22,30], "RW":[78,30] },
-        ballOwner: "LB", drawings: [[[10,66],[8,44]]] },
-      { note: "장면 3: 윙백이 안쪽 CM에게 패스하고 다시 침투해 2대1을 만든다.",
-        move: { "DM":[50,80], "LB":[14,30], "CM":[28,38] },
-        ballOwner: "CM", drawings: [[[14,30],[28,38]]] }
+      { note: "장면 2 (전개): 볼을 측면 CB→윙백으로 전개. 윙어는 안쪽 하프스페이스로 좁혀 윙백이 1대1할 공간을 비운다.",
+        move: { "DM":[50,84], "LB":[8,46], "RB":[92,46], "LW":[24,32], "RW":[76,32] },
+        ballOwner: "LB", drawings: [[[10,68],[8,46]]] },
+      { note: "장면 3 (2대1): 윙백이 LW와 벽 패스로 상대 풀백을 제치고, CM이 하프스페이스로 침투해 컷백 지점 확보.",
+        move: { "LB":[12,28], "LW":[26,26], "CM":[32,34], "ST":[50,18] },
+        ballOwner: "LW", drawings: [[[12,28],[26,26]]] },
+      { note: "장면 4 (마무리+대비): LW가 ST에게 스루패스 또는 컷백. 뒤에는 3백+반대 윙백이 남아 역습 대비(3+1 구조).",
+        move: { "LW":[30,18], "ST":[50,14], "CM":[40,22], "RB":[84,44] },
+        ball: [50,13], drawings: [[[30,18],[50,14]]] }
     ])
   ];
-
   EXAMPLES[0].author = "김성준"; EXAMPLES[1].author = "김성준"; EXAMPLES[5].author = "김성준";
   EXAMPLES[2].author = "유상근"; EXAMPLES[3].author = "유상근"; EXAMPLES[4].author = "유상근";
 
