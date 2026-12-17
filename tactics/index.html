@@ -72,6 +72,26 @@
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s var(--spring);z-index:90;max-width:92vw;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   a{color:var(--accent)}
+  body[data-mode="view"] .edit-only{display:none!important}
+  body[data-mode="edit"] .view-only{display:none!important}
+  .mode-bar{display:flex;gap:8px;margin:18px 0 4px}
+  .mode-bar .btn{padding:11px 22px;font-size:14px}
+  .library{margin-top:16px}
+  .library h2{font-size:17px;margin:22px 0 12px}
+  .pinned-card{background:linear-gradient(120deg,#14532d,#16a34a);color:#fff;border-radius:22px;padding:22px;cursor:pointer;transition:all .3s var(--spring);box-shadow:0 16px 36px rgba(22,163,74,.3)}
+  .pinned-card:hover{transform:translateY(-3px)}
+  .pinned-card .pin-label{font-size:12px;font-weight:900;letter-spacing:.08em;opacity:.85}
+  .pinned-card b{font-size:22px;display:block;margin:6px 0 4px}
+  .pinned-card span{font-size:13px;opacity:.9}
+  .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .lib-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;cursor:pointer;transition:all .3s var(--spring);position:relative}
+  .lib-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,23,42,.1)}
+  .lib-card b{font-size:15px;display:block;padding-right:34px;line-height:1.4}
+  .lib-card span{font-size:12px;color:var(--muted);display:block;margin-top:6px;line-height:1.7}
+  .pin-btn{position:absolute;top:10px;right:10px;border:0;background:var(--chip);border-radius:999px;width:32px;height:32px;cursor:pointer;font-size:14px;transition:all .2s var(--spring)}
+  .pin-btn.on{background:#facc15}
+  .view-note{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.7;margin-top:14px}
+  .view-note b{color:var(--accent)}
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -85,7 +105,23 @@
     <button class="btn" id="themeBtn">🌙 다크</button>
   </div>
 
-  <div class="toolbar">
+  <div class="mode-bar">
+    <button class="btn" id="modeView">👀 전술 보기</button>
+    <button class="btn" id="modeEdit">✏️ 전술 만들기</button>
+  </div>
+
+  <section class="library view-only" id="library">
+    <div id="pinnedBox"></div>
+    <h2>📋 전술 목록</h2>
+    <div class="toolbar" style="margin:0 0 12px">
+      <select id="libFilterTag"><option value="">태그 전체</option></select>
+      <select id="libFilterAuthor"><option value="">감독/코치 전체</option></select>
+    </div>
+    <div class="lib-grid" id="libGrid"></div>
+    <h2 id="viewTitle"></h2>
+  </section>
+
+  <div class="toolbar edit-only">
     <input type="text" id="title" placeholder="전술 이름 (예: 빌드업 시 풀백 전진)">
     <select id="formation" title="포메이션">
       <option value="">포메이션 선택</option>
@@ -131,22 +167,23 @@
         <button class="btn" id="nextScene">다음 ▶</button>
         <span class="hint" id="sceneLabel"></span>
       </div>
-      <p class="hint" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 포지션/팀 수정 · 화살표 모드에서 피치를 드래그해 동선 그리기</p>
+      <div class="view-note view-only" id="viewNote"></div>
+      <p class="hint edit-only" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 포지션/팀 수정 · 화살표 모드에서 피치를 드래그해 동선 그리기</p>
     </div>
 
     <div>
       <div class="panel">
         <h3>🎬 장면</h3>
         <div class="scenes" id="scenes"></div>
-        <div class="toolbar" style="margin:14px 0 0">
+        <div class="toolbar edit-only" style="margin:14px 0 0">
           <button class="btn" id="addScene">＋ 장면 복제</button>
           <button class="btn danger" id="delScene">장면 삭제</button>
         </div>
-        <p class="hint" style="margin:12px 0 6px">이 장면 설명</p>
-        <textarea id="note" placeholder="예: 센터백이 볼을 잡으면 풀백이 측면으로 넓게 벌리고, 수비형 미드는 센터백 사이로 내려온다."></textarea>
+        <p class="hint edit-only" style="margin:12px 0 6px">이 장면 설명</p>
+        <textarea class="edit-only" id="note" placeholder="예: 센터백이 볼을 잡으면 풀백이 측면으로 넓게 벌리고, 수비형 미드는 센터백 사이로 내려온다."></textarea>
       </div>
 
-      <div class="panel">
+      <div class="panel edit-only">
         <h3>👤 선수 편집</h3>
         <div id="playerEdit"><p class="hint">선수를 선택하면 포지션·팀 색을 바꿀 수 있어요.</p></div>
         <div class="toolbar" style="margin:6px 0 0">
@@ -157,7 +194,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel edit-only">
         <h3>💾 저장 · 공유</h3>
         <div class="field">
           <input id="author" type="text" placeholder="감독/코치 이름">
@@ -211,6 +248,7 @@
   };
 
   let uid = 1;
+  let appMode = "view";
   let state, sceneIdx = 0, selectedId = null, mode = "move", playing = false;
 
   function makePlayers(formation){
@@ -245,6 +283,10 @@
   function render(animate = false){
     $("#title").value = state.title;
     $("#note").value = scene().note || "";
+    const vn = $("#viewNote");
+    if (vn) vn.innerHTML = `<b>장면 ${sceneIdx + 1}</b> · ${escapeHtml(scene().note || "설명이 없어요.")}`;
+    const vt = $("#viewTitle");
+    if (vt) vt.textContent = state.title ? "▶ " + state.title : "";
     const wrap = $("#players");
     const existing = {};
     wrap.querySelectorAll(".player").forEach(el => existing[el.dataset.id] = el);
@@ -354,7 +396,7 @@
     ];
   }
   pitch.addEventListener("pointerdown", e => {
-    if (playing) return;
+    if (playing || appMode === "view") return;
     const playerEl = e.target.closest(".player");
     if (mode === "draw" && !playerEl) {
       drawing = [pitchPos(e)];
@@ -738,6 +780,67 @@
     ])
   ];
 
+  // ---------- 보기/만들기 모드 + 이번주 전술 고정 ----------
+  const pinKey = t => (t.title || "") + "|" + (t.author || "");
+  let pinnedKey = localStorage.getItem("tactics-pinned") || "";
+  function allTactics(){ return [...EXAMPLES, ...loadSaved()]; }
+  function loadTactic(t){
+    state = JSON.parse(JSON.stringify(t));
+    uid = Math.max(0, ...state.scenes.flatMap(s => s.players.map(p => p.id))) + 1;
+    sceneIdx = 0; selectedId = null;
+    render(true); renderTagChips();
+  }
+  function renderLibrary(){
+    const list = allTactics();
+    const tagSel = $("#libFilterTag"), authorSel = $("#libFilterAuthor");
+    const curTag = tagSel.value, curAuthor = authorSel.value;
+    const tags = [...new Set(list.flatMap(t => t.tags || []))];
+    const authors = [...new Set(list.map(t => t.author).filter(Boolean))];
+    tagSel.innerHTML = `<option value="">태그 전체</option>` + tags.map(t => `<option ${t === curTag ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
+    authorSel.innerHTML = `<option value="">감독/코치 전체</option>` + authors.map(a => `<option ${a === curAuthor ? "selected" : ""}>${escapeHtml(a)}</option>`).join("");
+    const pinned = list.find(t => pinKey(t) === pinnedKey);
+    $("#pinnedBox").innerHTML = pinned ? `
+      <div class="pinned-card" id="pinnedCard">
+        <span class="pin-label">📌 이번주 전술</span>
+        <b>${escapeHtml(pinned.title)}</b>
+        <span>${pinned.scenes.length}장면${pinned.author ? " · " + escapeHtml(pinned.author) : ""} ${(pinned.tags || []).map(t => "#" + escapeHtml(t)).join(" ")} · 눌러서 보기</span>
+      </div>` : `<p class="hint">📌 카드의 핀 버튼을 누르면 이번주 전술로 상단에 고정돼요.</p>`;
+    if (pinned) $("#pinnedCard").onclick = () => { loadTactic(pinned); $("#pitch").scrollIntoView({ behavior: "smooth", block: "center" }); };
+    const items = list.filter(t => (!curTag || (t.tags || []).includes(curTag)) && (!curAuthor || t.author === curAuthor));
+    $("#libGrid").innerHTML = items.map(t => `
+      <div class="lib-card" data-lib="${escapeHtml(pinKey(t))}">
+        <button class="pin-btn ${pinKey(t) === pinnedKey ? "on" : ""}" data-pin="${escapeHtml(pinKey(t))}" title="이번주 전술로 고정">📌</button>
+        <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
+        <span>${t.scenes.length}장면${t.author ? " · " + escapeHtml(t.author) : ""}<br>${(t.tags || []).map(x => `<span class="mini-tag">#${escapeHtml(x)}</span>`).join("")}</span>
+      </div>`).join("") || `<p class="hint">조건에 맞는 전술이 없어요.</p>`;
+    document.querySelectorAll("[data-lib]").forEach(el => el.onclick = e => {
+      if (e.target.closest("[data-pin]")) return;
+      const t = list.find(x => pinKey(x) === el.dataset.lib);
+      if (t) { loadTactic(t); $("#pitch").scrollIntoView({ behavior: "smooth", block: "center" }); }
+    });
+    document.querySelectorAll("[data-pin]").forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      pinnedKey = pinnedKey === b.dataset.pin ? "" : b.dataset.pin;
+      if (pinnedKey) localStorage.setItem("tactics-pinned", pinnedKey);
+      else localStorage.removeItem("tactics-pinned");
+      renderLibrary();
+      toast(pinnedKey ? "📌 이번주 전술로 고정했어요" : "고정을 해제했어요");
+    });
+    $("#viewTitle").textContent = state.title ? "▶ " + state.title : "";
+  }
+  $("#libFilterTag").onchange = renderLibrary;
+  $("#libFilterAuthor").onchange = renderLibrary;
+  function setAppMode(m){
+    appMode = m;
+    document.body.dataset.mode = m;
+    $("#modeView").classList.toggle("on", m === "view");
+    $("#modeEdit").classList.toggle("on", m === "edit");
+    if (m === "view") renderLibrary();
+    render();
+  }
+  $("#modeView").onclick = () => setAppMode("view");
+  $("#modeEdit").onclick = () => setAppMode("edit");
+
   // ---------- 시작 ----------
   state = freshState();
   if (location.hash.startsWith("#t=")) {
@@ -747,9 +850,14 @@
       toast("공유받은 전술을 열었어요 ⚽ 수정해서 다시 공유할 수 있어요");
     } catch { toast("공유 링크를 읽지 못했어요"); }
   }
+  if (!location.hash.startsWith("#t=")) {
+    const pinned = allTactics().find(t => pinKey(t) === pinnedKey);
+    loadTactic(pinned || EXAMPLES[0]);
+  }
   render();
   renderSaved();
   renderTagChips();
+  setAppMode(location.hash.startsWith("#t=") ? "view" : "view");
 </script>
 </body>
 </html>
