@@ -172,9 +172,6 @@
           <button class="btn" id="pngBtn">🖼 이미지 저장</button>
           <button class="btn" id="newBtn">새 전술</button>
         </div>
-        <div class="toolbar" style="margin:0 0 12px">
-          <button class="btn" id="exampleBtn">📘 예시: 인버티드 풀백 불러오기</button>
-        </div>
         <div class="toolbar" style="margin:0 0 10px">
           <button class="btn" id="savedCard">▦ 카드</button>
           <button class="btn" id="savedListBtn">☰ 리스트</button>
@@ -524,7 +521,8 @@
     e.target.value = "";
   });
   function renderSaved(){
-    const list = loadSaved();
+    const saved = loadSaved();
+    const list = [...EXAMPLES, ...saved];
     const tagSel = $("#filterTag"), authorSel = $("#filterAuthor");
     const curTag = tagSel.value, curAuthor = authorSel.value;
     const tags = [...new Set(list.flatMap(t => t.tags || []))];
@@ -541,7 +539,7 @@
       ? (savedView === "card"
         ? `<div class="saved-grid">${items.map(({ t, i }) => `
             <div class="saved-card" data-load="${i}">
-              <button data-del-saved="${i}" title="삭제">🗑</button>
+              ${t.builtin ? "" : `<button data-del-saved="${i}" title="삭제">🗑</button>`}
               <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
               <span>${meta(t)}</span>
               <span>${tagHtml(t)}</span>
@@ -550,7 +548,7 @@
             <div class="saved-item" data-load="${i}">
               <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
               <span>${meta(t)} ${tagHtml(t)}</span>
-              <button data-del-saved="${i}" title="삭제">🗑</button>
+              ${t.builtin ? "" : `<button data-del-saved="${i}" title="삭제">🗑</button>`}
             </div>`).join(""))
       : `<p class="hint">조건에 맞는 저장된 전술이 없어요.</p>`;
     document.querySelectorAll("[data-load]").forEach(el => el.onclick = e => {
@@ -563,7 +561,7 @@
     document.querySelectorAll("[data-del-saved]").forEach(b => b.onclick = e => {
       e.stopPropagation();
       const list2 = loadSaved();
-      list2.splice(Number(b.dataset.delSaved), 1);
+      list2.splice(Number(b.dataset.delSaved) - EXAMPLES.length, 1);
       localStorage.setItem("tactics-saved", JSON.stringify(list2));
       renderSaved();
     });
@@ -637,42 +635,110 @@
     toast("이미지가 저장됐어요 🖼");
   };
 
-  // ---------- 예시 전술: 인버티드 풀백 ----------
-  function exampleInvertedFullback(){
+  // ---------- 예시 전술 라이브러리 ----------
+  function buildExample(title, tags, sceneSpecs){
     let id = 1;
     const P = (x, y, num, name, team = "home") => ({ id: id++, x, y, num, name, team });
     const base = () => [
       P(50,94,1,"GK","gk"), P(16,78,3,"LB"), P(38,82,4,"CB"), P(62,82,5,"CB"), P(84,78,2,"RB"),
       P(50,64,6,"DM"), P(30,48,8,"CM"), P(70,48,10,"CM"),
       P(14,30,11,"LW"), P(50,24,9,"ST"), P(86,30,7,"RW"),
-      P(36,16,9,"ST","away"), P(64,16,10,"AM","away"), P(50,34,6,"DM","away")
+      P(36,16,9,"ST","away"), P(64,16,10,"AM","away"), P(50,34,6,"DM","away"), P(86,36,3,"LB","away")
     ];
-    const s1 = base(), s2 = base(), s3 = base();
-    // 장면2: LB가 안으로 접어 DM 옆으로, LW가 측면 폭 유지
-    s2.forEach(p => {
-      if (p.name === "LB") { p.x = 34; p.y = 62; }
-      if (p.name === "LW") { p.x = 10; p.y = 38; }
-      if (p.name === "DM" && p.team === "home") { p.x = 56; p.y = 62; }
+    const scenes = sceneSpecs.map(spec => {
+      const players = base();
+      Object.entries(spec.move || {}).forEach(([key, [x, y]]) => {
+        const [name, team] = key.split(":");
+        const pl = players.find(v => v.name === name && v.team === (team || "home"));
+        if (pl) { pl.x = x; pl.y = y; }
+      });
+      const owner = spec.ballOwner
+        ? players.find(v => v.name === spec.ballOwner.split(":")[0] && v.team === (spec.ballOwner.split(":")[1] || "home"))
+        : null;
+      return {
+        note: spec.note, players,
+        ball: spec.ball || [50, 52],
+        ballOwner: owner ? owner.id : null,
+        drawings: spec.drawings || []
+      };
     });
-    // 장면3: 중원 수적 우위로 전진, RB는 반대쪽 폭 유지
-    s3.forEach(p => {
-      if (p.name === "LB") { p.x = 36; p.y = 46; }
-      if (p.name === "LW") { p.x = 12; p.y = 26; }
-      if (p.name === "CM" && p.num === 8) { p.x = 30; p.y = 34; }
-      if (p.name === "ST" && p.team === "home") { p.x = 52; p.y = 18; }
-      if (p.name === "RB") { p.x = 88; p.y = 44; }
+    // 장면 간 id 통일
+    scenes.forEach((sc, si) => { if (si) sc.players.forEach((pl, i) => pl.id = scenes[0].players[i].id); });
+    scenes.forEach(sc => {
+      if (sc.ballOwner) {
+        const idx = sc.players.findIndex(pl => pl.id === sc.ballOwner);
+        sc.ballOwner = scenes[0].players[idx].id;
+      }
     });
-    // 장면 간 선수 id 통일 (부드러운 이동)
-    [s2, s3].forEach(list => list.forEach((p, i) => p.id = s1[i].id));
-    return {
-      title: "예시: 인버티드 풀백", formation: "4-3-3", tags: ["공격", "빌드업"], author: "예시",
-      scenes: [
-        { note: "장면 1: 빌드업 시작. LB가 볼을 잡으면 LW는 측면에 넓게 벌려 폭을 만든다.", players: s1, ball: [16, 78], drawings: [[[16,78],[34,62]]] },
-        { note: "장면 2: LB가 안쪽으로 접어 들어와 DM 옆에서 중원 숫자를 늘린다(인버티드 풀백). 상대 압박이 따라오면 LW 쪽 공간이 열린다.", players: s2, ball: [34, 62], drawings: [[[34,62],[10,38]]] },
-        { note: "장면 3: 중원 수적 우위로 전진 패스. 반대쪽 RB는 넓게 벌려 스위칭 옵션을 유지한다.", players: s3, ball: [36, 46], drawings: [[[36,46],[30,34]]] }
-      ]
-    };
+    return { title, formation: "4-3-3", tags, author: "예시", builtin: true, scenes };
   }
+
+  const EXAMPLES = [
+    buildExample("인버티드 풀백", ["공격", "빌드업"], [
+      { note: "장면 1: LB가 볼을 잡으면 LW는 측면에 넓게 벌려 폭을 만든다.",
+        ballOwner: "LB", drawings: [[[16,78],[34,62]]] },
+      { note: "장면 2: LB가 안으로 접어 DM 옆에서 중원 숫자를 늘린다. 볼은 넓게 벌린 LW에게 패스.",
+        move: { "LB":[34,62], "LW":[10,38], "DM":[56,62] },
+        ballOwner: "LW", drawings: [[[34,62],[10,38]]] },
+      { note: "장면 3: LW가 안으로 파고들고 CM이 박스 침투. 반대쪽 RB는 폭 유지.",
+        move: { "LB":[36,46], "LW":[24,24], "CM":[30,30], "ST":[52,16], "RB":[88,44] },
+        ball: [24,20], drawings: [[[24,24],[52,16]]] }
+    ]),
+    buildExample("우측 오버랩 → 컷백", ["공격"], [
+      { note: "장면 1: RW가 볼을 잡고 안으로 접을 준비를 한다.",
+        ballOwner: "RW", drawings: [[[86,30],[68,34]]] },
+      { note: "장면 2: RW가 안으로 접으며 상대 풀백을 끌고 들어가고, RB가 바깥으로 오버랩한다. 볼은 RW가 운반.",
+        move: { "RW":[68,34], "RB":[90,46], "LB:away":[74,32] },
+        ballOwner: "RW", drawings: [[[84,78],[90,46]]] },
+      { note: "장면 3: 볼이 오버랩한 RB에게 패스되고, 골라인에서 ST·CM에게 컷백한다.",
+        move: { "RW":[58,22], "RB":[92,16], "ST":[50,18], "CM":[66,28] },
+        ballOwner: "RB", drawings: [[[92,16],[50,18]]] }
+    ]),
+    buildExample("전방 압박", ["수비", "압박"], [
+      { note: "장면 1: 상대 CB가 볼을 잡으면 ST가 각도를 좁히며 압박을 시작한다.",
+        move: { "ST":[44,20], "LW":[20,34], "RW":[80,34] },
+        ball: [36,16], drawings: [[[50,24],[38,18]]] },
+      { note: "장면 2: ST가 반대쪽 CB 패스 길을 막고, 윙어가 풀백까지 압박해 측면으로 몰아넣는다.",
+        move: { "ST":[40,18], "LW":[14,26], "RW":[84,26], "CM":[34,40] },
+        ball: [20,22], drawings: [[[14,30],[16,24]]] },
+      { note: "장면 3: 측면에서 탈취하면 바로 ST에게 전진 패스, 반대쪽 윙어가 박스로 침투한다.",
+        move: { "LW":[16,22], "ST":[48,16], "RW":[72,20] },
+        ballOwner: "LW", drawings: [[[16,22],[48,16]]] }
+    ]),
+    buildExample("역습 전환", ["전환", "공격"], [
+      { note: "장면 1: 우리 진영에서 탈취. DM이 볼을 잡고 전방을 본다.",
+        move: { "DM":[50,70], "ST":[50,36], "LW":[16,44], "RW":[84,44] },
+        ballOwner: "DM", drawings: [[[50,70],[50,36]]] },
+      { note: "장면 2: ST에게 세로 패스, 양 윙어가 전속력으로 침투한다.",
+        move: { "ST":[50,30], "LW":[14,28], "RW":[86,28], "CM":[66,42] },
+        ballOwner: "ST", drawings: [[[50,30],[86,24]]] },
+      { note: "장면 3: ST가 RW에게 내주고 박스로, 반대쪽 LW가 먼 포스트로 들어간다.",
+        move: { "ST":[50,18], "LW":[30,16], "RW":[80,20] },
+        ballOwner: "RW", drawings: [[[80,20],[50,16]]] }
+    ]),
+    buildExample("코너킥 세트피스", ["세트피스", "공격"], [
+      { note: "장면 1: RW가 코너에서 킥 준비. CB 2명이 박스 안으로, DM은 박스 앞 세컨드볼 대비.",
+        move: { "RW":[96,6], "CB":[42,14], "ST":[56,12], "DM":[50,26], "LW":[30,18] },
+        ball: [97,5], drawings: [[[96,6],[50,12]]] },
+      { note: "장면 2: 니어포스트로 강하게 감아 차고, ST가 앞쪽으로 파고든다.",
+        move: { "ST":[44,10], "LW":[36,14] },
+        ball: [48,9], drawings: [[[97,5],[46,9]]] },
+      { note: "장면 3: 헤더 경합 후 세컨드볼은 DM이 슈팅, 풀백은 역습 대비 위치 유지.",
+        move: { "DM":[50,22] },
+        ball: [50,18], drawings: [[[50,22],[50,8]]] }
+    ]),
+    buildExample("3백 빌드업 전환", ["빌드업", "공격"], [
+      { note: "장면 1: DM이 센터백 사이로 내려와 3백을 만든다.",
+        move: { "DM":[50,84], "LB":[10,66], "RB":[90,66] },
+        ballOwner: "CB", drawings: [[[50,64],[50,84]]] },
+      { note: "장면 2: 풀백이 윙백처럼 높게 올라가 폭을 만들고, 볼은 측면으로 전개된다.",
+        move: { "DM":[50,84], "LB":[8,44], "RB":[92,44], "LW":[22,30], "RW":[78,30] },
+        ballOwner: "LB", drawings: [[[10,66],[8,44]]] },
+      { note: "장면 3: 윙백이 안쪽 CM에게 패스하고 다시 침투해 2대1을 만든다.",
+        move: { "DM":[50,80], "LB":[14,30], "CM":[28,38] },
+        ballOwner: "CM", drawings: [[[14,30],[28,38]]] }
+    ])
+  ];
 
   // ---------- 시작 ----------
   state = freshState();
@@ -683,14 +749,6 @@
       toast("공유받은 전술을 열었어요 ⚽ 수정해서 다시 공유할 수 있어요");
     } catch { toast("공유 링크를 읽지 못했어요"); }
   }
-  $("#exampleBtn").onclick = () => {
-    state = exampleInvertedFullback();
-    uid = Math.max(...state.scenes.flatMap(s => s.players.map(p => p.id))) + 1;
-    sceneIdx = 0; selectedId = null;
-    render(true); renderTagChips();
-    toast("예시 전술을 불러왔어요 📘 ▶ 재생을 눌러보세요");
-  };
-
   render();
   renderSaved();
   renderTagChips();
