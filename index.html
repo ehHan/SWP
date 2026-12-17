@@ -15,7 +15,9 @@
     --border:#22304c; --accent:#f5b04c; --chip:#1a2740;
   }
   *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Segoe UI",sans-serif}
-  body{margin:0;background:var(--bg);color:var(--text);transition:background .2s,color .2s}
+  body{margin:0;background:var(--bg);color:var(--text);transition:background .35s cubic-bezier(.22,1,.36,1),color .35s}
+  :root{--spring:cubic-bezier(.22,1,.36,1)}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
   main{max-width:960px;margin:0 auto;padding:56px 20px 72px}
   .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
   .logo{font-size:13px;font-weight:900;letter-spacing:.35em;color:var(--accent)}
@@ -26,25 +28,38 @@
   .stats{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 0}
   .stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 16px;font-size:13px;color:var(--muted)}
   .stat b{color:var(--text);font-size:16px;margin-right:4px}
-  .controls{position:sticky;top:0;z-index:10;background:var(--bg);padding:18px 0 12px;margin-top:8px}
+  .controls{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);padding:18px 0 12px;margin-top:8px}
   .search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 14px}
   .search input{flex:1;border:0;outline:0;background:transparent;color:var(--text);font-size:15px;padding:13px 0}
   .search kbd{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 6px}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .chip{border:0;background:var(--chip);color:var(--muted);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+  .chip{border:0;background:var(--chip);color:var(--muted);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:700;cursor:pointer;transition:all .25s var(--spring)}
+  .chip:active{transform:scale(.94)}
   .chip.active{background:var(--text);color:var(--bg)}
   .chip .n{opacity:.6;font-weight:600;margin-left:3px}
   section{margin-top:34px}
   section h3{font-size:14px;font-weight:900;letter-spacing:.06em;color:var(--muted);margin:0 0 14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px}
-  .card{position:relative;display:block;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;text-decoration:none;color:inherit;transition:all .15s;overflow:hidden}
+  .card{position:relative;display:block;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:22px;text-decoration:none;color:inherit;transition:transform .35s var(--spring),box-shadow .35s var(--spring),border-color .25s;overflow:hidden;animation:rise .55s var(--spring) both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  .card:active,.row:active,.tile:active{transform:scale(.975)}
+  .card:focus-visible,.row:focus-visible,.tile:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--card-grad,linear-gradient(90deg,#d97706,#e11d63))}
-  .card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,23,42,.12)}
+  .card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(15,23,42,.13)}
   .emoji{font-size:30px}
   .card h2{font-size:17px;margin:12px 0 6px;line-height:1.35}
   .card p{font-size:13px;color:var(--muted);line-height:1.6;margin:0;min-height:42px}
   .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-  .tag{font-size:11px;font-weight:700;color:var(--muted);background:var(--chip);border-radius:999px;padding:3px 9px}
+  .tag{font-size:11px;font-weight:700;color:var(--muted);background:var(--chip);border:0;border-radius:999px;padding:4px 10px;cursor:pointer;transition:all .2s var(--spring)}
+  .tag:hover{color:var(--accent);transform:translateY(-1px)}
+  .tag:active{transform:scale(.93)}
+  .thumb{height:86px;border-radius:14px;margin:-6px -6px 14px;background:var(--card-grad,linear-gradient(90deg,#d97706,#e11d63));display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;overflow:hidden}
+  .thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 140% at 20% 0%,rgba(255,255,255,.35),transparent 55%)}
+  .badge-new{font-size:10px;font-weight:900;color:#fff;background:#e11d63;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px;letter-spacing:.04em}
+  .ext{font-size:11px;color:var(--muted);font-weight:700}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#cbd5e1;margin-right:5px;vertical-align:1px;transition:background .3s}
+  .dot.up{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+  .dot.down{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.16)}
   .meta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:12px;font-weight:700;color:var(--accent)}
   .meta .date{color:var(--muted);font-weight:600}
   .card-actions{position:absolute;top:14px;right:14px;display:flex;gap:6px}
@@ -60,7 +75,8 @@
   .view-btn.on{color:var(--accent);border-color:var(--accent)}
   /* 간단 리스트형 */
   .list{display:flex;flex-direction:column;gap:8px}
-  .row{position:relative;display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px;text-decoration:none;color:inherit;transition:all .15s;overflow:hidden}
+  .row{position:relative;display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 16px;text-decoration:none;color:inherit;transition:transform .3s var(--spring),border-color .25s,box-shadow .3s;overflow:hidden;animation:rise .5s var(--spring) both}
+  .row:hover{box-shadow:0 10px 24px rgba(15,23,42,.09)}
   .row::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--card-grad,linear-gradient(180deg,#d97706,#e11d63))}
   .row:hover{border-color:var(--accent)}
   .row .emoji{font-size:22px;flex:none}
@@ -72,9 +88,9 @@
   .row-actions{display:flex;gap:6px;flex:none}
   /* 카드형: 인스타 피드/앱 아이콘 같은 컴팩트 정사각 타일 */
   .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
-  .tile{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px 10px;text-decoration:none;color:inherit;text-align:center;transition:all .15s;overflow:hidden}
+  .tile{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:14px 10px;text-decoration:none;color:inherit;text-align:center;transition:transform .35s var(--spring),box-shadow .35s var(--spring);overflow:hidden;animation:rise .55s var(--spring) both}
   .tile::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--card-grad,linear-gradient(90deg,#d97706,#e11d63))}
-  .tile:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(15,23,42,.12)}
+  .tile:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 16px 32px rgba(15,23,42,.13)}
   .tile .emoji{font-size:36px;line-height:1}
   .tile b{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .tile .tile-cat{font-size:11px;color:var(--muted);font-weight:700}
@@ -102,7 +118,7 @@
   <div class="controls">
     <label class="search">
       <span>🔍</span>
-      <input id="q" type="search" placeholder="페이지 검색 (제목, 태그, 설명)" autocomplete="off">
+      <input id="q" type="search" placeholder="페이지 검색 (제목·태그·초성 가능, 예: ㅂㅋ)" autocomplete="off">
       <kbd>/</kbd>
     </label>
     <div class="chips" id="chips"></div>
@@ -112,6 +128,8 @@
         <option value="newest">🕐 최신순</option>
         <option value="oldest">🕐 오래된순</option>
         <option value="title">🔤 이름순</option>
+        <option value="recent">🕐 최근 방문순</option>
+        <option value="frequent">🔥 자주 방문순</option>
       </select>
       <button class="view-btn" id="viewCard" title="컴팩트 카드형">▦ 카드</button>
       <button class="view-btn" id="viewList" title="간단 리스트형">☰ 리스트</button>
@@ -126,7 +144,7 @@
 
   <footer>
     SWP · Small Web Playground — 새 페이지는 하위 폴더로 추가되고, 이 목록에 카드로 등록됩니다.<br>
-    ⭐ 즐겨찾기는 이 브라우저에 저장돼요.
+    ⭐ 즐겨찾기·방문 기록은 이 브라우저에 저장돼요. 단축키: / 검색 · j/k 이동 · Enter 열기 · Esc 초기화
   </footer>
 </main>
 <div class="toast" id="toast"></div>
@@ -208,6 +226,15 @@
   let viewMode = localStorage.getItem("swp-view") || "detail"; // card(컴팩트) | list | detail(상세)
   let unlocked = localStorage.getItem("swp-unlocked") === "1";
   const visiblePages = () => PAGES.filter(p => unlocked || !p.hidden);
+  let visits = (() => { try { return JSON.parse(localStorage.getItem("swp-visits") || "{}"); } catch { return {}; } })();
+  const isNew = p => (Date.now() - new Date(p.date + "T00:00:00")) < 7 * 864e5;
+  const domainOf = p => { try { return p.url ? new URL(p.url).hostname : ""; } catch { return ""; } };
+  const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+  const choseong = str => [...str].map(ch => {
+    const c = ch.charCodeAt(0);
+    return c >= 0xAC00 && c <= 0xD7A3 ? CHO[Math.floor((c - 0xAC00) / 588)] : ch;
+  }).join("");
+  const statusCache = {};
   const mainPages = () => visiblePages().filter(p => !p.archived);
   const archivedPages = () => visiblePages().filter(p => p.archived);
 
@@ -256,30 +283,30 @@
     document.querySelectorAll(".chip").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; render(); });
   }
 
-  function cardHTML(p){
+  function cardHTML(p, i = 0){
     const fav = favs.has(p.slug);
     return `
-    <a class="card" href="${p.url || "./" + p.slug + "/"}" ${p.url ? 'target="_blank" rel="noopener"' : ""} style="--card-grad:${p.grad || ""}">
+    <a class="card" data-slug="${p.slug}" href="${p.url || "./" + p.slug + "/"}" ${p.url ? 'target="_blank" rel="noopener"' : ""} style="--card-grad:${p.grad || ""};animation-delay:${Math.min(i * 45, 360)}ms">
+      <div class="thumb">${p.emoji}</div>
       <div class="card-actions">
-        <button class="icon-btn ${fav ? "on" : ""}" data-fav="${p.slug}" title="즐겨찾기">${fav ? "★" : "☆"}</button>
-        <button class="icon-btn" data-copy="${p.slug}" title="링크 복사">🔗</button>
+        <button class="icon-btn ${fav ? "on" : ""}" data-fav="${p.slug}" title="즐겨찾기" aria-label="즐겨찾기">${fav ? "★" : "☆"}</button>
+        <button class="icon-btn" data-copy="${p.slug}" title="링크 복사" aria-label="링크 복사">🔗</button>
       </div>
-      <div class="emoji">${p.emoji}</div>
-      <h2>${p.title}${p.hidden ? '<span class="badge-lock">🔒 숨김</span>' : ""}${p.archived ? '<span class="badge-lock">🗄 아카이브</span>' : ""}</h2>
+      <h2>${p.title}${isNew(p) ? '<span class="badge-new">NEW</span>' : ""}${p.hidden ? '<span class="badge-lock">🔒 숨김</span>' : ""}${p.archived ? '<span class="badge-lock">🗄 아카이브</span>' : ""}</h2>
       <p>${p.desc}</p>
-      <div class="tags">${p.tags.map(t => `<span class="tag">#${t}</span>`).join("")}</div>
-      <div class="meta"><span>${p.meta} →</span><span class="date">${p.date}</span></div>
+      <div class="tags">${p.tags.map(t => `<button class="tag" data-tag="${t}">#${t}</button>`).join("")}</div>
+      <div class="meta"><span>${p.url ? `<span class="dot" data-dot="${p.slug}"></span><span class="ext">${domainOf(p)} ↗</span>` : p.meta + " →"}</span><span class="date">${p.date}</span></div>
     </a>`;
   }
 
-  function rowHTML(p){
+  function rowHTML(p, i = 0){
     const fav = favs.has(p.slug);
     return `
-    <a class="row" href="${p.url || "./" + p.slug + "/"}" ${p.url ? 'target="_blank" rel="noopener"' : ""} style="--card-grad:${p.grad || ""}">
+    <a class="row" data-slug="${p.slug}" href="${p.url || "./" + p.slug + "/"}" ${p.url ? 'target="_blank" rel="noopener"' : ""} style="--card-grad:${p.grad || ""};animation-delay:${Math.min(i * 35, 280)}ms">
       <div class="emoji">${p.emoji}</div>
       <div class="row-main">
-        <b>${p.title}${p.hidden ? '<span class="badge-lock">🔒 숨김</span>' : ""}${p.archived ? '<span class="badge-lock">🗄 아카이브</span>' : ""}</b>
-        <span>${p.desc}</span>
+        <b>${p.url ? `<span class="dot" data-dot="${p.slug}"></span>` : ""}${p.title}${isNew(p) ? '<span class="badge-new">NEW</span>' : ""}${p.hidden ? '<span class="badge-lock">🔒 숨김</span>' : ""}${p.archived ? '<span class="badge-lock">🗄 아카이브</span>' : ""}</b>
+        <span>${p.desc}${p.url ? ` · ${domainOf(p)} ↗` : ""}</span>
       </div>
       <div class="row-meta">${p.meta}<span class="date">${p.date}</span></div>
       <div class="row-actions">
@@ -288,14 +315,14 @@
       </div>
     </a>`;
   }
-  function tileHTML(p){
+  function tileHTML(p, i = 0){
     const fav = favs.has(p.slug);
     return `
-    <a class="tile" href="${p.url || "./" + p.slug + "/"}" ${p.url ? 'target="_blank" rel="noopener"' : ""} style="--card-grad:${p.grad || ""}" title="${p.title}">
+    <a class="tile" data-slug="${p.slug}" href="${p.url || "./" + p.slug + "/"}" ${p.url ? 'target="_blank" rel="noopener"' : ""} style="--card-grad:${p.grad || ""};animation-delay:${Math.min(i * 40, 320)}ms" title="${p.title}">
       <button class="tile-fav ${fav ? "on" : ""}" data-fav="${p.slug}" title="즐겨찾기">${fav ? "★" : "☆"}</button>
       <div class="emoji">${p.emoji}</div>
       <b>${p.title}</b>
-      <span class="tile-cat">${p.category}${p.hidden ? " · 🔒" : ""}${p.archived ? " · 🗄" : ""}</span>
+      <span class="tile-cat">${p.url ? `<span class="dot" data-dot="${p.slug}"></span>` : ""}${p.category}${isNew(p) ? " · NEW" : ""}${p.hidden ? " · 🔒" : ""}${p.archived ? " · 🗄" : ""}</span>
     </a>`;
   }
   const itemsHTML = items => viewMode === "list"
@@ -303,6 +330,24 @@
     : viewMode === "card"
       ? `<div class="tiles">${items.map(tileHTML).join("")}</div>`
       : `<div class="grid">${items.map(cardHTML).join("")}</div>`;
+
+  function checkStatuses(){
+    document.querySelectorAll("[data-dot]").forEach(dot => {
+      const slug = dot.dataset.dot;
+      const page = PAGES.find(p => p.slug === slug);
+      if (!page?.url) return;
+      if (statusCache[slug]) { dot.classList.add(statusCache[slug]); return; }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6000);
+      fetch(page.url, { mode: "no-cors", signal: ctrl.signal, cache: "no-store" })
+        .then(() => { statusCache[slug] = "up"; })
+        .catch(() => { statusCache[slug] = "down"; })
+        .finally(() => {
+          clearTimeout(timer);
+          document.querySelectorAll(`[data-dot="${slug}"]`).forEach(d => d.classList.add(statusCache[slug]));
+        });
+    });
+  }
 
   function render(){
     renderStats();
@@ -313,15 +358,18 @@
       if (activeCat === "⭐ 즐겨찾기" && !favs.has(p.slug)) return false;
       if (activeCat !== "전체" && activeCat !== "⭐ 즐겨찾기" && activeCat !== "🗄 아카이브" && p.category !== activeCat) return false;
       if (!q) return true;
-      return (p.title + " " + p.desc + " " + p.category + " " + p.tags.join(" ")).toLowerCase().includes(q);
+      const hay = (p.title + " " + p.desc + " " + p.category + " " + p.tags.join(" ")).toLowerCase();
+      return hay.includes(q) || choseong(hay).includes(q);
     });
     const byDateDesc = (a, b) => b.date.localeCompare(a.date);
     if (sortMode === "newest") filtered.sort(byDateDesc);
     else if (sortMode === "oldest") filtered.sort((a, b) => a.date.localeCompare(b.date));
     else if (sortMode === "title") filtered.sort((a, b) => a.title.localeCompare(b.title, "ko"));
+    else if (sortMode === "recent") filtered.sort((a, b) => (visits[b.slug]?.last || 0) - (visits[a.slug]?.last || 0) || byDateDesc(a, b));
+    else if (sortMode === "frequent") filtered.sort((a, b) => (visits[b.slug]?.count || 0) - (visits[a.slug]?.count || 0) || byDateDesc(a, b));
     else filtered.sort((a, b) => (favs.has(b.slug) - favs.has(a.slug)) || byDateDesc(a, b));
 
-    if (sortMode === "fav") {
+    if (sortMode === "fav" && viewMode !== "card") {
       // 기본 정렬: 카테고리별 섹션으로 묶어서 표시
       const groups = {};
       filtered.forEach(p => (groups[p.category] = groups[p.category] || []).push(p));
@@ -346,6 +394,19 @@
       localStorage.setItem("swp-favs", JSON.stringify([...favs]));
       render();
     });
+    document.querySelectorAll("[data-tag]").forEach(b => b.onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      query = b.dataset.tag;
+      $("#q").value = query;
+      render();
+      toast("#" + query + " 태그로 필터링 중");
+    });
+    document.querySelectorAll("[data-slug]").forEach(a => a.addEventListener("click", () => {
+      const slug = a.dataset.slug;
+      visits[slug] = { count: (visits[slug]?.count || 0) + 1, last: Date.now() };
+      localStorage.setItem("swp-visits", JSON.stringify(visits));
+    }));
+    checkStatuses();
     document.querySelectorAll("[data-copy]").forEach(b => b.onclick = e => {
       e.preventDefault(); e.stopPropagation();
       const page = PAGES.find(p => p.slug === b.dataset.copy);
@@ -356,8 +417,19 @@
 
   $("#q").addEventListener("input", e => { query = e.target.value; render(); });
   document.addEventListener("keydown", e => {
-    if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+    const tag = document.activeElement.tagName;
+    if (e.key === "/" && tag !== "INPUT") {
       e.preventDefault(); $("#q").focus();
+    }
+    if (e.key === "Escape" && tag === "INPUT") {
+      query = ""; $("#q").value = ""; $("#q").blur(); render();
+    }
+    if ((e.key === "j" || e.key === "k") && tag !== "INPUT" && tag !== "SELECT") {
+      const items = [...document.querySelectorAll("[data-slug]")];
+      if (!items.length) return;
+      const idx = items.indexOf(document.activeElement);
+      const next = e.key === "j" ? Math.min(idx + 1, items.length - 1) : Math.max(idx - 1, 0);
+      items[next < 0 ? 0 : next].focus();
     }
   });
 
