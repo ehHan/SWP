@@ -652,23 +652,21 @@
         const pl = players.find(v => v.name === name && v.team === (team || "home"));
         if (pl) { pl.x = x; pl.y = y; }
       });
-      const owner = spec.ballOwner
-        ? players.find(v => v.name === spec.ballOwner.split(":")[0] && v.team === (spec.ballOwner.split(":")[1] || "home"))
-        : null;
+      const ownerIdx = spec.ballOwner
+        ? players.findIndex(v => v.name === spec.ballOwner.split(":")[0] && v.team === (spec.ballOwner.split(":")[1] || "home"))
+        : -1;
       return {
         note: spec.note, players,
         ball: spec.ball || [50, 52],
-        ballOwner: owner ? owner.id : null,
+        ballOwnerIdx: ownerIdx,
         drawings: spec.drawings || []
       };
     });
     // 장면 간 id 통일
     scenes.forEach((sc, si) => { if (si) sc.players.forEach((pl, i) => pl.id = scenes[0].players[i].id); });
     scenes.forEach(sc => {
-      if (sc.ballOwner) {
-        const idx = sc.players.findIndex(pl => pl.id === sc.ballOwner);
-        sc.ballOwner = scenes[0].players[idx].id;
-      }
+      sc.ballOwner = sc.ballOwnerIdx >= 0 ? scenes[0].players[sc.ballOwnerIdx].id : null;
+      delete sc.ballOwnerIdx;
     });
     return { title, formation: "4-3-3", tags, author: "예시", builtin: true, scenes };
   }
