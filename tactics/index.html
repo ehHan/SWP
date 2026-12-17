@@ -290,11 +290,13 @@
       return;
     }
     if (playerEl) {
+      playerEl.style.transition = "none";
       selectedId = Number(playerEl.dataset.id);
       drag = { type: "player", id: selectedId };
       pitch.setPointerCapture(e.pointerId);
       render();
     } else if (e.target.closest(".ball")) {
+      $("#ball").style.transition = "none";
       drag = { type: "ball" };
       pitch.setPointerCapture(e.pointerId);
     } else {
@@ -321,7 +323,10 @@
       if (el) { el.style.left = x + "%"; el.style.top = y + "%"; }
     }
   });
-  const endDrag = () => { drag = null; drawing = null; };
+  const endDrag = () => {
+    drag = null; drawing = null;
+    document.querySelectorAll(".player,#ball").forEach(el => el.style.transition = "");
+  };
   pitch.addEventListener("pointerup", endDrag);
   pitch.addEventListener("pointercancel", endDrag);
 
