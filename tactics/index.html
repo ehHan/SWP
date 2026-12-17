@@ -197,10 +197,10 @@
         <button class="btn" id="nextScene">다음 ▶</button>
         <button class="btn view-only" id="viewShare">🔗 공유</button>
         <button class="btn view-only" id="dupEdit">📄 복제해 편집</button>
-        <button class="btn" id="videoBtn">🎬 영상 다운로드</button>
         <span class="hint" id="sceneLabel"></span>
       </div>
       <div id="progressDots" style="display:flex;gap:8px;justify-content:center;margin:14px 0 0"></div>
+      <button class="btn primary" id="videoBtn" style="width:100%;margin-top:14px;padding:14px;font-size:15px">🎬 이 전술 영상 생성해서 다운로드</button>
       <div class="view-note view-only" id="viewNote"></div>
       <p class="hint edit-only" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 포지션/팀 수정 · 화살표 모드에서 피치를 드래그해 동선 그리기</p>
     </div>
@@ -955,7 +955,10 @@
   // ---------- 영상 다운로드 ----------
   $("#videoBtn").onclick = async () => {
     const btn = $("#videoBtn");
-    if (!window.MediaRecorder) { toast("이 브라우저는 영상 생성을 지원하지 않아요"); return; }
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+      toast("이 브라우저는 영상 생성을 지원하지 않아요. 크롬에서 열어주세요");
+      return;
+    }
     btn.disabled = true; btn.textContent = "🎬 영상 만드는 중…";
     try {
       const W = 540, H = 810;
