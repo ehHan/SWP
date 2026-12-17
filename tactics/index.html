@@ -92,6 +92,15 @@
   .pin-btn.on{background:#facc15}
   .view-note{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.7;margin-top:14px}
   .view-note b{color:var(--accent)}
+  .lib-rows{display:flex;flex-direction:column;gap:8px}
+  .lib-row{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .25s var(--spring);position:relative}
+  .lib-row:hover{border-color:var(--accent);transform:translateX(3px)}
+  .lib-row b{font-size:14px;flex:1}
+  .lib-row span{font-size:12px;color:var(--muted)}
+  .lib-row .pin-btn{position:static;flex-shrink:0}
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#0ea5e9);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0}
+  .author-line{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .author-line span{margin-top:0!important}
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -112,12 +121,18 @@
 
   <section class="library view-only" id="library">
     <div id="pinnedBox"></div>
-    <h2>📋 전술 목록</h2>
-    <div class="toolbar" style="margin:0 0 12px">
-      <select id="libFilterTag"><option value="">태그 전체</option></select>
-      <select id="libFilterAuthor"><option value="">감독/코치 전체</option></select>
+    <h2>📋 전술 목록 <span id="libCount" style="font-size:13px;color:var(--muted);font-weight:700"></span></h2>
+    <div class="toolbar" style="margin:0 0 10px">
+      <input type="text" id="libSearch" placeholder="🔍 전술 이름·태그·감독 검색" style="flex:1;min-width:180px">
+      <button class="btn" id="libCard">▦ 카드</button>
+      <button class="btn" id="libList">☰ 리스트</button>
     </div>
+    <div class="toolbar" id="authorChips" style="margin:0 0 8px"></div>
+    <div class="toolbar" id="libTagChips" style="margin:0 0 14px"></div>
     <div class="lib-grid" id="libGrid"></div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn" id="libMore">더보기</button>
+    </div>
     <h2 id="viewTitle"></h2>
   </section>
 
@@ -165,6 +180,7 @@
         <button class="btn" id="prevScene">◀ 이전</button>
         <button class="btn primary" id="playBtn" style="padding:10px 26px;font-size:15px">▶ 재생</button>
         <button class="btn" id="nextScene">다음 ▶</button>
+        <button class="btn view-only" id="viewShare">🔗 공유</button>
         <span class="hint" id="sceneLabel"></span>
       </div>
       <div class="view-note view-only" id="viewNote"></div>
@@ -710,7 +726,7 @@
       sc.ballOwner = sc.ballOwnerIdx >= 0 ? scenes[0].players[sc.ballOwnerIdx].id : null;
       delete sc.ballOwnerIdx;
     });
-    return { title, formation: "4-3-3", tags, author: "예시", builtin: true, scenes };
+    return { title, formation: "4-3-3", tags, author: buildExample._author || "예시", builtin: true, scenes };
   }
 
   const EXAMPLES = [
@@ -780,6 +796,9 @@
     ])
   ];
 
+  EXAMPLES[0].author = "김성준"; EXAMPLES[1].author = "김성준"; EXAMPLES[5].author = "김성준";
+  EXAMPLES[2].author = "유상근"; EXAMPLES[3].author = "유상근"; EXAMPLES[4].author = "유상근";
+
   // ---------- 보기/만들기 모드 + 이번주 전술 고정 ----------
   const pinKey = t => (t.title || "") + "|" + (t.author || "");
   let pinnedKey = localStorage.getItem("tactics-pinned") || "";
@@ -790,14 +809,23 @@
     sceneIdx = 0; selectedId = null;
     render(true); renderTagChips();
   }
+  let libAuthor = "", libTag = "", libQuery = "", libLimit = 6;
+  let libView = localStorage.getItem("tactics-lib-view") || "card";
   function renderLibrary(){
     const list = allTactics();
-    const tagSel = $("#libFilterTag"), authorSel = $("#libFilterAuthor");
-    const curTag = tagSel.value, curAuthor = authorSel.value;
-    const tags = [...new Set(list.flatMap(t => t.tags || []))];
     const authors = [...new Set(list.map(t => t.author).filter(Boolean))];
-    tagSel.innerHTML = `<option value="">태그 전체</option>` + tags.map(t => `<option ${t === curTag ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
-    authorSel.innerHTML = `<option value="">감독/코치 전체</option>` + authors.map(a => `<option ${a === curAuthor ? "selected" : ""}>${escapeHtml(a)}</option>`).join("");
+    const tags = [...new Set(list.flatMap(t => t.tags || []))];
+    $("#authorChips").innerHTML =
+      `<button class="tag-chip ${!libAuthor ? "on" : ""}" data-author="">전체</button>` +
+      authors.map(a => `<button class="tag-chip ${libAuthor === a ? "on" : ""}" data-author="${escapeHtml(a)}">👤 ${escapeHtml(a)}</button>`).join("");
+    $("#libTagChips").innerHTML =
+      `<button class="tag-chip ${!libTag ? "on" : ""}" data-libtag="">태그 전체</button>` +
+      tags.map(t => `<button class="tag-chip ${libTag === t ? "on" : ""}" data-libtag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("");
+    document.querySelectorAll("[data-author]").forEach(b => b.onclick = () => { libAuthor = b.dataset.author; libLimit = 6; renderLibrary(); });
+    document.querySelectorAll("[data-libtag]").forEach(b => b.onclick = () => { libTag = b.dataset.libtag; libLimit = 6; renderLibrary(); });
+    $("#libCard").classList.toggle("on", libView === "card");
+    $("#libList").classList.toggle("on", libView === "list");
+
     const pinned = list.find(t => pinKey(t) === pinnedKey);
     $("#pinnedBox").innerHTML = pinned ? `
       <div class="pinned-card" id="pinnedCard">
@@ -806,13 +834,35 @@
         <span>${pinned.scenes.length}장면${pinned.author ? " · " + escapeHtml(pinned.author) : ""} ${(pinned.tags || []).map(t => "#" + escapeHtml(t)).join(" ")} · 눌러서 보기</span>
       </div>` : `<p class="hint">📌 카드의 핀 버튼을 누르면 이번주 전술로 상단에 고정돼요.</p>`;
     if (pinned) $("#pinnedCard").onclick = () => { loadTactic(pinned); $("#pitch").scrollIntoView({ behavior: "smooth", block: "center" }); };
-    const items = list.filter(t => (!curTag || (t.tags || []).includes(curTag)) && (!curAuthor || t.author === curAuthor));
-    $("#libGrid").innerHTML = items.map(t => `
+
+    const q = libQuery.trim().toLowerCase();
+    const items = list.filter(t =>
+      (!libAuthor || t.author === libAuthor) &&
+      (!libTag || (t.tags || []).includes(libTag)) &&
+      (!q || [t.title, t.author, ...(t.tags || [])].join(" ").toLowerCase().includes(q)));
+    $("#libCount").textContent = items.length + "개";
+    const shown = items.slice(0, libLimit);
+    const pinBtn = t => `<button class="pin-btn ${pinKey(t) === pinnedKey ? "on" : ""}" data-pin="${escapeHtml(pinKey(t))}" title="이번주 전술로 고정">📌</button>`;
+    const tagHtml = t => (t.tags || []).map(x => `<span class="mini-tag">#${escapeHtml(x)}</span>`).join("");
+    const grid = $("#libGrid");
+    grid.className = libView === "card" ? "lib-grid" : "lib-rows";
+    grid.innerHTML = shown.length ? shown.map(t => libView === "card" ? `
       <div class="lib-card" data-lib="${escapeHtml(pinKey(t))}">
-        <button class="pin-btn ${pinKey(t) === pinnedKey ? "on" : ""}" data-pin="${escapeHtml(pinKey(t))}" title="이번주 전술로 고정">📌</button>
+        ${pinBtn(t)}
         <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
-        <span>${t.scenes.length}장면${t.author ? " · " + escapeHtml(t.author) : ""}<br>${(t.tags || []).map(x => `<span class="mini-tag">#${escapeHtml(x)}</span>`).join("")}</span>
-      </div>`).join("") || `<p class="hint">조건에 맞는 전술이 없어요.</p>`;
+        <span>${t.scenes.length}장면<br>${tagHtml(t)}</span>
+        <div class="author-line"><span class="avatar">${escapeHtml((t.author || "?").slice(-2))}</span><span>${escapeHtml(t.author || "작성자 없음")}</span></div>
+      </div>` : `
+      <div class="lib-row" data-lib="${escapeHtml(pinKey(t))}">
+        <span class="avatar">${escapeHtml((t.author || "?").slice(-2))}</span>
+        <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
+        <span>${tagHtml(t)}</span>
+        <span>${t.scenes.length}장면 · ${escapeHtml(t.author || "")}</span>
+        ${pinBtn(t)}
+      </div>`).join("")
+      : `<p class="hint">조건에 맞는 전술이 없어요. 검색어나 필터를 바꿔보세요.</p>`;
+    $("#libMore").style.display = items.length > libLimit ? "" : "none";
+    $("#libMore").textContent = `더보기 (${items.length - libLimit}개 더)`;
     document.querySelectorAll("[data-lib]").forEach(el => el.onclick = e => {
       if (e.target.closest("[data-pin]")) return;
       const t = list.find(x => pinKey(x) === el.dataset.lib);
@@ -828,8 +878,10 @@
     });
     $("#viewTitle").textContent = state.title ? "▶ " + state.title : "";
   }
-  $("#libFilterTag").onchange = renderLibrary;
-  $("#libFilterAuthor").onchange = renderLibrary;
+  $("#libSearch").addEventListener("input", e => { libQuery = e.target.value; libLimit = 6; renderLibrary(); });
+  $("#libMore").onclick = () => { libLimit += 6; renderLibrary(); };
+  $("#libCard").onclick = () => { libView = "card"; localStorage.setItem("tactics-lib-view", libView); renderLibrary(); };
+  $("#libList").onclick = () => { libView = "list"; localStorage.setItem("tactics-lib-view", libView); renderLibrary(); };
   function setAppMode(m){
     appMode = m;
     document.body.dataset.mode = m;
@@ -838,6 +890,7 @@
     if (m === "view") renderLibrary();
     render();
   }
+  $("#viewShare").onclick = () => $("#shareBtn").click();
   $("#modeView").onclick = () => setAppMode("view");
   $("#modeEdit").onclick = () => setAppMode("edit");
 
