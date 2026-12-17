@@ -77,7 +77,7 @@
   .arrow-auto.shrink{animation:shrinkArrow 1.6s cubic-bezier(.22,1,.36,1) both}
   .arrow-auto.fadein{animation:drawArrow .6s ease 1.25s both}
   @keyframes shrinkPass{from{stroke-dashoffset:0;opacity:1}80%{opacity:1}to{stroke-dashoffset:100;opacity:0}}
-  .arrow-autopass{stroke-dasharray:0.1 1.4;animation:march .45s linear infinite}
+  .arrow-autopass{stroke-dasharray:0.55 0.8;animation:march .45s linear infinite}
   .arrow-autopass.shrink-pass{stroke-dasharray:100;animation:shrinkPass 1.35s cubic-bezier(.3,.7,.4,1) .2s both}
   .arrow-autopass.fadein{animation:drawArrow .6s ease 1.25s both,march .45s linear infinite}
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s var(--spring);z-index:90;max-width:92vw;text-align:center}
@@ -200,8 +200,8 @@
         </svg>
         <svg class="draw" id="drawSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
           <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0.8 L10,5 L0,9.2 L2.8,5 Z" fill="#facc15"/></marker>
-            <marker id="arrowWhite" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0.8 L10,5 L0,9.2 L2.8,5 Z" fill="#ffffff"/></marker>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,1.6 L10,5 L0,8.4 Z" fill="#facc15"/></marker>
+            <marker id="arrowWhite" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,1.6 L10,5 L0,8.4 Z" fill="#ffffff"/></marker>
           </defs>
           <g id="drawLayer"></g>
         </svg>
@@ -408,7 +408,7 @@
     if (!from || !to) return "";
     const [x1, y1] = ballPosOf(from), [x2, y2] = ballPosOf(to);
     if (Math.hypot(x2 - x1, y2 - y1) < 5) return "";
-    return `<line class="arrow-autopass ${cls}" pathLength="100" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#facc15" stroke-width="1.1" stroke-linecap="round" marker-end="url(#arrow)"/>`;
+    return `<line class="arrow-autopass ${cls}" pathLength="100" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#facc15" stroke-width="0.95" stroke-linecap="butt" marker-end="url(#arrow)"/>`;
   }
   function renderDrawings(animate = false){
     const manual = scene().drawings.map(d => {
