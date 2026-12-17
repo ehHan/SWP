@@ -892,14 +892,6 @@
         ball: [50,13], drawings: [[[30,18],[50,14]]] }
     ])
   ];
-  // 예시 화살표 타입 구분: 선수 움직임(흰 실선) 추가
-  const addMove = (ex, sceneIdx, pts) => EXAMPLES[ex].scenes[sceneIdx].drawings.push({ type: "move", points: pts });
-  addMove(0, 1, [[16,78],[34,62]]); addMove(0, 2, [[10,40],[12,26]]);
-  addMove(1, 1, [[84,78],[90,52]]); addMove(1, 2, [[90,52],[92,18]]);
-  addMove(2, 0, [[50,24],[44,18]]); addMove(2, 1, [[18,32],[14,24]]);
-  addMove(3, 1, [[86,46],[86,30]]); addMove(3, 2, [[86,30],[78,22]]);
-  addMove(4, 1, [[56,12],[42,9]]);
-  addMove(5, 0, [[16,78],[10,68]]); addMove(5, 1, [[10,68],[8,46]]);
   EXAMPLES[0].author = "김성준"; EXAMPLES[1].author = "김성준"; EXAMPLES[5].author = "김성준";
   EXAMPLES[2].author = "유상근"; EXAMPLES[3].author = "유상근"; EXAMPLES[4].author = "유상근";
 
