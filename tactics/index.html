@@ -167,7 +167,8 @@
     <button class="btn" id="flipBtn" title="공격 방향 뒤집기">⇅ 방향</button>
     <span class="spacer"></span>
     <button class="btn" id="modeMove">✋ 이동</button>
-    <button class="btn" id="modeDraw">➰ 화살표</button>
+    <button class="btn" id="drawTypeMove">🏃 선수 움직임</button>
+    <button class="btn" id="drawTypePass">⚽ 패스 방향</button>
     <button class="btn" id="clearDraw">🧹 화살표 지우기</button>
   </div>
 
@@ -208,7 +209,7 @@
       <div id="progressDots" style="display:flex;gap:8px;justify-content:center;margin:14px 0 0"></div>
       <button class="btn primary" id="videoBtn" style="width:100%;margin-top:14px;padding:14px;font-size:15px">🎬 이 전술 영상 생성해서 다운로드</button>
       <div class="view-note view-only" id="viewNote"></div>
-      <p class="hint edit-only" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 포지션/팀 수정 · 화살표 모드에서 피치를 드래그해 동선 그리기</p>
+      <p class="hint edit-only" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 포지션/팀 수정 · 🏃 선수 움직임(흰 실선)·⚽ 패스 방향(노란 점선) 선택 후 피치를 드래그해 그리기</p>
     </div>
 
     <div>
@@ -445,7 +446,7 @@
     if (playing || appMode === "view") return;
     const playerEl = e.target.closest(".player");
     if (mode === "draw" && !playerEl) {
-      drawing = [pitchPos(e)];
+      drawing = { type: drawType, points: [pitchPos(e)] };
       scene().drawings.push(drawing);
       pitch.setPointerCapture(e.pointerId);
       return;
@@ -468,8 +469,8 @@
   pitch.addEventListener("pointermove", e => {
     if (drawing) {
       const [x, y] = pitchPos(e);
-      const last = drawing[drawing.length - 1];
-      if (Math.hypot(x - last[0], y - last[1]) > 1.2) { drawing.push([x, y]); renderDrawings(); }
+      const last = drawing.points[drawing.points.length - 1];
+      if (Math.hypot(x - last[0], y - last[1]) > 1.2) { drawing.points.push([x, y]); renderDrawings(); }
       return;
     }
     if (!drag) return;
@@ -503,14 +504,17 @@
   pitch.addEventListener("pointercancel", endDrag);
 
   // ---------- 도구 ----------
+  let drawType = "pass";
   function setMode(m){
     mode = m;
     $("#modeMove").classList.toggle("on", m === "move");
-    $("#modeDraw").classList.toggle("on", m === "draw");
+    $("#drawTypeMove").classList.toggle("on", m === "draw" && drawType === "move");
+    $("#drawTypePass").classList.toggle("on", m === "draw" && drawType === "pass");
     pitch.style.cursor = m === "draw" ? "crosshair" : "";
   }
   $("#modeMove").onclick = () => setMode("move");
-  $("#modeDraw").onclick = () => setMode("draw");
+  $("#drawTypeMove").onclick = () => { drawType = "move"; setMode("draw"); };
+  $("#drawTypePass").onclick = () => { drawType = "pass"; setMode("draw"); };
   setMode("move");
   $("#clearDraw").onclick = () => { scene().drawings = []; renderDrawings(); };
 
@@ -527,7 +531,9 @@
   $("#flipBtn").onclick = () => {
     scene().players.forEach(p => { p.x = 100 - p.x; p.y = 100 - p.y; });
     scene().ball = [100 - scene().ball[0], 100 - scene().ball[1]];
-    scene().drawings = scene().drawings.map(d => d.map(([x, y]) => [100 - x, 100 - y]));
+    scene().drawings = scene().drawings.map(d => Array.isArray(d)
+      ? d.map(([x, y]) => [100 - x, 100 - y])
+      : { ...d, points: d.points.map(([x, y]) => [100 - x, 100 - y]) });
     render(true);
   };
   $("#title").oninput = e => { state.title = e.target.value; };
@@ -695,12 +701,17 @@
     c.beginPath(); c.arc(W / 2, H / 2, 92, 0, 7); c.stroke();
     c.strokeRect(138, 15, 404, 165); c.strokeRect(248, 15, 184, 55);
     c.strokeRect(138, H - 180, 404, 165); c.strokeRect(248, H - 70, 184, 55);
-    c.strokeStyle = "#facc15"; c.lineWidth = 5; c.lineCap = "round";
+    c.lineWidth = 5; c.lineCap = "round";
     scene().drawings.forEach(d => {
+      const pts = Array.isArray(d) ? d : d.points;
+      const move = !Array.isArray(d) && d.type === "move";
+      c.strokeStyle = move ? "#fff" : "#facc15";
+      c.setLineDash(move ? [] : [1, 12]);
       c.beginPath();
-      d.forEach(([x, y], i) => i ? c.lineTo(x / 100 * W, y / 100 * H) : c.moveTo(x / 100 * W, y / 100 * H));
+      pts.forEach(([x, y], i) => i ? c.lineTo(x / 100 * W, y / 100 * H) : c.moveTo(x / 100 * W, y / 100 * H));
       c.stroke();
     });
+    c.setLineDash([]);
     scene().players.forEach(p => {
       const x = p.x / 100 * W, y = p.y / 100 * H;
       c.beginPath(); c.arc(x, y, 24, 0, 7);
