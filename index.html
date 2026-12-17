@@ -3,48 +3,216 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Han의 페이지 모음</title>
+<title>SWP — Small Web Playground</title>
+<meta name="description" content="Han이 만든 작은 웹 페이지들의 놀이터. 여행 플래너부터 실험적인 도구까지, 싱글 페이지로 모아둡니다.">
 <style>
+  :root{
+    --bg:#f8fafc; --surface:#ffffff; --text:#0f172a; --muted:#64748b;
+    --border:#e2e8f0; --accent:#d97706; --chip:#eef2f7;
+  }
+  html[data-theme="dark"]{
+    --bg:#0b1120; --surface:#131c30; --text:#e8edf6; --muted:#93a3bb;
+    --border:#22304c; --accent:#f5b04c; --chip:#1a2740;
+  }
   *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Segoe UI",sans-serif}
-  body{margin:0;background:#f8fafc;color:#0f172a}
-  main{max-width:880px;margin:0 auto;padding:48px 20px 64px}
-  h1{font-size:28px;margin:0 0 8px;letter-spacing:-.02em}
-  .sub{color:#64748b;font-size:14px;margin:0 0 32px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-  .card{display:block;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;text-decoration:none;color:inherit;transition:all .15s}
-  .card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,23,42,.10);border-color:#cbd5e1}
-  .emoji{font-size:28px}
-  .card h2{font-size:17px;margin:12px 0 6px}
-  .card p{font-size:13px;color:#64748b;line-height:1.55;margin:0}
-  .meta{margin-top:14px;font-size:12px;font-weight:700;color:#d97706}
-  footer{margin-top:40px;font-size:12px;color:#94a3b8}
+  body{margin:0;background:var(--bg);color:var(--text);transition:background .2s,color .2s}
+  main{max-width:960px;margin:0 auto;padding:56px 20px 72px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .logo{font-size:13px;font-weight:900;letter-spacing:.35em;color:var(--accent)}
+  h1{font-size:34px;margin:10px 0 8px;letter-spacing:-.02em;line-height:1.2}
+  h1 .grad{background:linear-gradient(90deg,#d97706,#e11d63,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:15px;line-height:1.6;margin:0;max-width:560px}
+  .theme-btn{flex:none;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 0}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 16px;font-size:13px;color:var(--muted)}
+  .stat b{color:var(--text);font-size:16px;margin-right:4px}
+  .controls{position:sticky;top:0;z-index:10;background:var(--bg);padding:18px 0 12px;margin-top:8px}
+  .search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 14px}
+  .search input{flex:1;border:0;outline:0;background:transparent;color:var(--text);font-size:15px;padding:13px 0}
+  .search kbd{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 6px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{border:0;background:var(--chip);color:var(--muted);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+  .chip.active{background:var(--text);color:var(--bg)}
+  .chip .n{opacity:.6;font-weight:600;margin-left:3px}
+  section{margin-top:34px}
+  section h3{font-size:14px;font-weight:900;letter-spacing:.06em;color:var(--muted);margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px}
+  .card{position:relative;display:block;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;text-decoration:none;color:inherit;transition:all .15s;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--card-grad,linear-gradient(90deg,#d97706,#e11d63))}
+  .card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,23,42,.12)}
+  .emoji{font-size:30px}
+  .card h2{font-size:17px;margin:12px 0 6px;line-height:1.35}
+  .card p{font-size:13px;color:var(--muted);line-height:1.6;margin:0;min-height:42px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .tag{font-size:11px;font-weight:700;color:var(--muted);background:var(--chip);border-radius:999px;padding:3px 9px}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:12px;font-weight:700;color:var(--accent)}
+  .meta .date{color:var(--muted);font-weight:600}
+  .card-actions{position:absolute;top:14px;right:14px;display:flex;gap:6px}
+  .icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--muted);width:32px;height:32px;border-radius:10px;font-size:14px;cursor:pointer;display:grid;place-items:center}
+  .icon-btn.on{color:#f59e0b;border-color:#f59e0b}
+  .empty{text-align:center;color:var(--muted);padding:56px 0;font-size:14px;display:none}
+  footer{margin-top:52px;font-size:12px;color:var(--muted);line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .2s;z-index:50}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <main>
-  <h1>Han의 페이지 모음</h1>
-  <p class="sub">직접 만든 싱글 페이지들을 모아두는 곳입니다.</p>
-  <div class="grid" id="pages"></div>
-  <footer>새 페이지는 하위 폴더로 추가됩니다.</footer>
+  <div class="top">
+    <div>
+      <div class="logo">S W P</div>
+      <h1>Small Web <span class="grad">Playground</span></h1>
+      <p class="sub">Han이 만든 작은 웹 페이지들의 놀이터. 여행 플래너부터 실험적인 도구까지, 파일 하나로 돌아가는 싱글 페이지를 모아둡니다.</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" title="테마 전환">🌙 다크</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <label class="search">
+      <span>🔍</span>
+      <input id="q" type="search" placeholder="페이지 검색 (제목, 태그, 설명)" autocomplete="off">
+      <kbd>/</kbd>
+    </label>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div id="sections"></div>
+  <div class="empty" id="empty">조건에 맞는 페이지가 없어요. 검색어나 카테고리를 바꿔보세요.</div>
+
+  <footer>
+    SWP · Small Web Playground — 새 페이지는 하위 폴더로 추가되고, 이 목록에 카드로 등록됩니다.<br>
+    ⭐ 즐겨찾기는 이 브라우저에 저장돼요.
+  </footer>
 </main>
+<div class="toast" id="toast"></div>
+
 <script>
   // 새 페이지를 추가할 때 이 목록에 항목을 하나 추가하세요.
+  // category: 여행 / 도구 / 기록 / 실험 중 하나 (새 카테고리도 자유롭게)
   const PAGES = [
     {
       slug: "bangkok",
       emoji: "🇹🇭",
       title: "방콕 3박 5일 커플 플래너",
       desc: "낮 수영 · 밤 술자리 · 왓아룬 디너 크루즈. 숙소와 일정을 조합하고 체크리스트와 환전 전략까지 담은 인터랙티브 플래너.",
-      meta: "2027.1.29 ~ 2.2"
+      category: "여행",
+      tags: ["방콕", "여행계획", "지도", "예산"],
+      meta: "2027.1.29 ~ 2.2",
+      date: "2026-12-17",
+      grad: "linear-gradient(90deg,#f59e0b,#e11d63)"
     }
   ];
-  document.getElementById("pages").innerHTML = PAGES.map(p => `
-    <a class="card" href="./${p.slug}/">
+
+  const $ = s => document.querySelector(s);
+  let activeCat = "전체";
+  let query = "";
+  let favs = new Set(JSON.parse(localStorage.getItem("swp-favs") || "[]"));
+
+  // 테마: 저장값 > 시스템 설정
+  const savedTheme = localStorage.getItem("swp-theme");
+  const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  setTheme(savedTheme || (prefersDark ? "dark" : "light"));
+  function setTheme(t){
+    document.documentElement.dataset.theme = t;
+    localStorage.setItem("swp-theme", t);
+    $("#themeBtn").textContent = t === "dark" ? "☀️ 라이트" : "🌙 다크";
+  }
+  $("#themeBtn").onclick = () =>
+    setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+  function toast(msg){
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function categories(){
+    const counts = {};
+    PAGES.forEach(p => counts[p.category] = (counts[p.category] || 0) + 1);
+    return counts;
+  }
+
+  function renderStats(){
+    const cats = Object.keys(categories()).length;
+    const latest = PAGES.map(p => p.date).sort().pop() || "-";
+    $("#stats").innerHTML =
+      `<div class="stat"><b>${PAGES.length}</b>페이지</div>` +
+      `<div class="stat"><b>${cats}</b>카테고리</div>` +
+      `<div class="stat"><b>${favs.size}</b>즐겨찾기</div>` +
+      `<div class="stat">최근 추가 <b>${latest}</b></div>`;
+  }
+
+  function renderChips(){
+    const counts = categories();
+    const cats = ["전체", "⭐ 즐겨찾기", ...Object.keys(counts)];
+    $("#chips").innerHTML = cats.map(c => {
+      const n = c === "전체" ? PAGES.length : c === "⭐ 즐겨찾기" ? favs.size : counts[c];
+      return `<button class="chip ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}<span class="n">${n}</span></button>`;
+    }).join("");
+    document.querySelectorAll(".chip").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; render(); });
+  }
+
+  function cardHTML(p){
+    const fav = favs.has(p.slug);
+    return `
+    <a class="card" href="./${p.slug}/" style="--card-grad:${p.grad || ""}">
+      <div class="card-actions">
+        <button class="icon-btn ${fav ? "on" : ""}" data-fav="${p.slug}" title="즐겨찾기">${fav ? "★" : "☆"}</button>
+        <button class="icon-btn" data-copy="${p.slug}" title="링크 복사">🔗</button>
+      </div>
       <div class="emoji">${p.emoji}</div>
       <h2>${p.title}</h2>
       <p>${p.desc}</p>
-      <div class="meta">${p.meta} →</div>
-    </a>`).join("");
+      <div class="tags">${p.tags.map(t => `<span class="tag">#${t}</span>`).join("")}</div>
+      <div class="meta"><span>${p.meta} →</span><span class="date">${p.date}</span></div>
+    </a>`;
+  }
+
+  function render(){
+    renderStats();
+    renderChips();
+    const q = query.trim().toLowerCase();
+    const filtered = PAGES.filter(p => {
+      if (activeCat === "⭐ 즐겨찾기" && !favs.has(p.slug)) return false;
+      if (activeCat !== "전체" && activeCat !== "⭐ 즐겨찾기" && p.category !== activeCat) return false;
+      if (!q) return true;
+      return (p.title + " " + p.desc + " " + p.category + " " + p.tags.join(" ")).toLowerCase().includes(q);
+    }).sort((a, b) => (favs.has(b.slug) - favs.has(a.slug)) || b.date.localeCompare(a.date));
+
+    // 카테고리별 섹션으로 묶어서 표시 (특정 카테고리 선택 시에는 한 섹션)
+    const groups = {};
+    filtered.forEach(p => (groups[p.category] = groups[p.category] || []).push(p));
+    $("#sections").innerHTML = Object.entries(groups).map(([cat, items]) => `
+      <section>
+        <h3>${cat.toUpperCase()} · ${items.length}</h3>
+        <div class="grid">${items.map(cardHTML).join("")}</div>
+      </section>`).join("");
+    $("#empty").style.display = filtered.length ? "none" : "block";
+
+    document.querySelectorAll("[data-fav]").forEach(b => b.onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      favs.has(b.dataset.fav) ? favs.delete(b.dataset.fav) : favs.add(b.dataset.fav);
+      localStorage.setItem("swp-favs", JSON.stringify([...favs]));
+      render();
+    });
+    document.querySelectorAll("[data-copy]").forEach(b => b.onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      const url = new URL("./" + b.dataset.copy + "/", location.href).href;
+      navigator.clipboard?.writeText(url).then(() => toast("링크가 복사됐어요 🔗"));
+    });
+  }
+
+  $("#q").addEventListener("input", e => { query = e.target.value; render(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+      e.preventDefault(); $("#q").focus();
+    }
+  });
+
+  render();
 </script>
 </body>
 </html>

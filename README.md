@@ -1,4 +1,4 @@
-# Han의 페이지 모음
+# SWP — Small Web Playground
 
 직접 만든 싱글 페이지들을 모아두는 GitHub Pages 사이트입니다.
 
