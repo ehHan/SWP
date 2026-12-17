@@ -55,9 +55,20 @@
   .saved-item b{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .saved-item span{font-size:11px;color:var(--muted)}
   .saved-item button{border:0;background:transparent;cursor:pointer;font-size:14px;color:var(--muted)}
+  .saved-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .saved-card{border:1px solid var(--border);border-radius:16px;padding:14px;cursor:pointer;transition:all .25s var(--spring);position:relative}
+  .saved-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .saved-card b{font-size:13px;display:block;line-height:1.4;padding-right:18px}
+  .saved-card span{font-size:11px;color:var(--muted);display:block;margin-top:5px;line-height:1.6}
+  .saved-card button{position:absolute;top:8px;right:8px;border:0;background:transparent;cursor:pointer;color:var(--muted)}
+  .tag-chip{border:0;background:var(--chip);color:var(--muted);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800;cursor:pointer;transition:all .2s var(--spring)}
+  .tag-chip.on{background:var(--accent);color:#fff}
+  .mini-tag{font-size:10px;font-weight:800;background:var(--chip);color:var(--muted);border-radius:999px;padding:2px 8px;margin-right:4px}
   .hint{font-size:12px;color:var(--muted);line-height:1.7}
-  @keyframes drawArrow{from{stroke-dashoffset:100;opacity:0}25%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
-  .arrow-anim{stroke-dasharray:100;animation:drawArrow 1.5s cubic-bezier(.22,1,.36,1) .35s both}
+  @keyframes drawArrow{from{opacity:0}to{opacity:1}}
+  @keyframes march{to{stroke-dashoffset:-2.8}}
+  .arrow-line{stroke-dasharray:0.1 1.4;animation:march .5s linear infinite}
+  .arrow-anim{animation:drawArrow .8s ease .5s both,march .5s linear infinite}
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s var(--spring);z-index:90;max-width:92vw;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   a{color:var(--accent)}
@@ -148,6 +159,13 @@
 
       <div class="panel">
         <h3>💾 저장 · 공유</h3>
+        <div class="field">
+          <input id="author" type="text" placeholder="감독/코치 이름">
+        </div>
+        <div class="toolbar" id="tagChips" style="margin:0 0 10px"></div>
+        <div class="field">
+          <input id="customTag" type="text" placeholder="태그 직접 입력 후 Enter">
+        </div>
         <div class="toolbar" style="margin:0 0 12px">
           <button class="btn primary" id="saveBtn">저장</button>
           <button class="btn" id="shareBtn">🔗 공유 링크 복사</button>
@@ -156,6 +174,12 @@
         </div>
         <div class="toolbar" style="margin:0 0 12px">
           <button class="btn" id="exampleBtn">📘 예시: 인버티드 풀백 불러오기</button>
+        </div>
+        <div class="toolbar" style="margin:0 0 10px">
+          <button class="btn" id="savedCard">▦ 카드</button>
+          <button class="btn" id="savedListBtn">☰ 리스트</button>
+          <select id="filterTag"><option value="">태그 전체</option></select>
+          <select id="filterAuthor"><option value="">감독/코치 전체</option></select>
         </div>
         <div id="savedList"></div>
         <p class="hint">저장은 이 브라우저에, 공유 링크는 전술 전체가 주소에 담겨요. 링크를 받은 사람이 열면 그대로 보이고 수정도 가능해요.</p>
@@ -200,7 +224,7 @@
   function freshState(){
     uid = 1;
     return {
-      title: "", formation: "4-4-2",
+      title: "", formation: "4-4-2", tags: [], author: "",
       scenes: [{ note: "", players: makePlayers("4-4-2"), ball: [50, 52], drawings: [] }]
     };
   }
@@ -248,7 +272,13 @@
     const ball = $("#ball");
     ball.className = "ball";
     ball.style.transition = animate ? "left 1.6s cubic-bezier(.22,1,.36,1), top 1.6s cubic-bezier(.22,1,.36,1)" : "none";
-    const bx = scene().ball[0], by = scene().ball[1];
+    let bx = scene().ball[0], by = scene().ball[1];
+    const owner = scene().players.find(v => v.id === scene().ballOwner);
+    if (owner) {
+      bx = owner.x;
+      by = owner.y + (owner.team === "away" ? 4.6 : -4.6);
+      scene().ball = [bx, by];
+    }
     requestAnimationFrame(() => requestAnimationFrame(() => { ball.style.left = bx + "%"; ball.style.top = by + "%"; }));
     renderDrawings(animate);
     renderScenes();
@@ -258,7 +288,7 @@
 
   function renderDrawings(animate = false){
     $("#drawLayer").innerHTML = scene().drawings.map(d =>
-      `<polyline class="${animate ? "arrow-anim" : ""}" pathLength="100" points="${d.map(([x,y]) => x + "," + y).join(" ")}" fill="none" stroke="#facc15" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" vector-effect="non-scaling-stroke" style="stroke-width:3px"/>`
+      `<polyline class="arrow-line ${animate ? "arrow-anim" : ""}" points="${d.map(([x,y]) => x + "," + y).join(" ")}" fill="none" stroke="#facc15" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>`
     ).join("");
   }
   function renderScenes(){
@@ -284,10 +314,36 @@
         <button class="btn ${p.team === "away" ? "on" : ""}" data-team="away">🔴 상대팀</button>
         <button class="btn ${p.team === "gk" ? "on" : ""}" data-team="gk">🟠 GK</button>
         <button class="btn danger" id="peDel">삭제</button>
+      </div>
+      <div class="toolbar" style="margin:10px 0 0">
+        <button class="btn" id="peBall">⚽ 이 선수에게 공 주기</button>
+        <select id="peFormation" title="포메이션 변경">
+          <option value="">포메이션 변경</option>
+          <option>4-4-2</option><option>4-3-3</option><option>4-2-3-1</option>
+          <option>3-5-2</option><option>3-4-3</option><option>5-3-2</option><option>4-1-4-1</option>
+        </select>
       </div>`;
     $("#pePos").oninput = e => { p.name = e.target.value.toUpperCase(); render(); const el = $("#pePos"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
     box.querySelectorAll("[data-team]").forEach(b => b.onclick = () => { p.team = b.dataset.team; render(); });
-    $("#peDel").onclick = () => { scene().players = scene().players.filter(x => x.id !== p.id); selectedId = null; render(); };
+    $("#peDel").onclick = () => { scene().players = scene().players.filter(x => x.id !== p.id); if (scene().ballOwner === p.id) scene().ballOwner = null; selectedId = null; render(); };
+    $("#peBall").onclick = () => { scene().ballOwner = p.id; render(true); toast("⚽ " + (p.name || "선수") + " 앞에 공을 뒀어요"); };
+    $("#peFormation").onchange = e => {
+      const f = e.target.value;
+      if (!f) return;
+      const team = p.team === "away" ? "away" : "home";
+      const pos = FORMATIONS[f], roles = FORMATION_ROLES[f] || ROLES;
+      const members = scene().players.filter(x => team === "away" ? x.team === "away" : x.team !== "away");
+      members.slice(0, 11).forEach((m, i) => {
+        const [x, y] = pos[i];
+        m.x = team === "away" ? 100 - x : x;
+        m.y = team === "away" ? 100 - y : y;
+        m.name = roles[i];
+        if (i === 0) m.team = "gk"; else if (m.team === "gk") m.team = team;
+      });
+      if (team === "home") state.formation = f;
+      render(true);
+      toast("포메이션을 " + f + "(으)로 바꿨어요");
+    };
   }
 
   // ---------- 드래그 ----------
@@ -317,6 +373,7 @@
       render();
     } else if (e.target.closest(".ball")) {
       $("#ball").style.transition = "none";
+      scene().ballOwner = null;
       drag = { type: "ball" };
       pitch.setPointerCapture(e.pointerId);
     } else {
@@ -344,6 +401,16 @@
     }
   });
   const endDrag = () => {
+    if (drag?.type === "ball") {
+      const [bx, by] = scene().ball;
+      let best = null, bestDist = 9;
+      scene().players.forEach(pl => {
+        const d = Math.hypot(pl.x - bx, pl.y - by);
+        if (d < bestDist) { bestDist = d; best = pl; }
+      });
+      if (best) { scene().ballOwner = best.id; selectedId = best.id; }
+      render(true);
+    }
     drag = null; drawing = null;
     document.querySelectorAll(".player,#ball").forEach(el => el.style.transition = "");
   };
@@ -435,28 +502,76 @@
 
   // ---------- 저장/공유 ----------
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem("tactics-saved") || "[]"); } catch { return []; } };
+  const PRESET_TAGS = ["공격", "수비", "전환", "세트피스", "빌드업", "압박"];
+  let savedView = localStorage.getItem("tactics-saved-view") || "card";
+  function renderTagChips(){
+    state.tags = state.tags || [];
+    const all = [...new Set([...PRESET_TAGS, ...state.tags])];
+    $("#tagChips").innerHTML = all.map(t =>
+      `<button class="tag-chip ${state.tags.includes(t) ? "on" : ""}" data-tagchip="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("");
+    document.querySelectorAll("[data-tagchip]").forEach(b => b.onclick = () => {
+      const t = b.dataset.tagchip;
+      state.tags = state.tags.includes(t) ? state.tags.filter(x => x !== t) : [...state.tags, t];
+      renderTagChips();
+    });
+    $("#author").value = state.author || "";
+  }
+  $("#author").oninput = e => { state.author = e.target.value; };
+  $("#customTag").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const t = e.target.value.trim().replace(/^#/, "");
+    if (t && !(state.tags || []).includes(t)) { state.tags = [...(state.tags || []), t]; renderTagChips(); }
+    e.target.value = "";
+  });
   function renderSaved(){
     const list = loadSaved();
-    $("#savedList").innerHTML = list.length ? list.map((t, i) => `
-      <div class="saved-item" data-load="${i}">
-        <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
-        <span>${t.scenes.length}장면</span>
-        <button data-del-saved="${i}" title="삭제">🗑</button>
-      </div>`).join("") : `<p class="hint">저장된 전술이 없어요.</p>`;
+    const tagSel = $("#filterTag"), authorSel = $("#filterAuthor");
+    const curTag = tagSel.value, curAuthor = authorSel.value;
+    const tags = [...new Set(list.flatMap(t => t.tags || []))];
+    const authors = [...new Set(list.map(t => t.author).filter(Boolean))];
+    tagSel.innerHTML = `<option value="">태그 전체</option>` + tags.map(t => `<option ${t === curTag ? "selected" : ""}>${escapeHtml(t)}</option>`).join("");
+    authorSel.innerHTML = `<option value="">감독/코치 전체</option>` + authors.map(a => `<option ${a === curAuthor ? "selected" : ""}>${escapeHtml(a)}</option>`).join("");
+    $("#savedCard").classList.toggle("on", savedView === "card");
+    $("#savedListBtn").classList.toggle("on", savedView === "list");
+    const items = list.map((t, i) => ({ t, i }))
+      .filter(({ t }) => (!curTag || (t.tags || []).includes(curTag)) && (!curAuthor || t.author === curAuthor));
+    const meta = t => `${t.scenes.length}장면${t.author ? " · " + escapeHtml(t.author) : ""}`;
+    const tagHtml = t => (t.tags || []).map(x => `<span class="mini-tag">#${escapeHtml(x)}</span>`).join("");
+    $("#savedList").innerHTML = items.length
+      ? (savedView === "card"
+        ? `<div class="saved-grid">${items.map(({ t, i }) => `
+            <div class="saved-card" data-load="${i}">
+              <button data-del-saved="${i}" title="삭제">🗑</button>
+              <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
+              <span>${meta(t)}</span>
+              <span>${tagHtml(t)}</span>
+            </div>`).join("")}</div>`
+        : items.map(({ t, i }) => `
+            <div class="saved-item" data-load="${i}">
+              <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
+              <span>${meta(t)} ${tagHtml(t)}</span>
+              <button data-del-saved="${i}" title="삭제">🗑</button>
+            </div>`).join(""))
+      : `<p class="hint">조건에 맞는 저장된 전술이 없어요.</p>`;
     document.querySelectorAll("[data-load]").forEach(el => el.onclick = e => {
       if (e.target.closest("[data-del-saved]")) return;
       state = JSON.parse(JSON.stringify(list[Number(el.dataset.load)]));
       uid = Math.max(0, ...state.scenes.flatMap(s => s.players.map(p => p.id))) + 1;
-      sceneIdx = 0; selectedId = null; render(true);
+      sceneIdx = 0; selectedId = null; render(true); renderTagChips();
       toast("불러왔어요 ⚽");
     });
-    document.querySelectorAll("[data-del-saved]").forEach(b => b.onclick = () => {
+    document.querySelectorAll("[data-del-saved]").forEach(b => b.onclick = e => {
+      e.stopPropagation();
       const list2 = loadSaved();
       list2.splice(Number(b.dataset.delSaved), 1);
       localStorage.setItem("tactics-saved", JSON.stringify(list2));
       renderSaved();
     });
   }
+  $("#savedCard").onclick = () => { savedView = "card"; localStorage.setItem("tactics-saved-view", savedView); renderSaved(); };
+  $("#savedListBtn").onclick = () => { savedView = "list"; localStorage.setItem("tactics-saved-view", savedView); renderSaved(); };
+  $("#filterTag").onchange = renderSaved;
+  $("#filterAuthor").onchange = renderSaved;
   $("#saveBtn").onclick = () => {
     if (!state.title.trim()) state.title = "이름 없는 전술";
     const list = loadSaved();
@@ -478,7 +593,7 @@
     if (!confirm("새 전술을 시작할까요? 저장 안 한 내용은 사라져요.")) return;
     state = freshState(); sceneIdx = 0; selectedId = null;
     history.replaceState(null, "", location.pathname);
-    render(true);
+    render(true); renderTagChips();
   };
 
   // PNG 내보내기
@@ -550,7 +665,7 @@
     // 장면 간 선수 id 통일 (부드러운 이동)
     [s2, s3].forEach(list => list.forEach((p, i) => p.id = s1[i].id));
     return {
-      title: "예시: 인버티드 풀백", formation: "4-3-3",
+      title: "예시: 인버티드 풀백", formation: "4-3-3", tags: ["공격", "빌드업"], author: "예시",
       scenes: [
         { note: "장면 1: 빌드업 시작. LB가 볼을 잡으면 LW는 측면에 넓게 벌려 폭을 만든다.", players: s1, ball: [16, 78], drawings: [[[16,78],[34,62]]] },
         { note: "장면 2: LB가 안쪽으로 접어 들어와 DM 옆에서 중원 숫자를 늘린다(인버티드 풀백). 상대 압박이 따라오면 LW 쪽 공간이 열린다.", players: s2, ball: [34, 62], drawings: [[[34,62],[10,38]]] },
@@ -572,12 +687,13 @@
     state = exampleInvertedFullback();
     uid = Math.max(...state.scenes.flatMap(s => s.players.map(p => p.id))) + 1;
     sceneIdx = 0; selectedId = null;
-    render(true);
+    render(true); renderTagChips();
     toast("예시 전술을 불러왔어요 📘 ▶ 재생을 눌러보세요");
   };
 
   render();
   renderSaved();
+  renderTagChips();
 </script>
 </body>
 </html>
