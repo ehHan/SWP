@@ -112,7 +112,13 @@
         <div id="players"></div>
         <div class="ball" id="ball" title="공">⚽</div>
       </div>
-      <p class="hint" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 이름/번호 수정 · 화살표 모드에서 피치를 드래그해 동선 그리기</p>
+      <div class="toolbar" style="margin:14px 0 0;justify-content:center">
+        <button class="btn" id="prevScene">◀ 이전</button>
+        <button class="btn primary" id="playBtn" style="padding:10px 26px;font-size:15px">▶ 재생</button>
+        <button class="btn" id="nextScene">다음 ▶</button>
+        <span class="hint" id="sceneLabel"></span>
+      </div>
+      <p class="hint" style="margin:12px 2px 0">선수·공을 드래그해서 이동 · 선수를 눌러 번호/팀 수정 · 화살표 모드에서 피치를 드래그해 동선 그리기</p>
     </div>
 
     <div>
@@ -122,7 +128,6 @@
         <div class="toolbar" style="margin:14px 0 0">
           <button class="btn" id="addScene">＋ 장면 복제</button>
           <button class="btn danger" id="delScene">장면 삭제</button>
-          <button class="btn primary" id="playBtn">▶ 재생</button>
         </div>
         <p class="hint" style="margin:12px 0 6px">이 장면 설명</p>
         <textarea id="note" placeholder="예: 센터백이 볼을 잡으면 풀백이 측면으로 넓게 벌리고, 수비형 미드는 센터백 사이로 내려온다."></textarea>
@@ -130,7 +135,7 @@
 
       <div class="panel">
         <h3>👤 선수 편집</h3>
-        <div id="playerEdit"><p class="hint">선수를 선택하면 이름·번호·팀 색을 바꿀 수 있어요.</p></div>
+        <div id="playerEdit"><p class="hint">선수를 선택하면 번호·팀 색을 바꿀 수 있어요.</p></div>
         <div class="toolbar" style="margin:6px 0 0">
           <button class="btn" id="addHome">＋ 우리팀</button>
           <button class="btn" id="addAway">＋ 상대팀</button>
@@ -221,16 +226,18 @@
         wrap.appendChild(el);
       }
       el.className = "player" + (p.id === selectedId ? " sel" : "");
-      if (!animate) el.style.transition = "none"; else el.style.transition = "";
+      el.style.transition = animate ? "left .85s cubic-bezier(.22,1,.36,1), top .85s cubic-bezier(.22,1,.36,1), box-shadow .2s" : "none";
       el.style.background = COLORS[p.team] || COLORS.home;
-      el.innerHTML = `<span class="num">${p.num}</span><span class="nm">${escapeHtml(p.name)}</span>`;
-      requestAnimationFrame(() => { el.style.left = p.x + "%"; el.style.top = p.y + "%"; });
+      el.innerHTML = `<span class="num">${p.num}</span>`;
+      const px = p.x, py = p.y;
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.left = px + "%"; el.style.top = py + "%"; }));
     });
     Object.entries(existing).forEach(([id, el]) => { if (!seen.has(id)) el.remove(); });
     const ball = $("#ball");
     ball.className = "ball";
-    if (!animate) ball.style.transition = "none"; else ball.style.transition = "";
-    ball.style.left = scene().ball[0] + "%"; ball.style.top = scene().ball[1] + "%";
+    ball.style.transition = animate ? "left .85s cubic-bezier(.22,1,.36,1), top .85s cubic-bezier(.22,1,.36,1)" : "none";
+    const bx = scene().ball[0], by = scene().ball[1];
+    requestAnimationFrame(() => requestAnimationFrame(() => { ball.style.left = bx + "%"; ball.style.top = by + "%"; }));
     renderDrawings();
     renderScenes();
     renderPlayerEdit();
@@ -243,6 +250,8 @@
     ).join("");
   }
   function renderScenes(){
+    const lbl = $("#sceneLabel");
+    if (lbl) lbl.textContent = `장면 ${sceneIdx + 1} / ${state.scenes.length}`;
     $("#scenes").innerHTML = state.scenes.map((_, i) =>
       `<button class="scene-btn ${i === sceneIdx ? "on" : ""}" data-scene="${i}">${i + 1}</button>`).join("");
     document.querySelectorAll("[data-scene]").forEach(b => b.onclick = () => {
@@ -252,11 +261,11 @@
   function renderPlayerEdit(){
     const p = scene().players.find(x => x.id === selectedId);
     const box = $("#playerEdit");
-    if (!p) { box.innerHTML = `<p class="hint">선수를 선택하면 이름·번호·팀 색을 바꿀 수 있어요.</p>`; return; }
+    if (!p) { box.innerHTML = `<p class="hint">선수를 선택하면 번호·팀 색을 바꿀 수 있어요.</p>`; return; }
     box.innerHTML = `
       <div class="field">
         <input class="num" id="peNum" type="number" min="1" max="99" value="${p.num}">
-        <input id="peName" type="text" placeholder="이름/역할" value="${escapeHtml(p.name)}">
+        <span class="hint" style="align-self:center">등번호</span>
       </div>
       <div class="toolbar" style="margin:0">
         <button class="btn ${p.team === "home" ? "on" : ""}" data-team="home">🔵 우리팀</button>
@@ -265,7 +274,6 @@
         <button class="btn danger" id="peDel">삭제</button>
       </div>`;
     $("#peNum").oninput = e => { p.num = e.target.value; render(); $("#peNum").focus(); };
-    $("#peName").oninput = e => { p.name = e.target.value; render(); const el = $("#peName"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
     box.querySelectorAll("[data-team]").forEach(b => b.onclick = () => { p.team = b.dataset.team; render(); });
     $("#peDel").onclick = () => { scene().players = scene().players.filter(x => x.id !== p.id); selectedId = null; render(); };
   }
@@ -371,7 +379,7 @@
   $("#addHome").onclick = () => addPlayer("home");
   $("#addAway").onclick = () => addPlayer("away");
   $("#addOpponentTeam").onclick = () => {
-    if (scene().players.some(p => p.team === "away")) { toast("이미 상대팀이 있어요"); return; }
+    scene().players = scene().players.filter(p => p.team !== "away");
     const pos = FORMATIONS["4-4-2"];
     pos.forEach(([x, y], i) => {
       scene().players.push({ id: uid++, x: 100 - x, y: 100 - y, num: i + 1, name: ROLES[i] || "", team: i === 0 ? "gk" : "away" });
@@ -398,6 +406,8 @@
     sceneIdx = Math.max(0, sceneIdx - 1);
     render(true);
   };
+  $("#prevScene").onclick = () => { sceneIdx = Math.max(0, sceneIdx - 1); selectedId = null; render(true); };
+  $("#nextScene").onclick = () => { sceneIdx = Math.min(state.scenes.length - 1, sceneIdx + 1); selectedId = null; render(true); };
   $("#playBtn").onclick = async () => {
     if (playing) return;
     if (state.scenes.length === 1) { toast("장면을 2개 이상 만들면 애니메이션으로 재생돼요"); return; }
