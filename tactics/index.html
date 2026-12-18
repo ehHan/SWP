@@ -40,6 +40,7 @@
   .zones .ch.center{background:rgba(59,130,246,.14)}
   .zones .third{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(255,255,255,.55)}
   .zones .zlabel{position:absolute;font-size:10px;font-weight:900;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.5);transform:translateX(-50%);white-space:nowrap}
+  .ghost{position:absolute;z-index:4;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:2px dashed rgba(255,255,255,.75);opacity:.45;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:900;pointer-events:none}
   .pitch{position:relative;width:100%;aspect-ratio:68/105;max-height:78vh;margin:0 auto;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#1a9e4b,#15803d);touch-action:none;user-select:none;-webkit-user-select:none}
   .pitch::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0 9.09%,transparent 9.09% 18.18%)}
   .pitch svg.lines{position:absolute;inset:0;width:100%;height:100%}
@@ -261,6 +262,7 @@
           </defs>
           <g id="drawLayer"></g>
         </svg>
+        <div id="ghosts"></div>
         <div id="players"></div>
         <div class="ball" id="ball" title="공">⚽</div>
       </div>
@@ -278,6 +280,7 @@
         <button class="btn" id="loopBtn" title="반복 재생">🔁 반복</button>
         <button class="btn" id="presentBtn" title="전체화면 발표 모드">⛶ 발표</button>
         <button class="btn" id="zoneBtn" title="존 표시 온오프">🗺 존</button>
+        <button class="btn" id="ghostBtn" title="이전 장면 위치 잔상">👻 잔상</button>
         <select id="pitchView" title="피치 보기">
           <option value="full">전체 피치</option>
           <option value="attack">공격 하프</option>
@@ -410,6 +413,7 @@
 
   let uid = 1;
   let appMode = "view";
+  let ghostOn = false;
   let state, sceneIdx = 0, selectedId = null, mode = "move", playing = false, lastSceneIdx = 0;
 
   function makePlayers(formation){
@@ -466,7 +470,27 @@
       el.style.background = COLORS[p.team] || COLORS.home;
       el.innerHTML = `<span class="num" style="font-size:11px;letter-spacing:.02em">${escapeHtml(p.name || "MF")}</span>`;
       const px = p.x, py = p.y;
-      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.left = px + "%"; el.style.top = py + "%"; }));
+      const prevScene = state.scenes[lastSceneIdx];
+      const prevP = animate && prevScene && lastSceneIdx !== sceneIdx
+        ? prevScene.players.find(v => v.id === p.id) : null;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        el.style.left = px + "%"; el.style.top = py + "%";
+        if (prevP) {
+          const dx = px - prevP.x, dy = py - prevP.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist >= 4) {
+            const bend = Math.min(9, dist * 0.22);
+            const pitchEl = $("#pitch");
+            const ox = (-dy / dist) * bend / 100 * pitchEl.clientWidth;
+            const oy = (dx / dist) * bend / 100 * pitchEl.clientHeight;
+            el.animate([
+              { transform: "translate(0,0)" },
+              { transform: `translate(${ox / 2}px, ${oy / 2}px)`, offset: 0.5 },
+              { transform: "translate(0,0)" }
+            ], { duration: 1600 / (window.__playSpeed || 1), easing: "cubic-bezier(.22,1,.36,1)" });
+          }
+        }
+      }));
     });
     Object.entries(existing).forEach(([id, el]) => { if (!seen.has(id)) el.remove(); });
     const ball = $("#ball");
@@ -506,7 +530,10 @@
       const ux = (next.x - pl.x) / dist, uy = (next.y - pl.y) / dist;
       const x1 = pl.x + ux * 3.2, y1 = pl.y + uy * 3.2;
       const x2 = next.x - ux * 3.6, y2 = next.y - uy * 3.6;
-      return `<line class="arrow-auto ${cls}" pathLength="100" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" marker-end="url(#arrowWhite)"/>`;
+      // 커브 런: 이동 방향 수직으로 살짝 휘는 곡선
+      const bend = Math.min(9, dist * 0.22);
+      const cx = (x1 + x2) / 2 - uy * bend, cy = (y1 + y2) / 2 + ux * bend;
+      return `<path class="arrow-auto ${cls}" pathLength="100" d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" marker-end="url(#arrowWhite)"/>`;
     }).join("");
   }
   function ballPosOf(sc){
@@ -541,6 +568,17 @@
       auto += autoArrows(sceneIdx, "fadein");
     }
     $("#drawLayer").innerHTML = auto;
+    const ghosts = $("#ghosts");
+    if (ghosts) {
+      const prev = state.scenes[sceneIdx - 1];
+      ghosts.innerHTML = (ghostOn && prev) ? prev.players
+        .filter(pl => {
+          const cur = scene().players.find(v => v.id === pl.id);
+          return cur && Math.hypot(cur.x - pl.x, cur.y - pl.y) >= 4;
+        })
+        .map(pl => `<div class="ghost" style="left:${pl.x}%;top:${pl.y}%;background:${COLORS[pl.team] || COLORS.home}">${escapeHtml(pl.name || "")}</div>`)
+        .join("") : "";
+    }
   }
   function renderScenes(){
     const lbl = $("#sceneLabel");
@@ -1295,6 +1333,14 @@
 
   // ---------- 재생 속도·반복·발표·실행취소·백업 ----------
   let playSpeed = 1, loopPlay = false;
+  ghostOn = localStorage.getItem("tactics-ghost") === "1";
+  $("#ghostBtn").classList.toggle("on", ghostOn);
+  $("#ghostBtn").onclick = () => {
+    ghostOn = !ghostOn;
+    $("#ghostBtn").classList.toggle("on", ghostOn);
+    localStorage.setItem("tactics-ghost", ghostOn ? "1" : "");
+    renderDrawings();
+  };
   $("#playSpeed").onchange = e => { playSpeed = Number(e.target.value); window.__playSpeed = playSpeed; };
   $("#loopBtn").onclick = () => { loopPlay = !loopPlay; $("#loopBtn").classList.toggle("on", loopPlay); };
   $("#zoneBtn").onclick = () => {
