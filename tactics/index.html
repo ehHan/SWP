@@ -710,6 +710,7 @@
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem("tactics-saved") || "[]"); } catch { return []; } };
   const PRESET_TAGS = ["공격", "수비", "빌드업", "세트피스"];
   let savedView = localStorage.getItem("tactics-saved-view") || "card";
+  let editingKey = ""; // 목록에서 수정으로 들어온 전술의 원래 키 (이름을 바꿔도 같은 전술을 교체)
   function renderTagChips(){
     state.tags = state.tags || [];
     const all = [...new Set([...PRESET_TAGS, ...state.tags])];
@@ -730,8 +731,7 @@
     e.target.value = "";
   });
   function renderSaved(){
-    const saved = loadSaved();
-    const list = [...EXAMPLES, ...saved];
+    const list = allTactics();
     const tagSel = $("#filterTag"), authorSel = $("#filterAuthor");
     const curTag = tagSel.value, curAuthor = authorSel.value;
     const tags = [...new Set(list.flatMap(t => t.tags || []))];
@@ -748,7 +748,7 @@
       ? (savedView === "card"
         ? `<div class="saved-grid">${items.map(({ t, i }) => `
             <div class="saved-card" data-load="${i}">
-              ${t.builtin ? "" : `<button data-del-saved="${i}" title="삭제">🗑</button>`}
+              <button data-del-saved="${escapeHtml(pinKey(t))}" title="삭제">🗑</button>
               <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
               <span>${meta(t)}</span>
               <span>${tagHtml(t)}</span>
@@ -757,7 +757,7 @@
             <div class="saved-item" data-load="${i}">
               <b>⚽ ${escapeHtml(t.title || "이름 없는 전술")}</b>
               <span>${meta(t)} ${tagHtml(t)}</span>
-              ${t.builtin ? "" : `<button data-del-saved="${i}" title="삭제">🗑</button>`}
+              <button data-del-saved="${escapeHtml(pinKey(t))}" title="삭제">🗑</button>
             </div>`).join(""))
       : `<p class="hint">조건에 맞는 저장된 전술이 없어요.</p>`;
     document.querySelectorAll("[data-load]").forEach(el => el.onclick = e => {
@@ -767,12 +767,14 @@
       sceneIdx = 0; selectedId = null; render(true); renderTagChips();
       toast("불러왔어요 ⚽");
     });
-    document.querySelectorAll("[data-del-saved]").forEach(b => b.onclick = e => {
+    document.querySelectorAll("[data-del-saved]").forEach(b => b.onclick = async e => {
       e.stopPropagation();
-      const list2 = loadSaved();
-      list2.splice(Number(b.dataset.delSaved) - EXAMPLES.length, 1);
-      localStorage.setItem("tactics-saved", JSON.stringify(list2));
-      renderSaved();
+      if (!(await requirePw())) return;
+      const t = allTactics().find(x => pinKey(x) === b.dataset.delSaved);
+      if (!t || !confirm(`"${t.title}" 전술을 삭제할까요?`)) return;
+      deleteTactic(t);
+      renderSaved(); renderLibrary();
+      toast("🗑 삭제했어요");
     });
   }
   $("#savedCard").onclick = () => { savedView = "card"; localStorage.setItem("tactics-saved-view", savedView); renderSaved(); };
@@ -781,11 +783,18 @@
   $("#filterAuthor").onchange = renderSaved;
   $("#saveBtn").onclick = () => {
     if (!state.title.trim()) state.title = "이름 없는 전술";
-    const list = loadSaved();
-    const idx = list.findIndex(t => t.title === state.title);
     const copy = JSON.parse(JSON.stringify(state));
+    delete copy.builtin; // 기본 예시를 고쳐 저장한 것도 내 전술로 취급 (삭제 가능하게)
+    const list = loadSaved().filter(t => pinKey(t) !== editingKey);
+    const idx = list.findIndex(t => t.title === copy.title && (t.author || "") === (copy.author || ""));
     if (idx >= 0) list[idx] = copy; else list.unshift(copy);
     localStorage.setItem("tactics-saved", JSON.stringify(list));
+    // 수정한 전술이 숨김(삭제) 목록에 있으면 되살린다
+    const hidden = JSON.parse(localStorage.getItem("tactics-hidden") || "[]").filter(k => k !== pinKey(copy));
+    // 기본 예시의 이름을 바꿔 저장하면 원래 예시는 숨겨서 중복을 막는다
+    if (editingKey && editingKey !== pinKey(copy) && EXAMPLES.some(t => pinKey(t) === editingKey) && !hidden.includes(editingKey)) hidden.push(editingKey);
+    localStorage.setItem("tactics-hidden", JSON.stringify(hidden));
+    editingKey = pinKey(copy);
     renderSaved(); render();
     toast("저장됐어요 💾");
   };
@@ -798,7 +807,7 @@
   };
   $("#newBtn").onclick = () => {
     if (!confirm("새 전술을 시작할까요? 저장 안 한 내용은 사라져요.")) return;
-    state = freshState(); sceneIdx = 0; selectedId = null;
+    state = freshState(); sceneIdx = 0; selectedId = null; editingKey = "";
     history.replaceState(null, "", location.pathname);
     render(true); renderTagChips();
   };
@@ -932,6 +941,18 @@
     const savedKeys = new Set(saved.map(t => pinKey(t)));
     return [...EXAMPLES.filter(t => !hidden.includes(pinKey(t)) && !savedKeys.has(pinKey(t))), ...saved];
   }
+  function deleteTactic(t){
+    // 저장본 제거 + 기본 예시면 숨김 처리 (수정본을 지워도 예시가 되살아나지 않게 둘 다)
+    const saved = loadSaved().filter(x => pinKey(x) !== pinKey(t));
+    localStorage.setItem("tactics-saved", JSON.stringify(saved));
+    if (EXAMPLES.some(x => pinKey(x) === pinKey(t))) {
+      const hidden = JSON.parse(localStorage.getItem("tactics-hidden") || "[]");
+      if (!hidden.includes(pinKey(t))) hidden.push(pinKey(t));
+      localStorage.setItem("tactics-hidden", JSON.stringify(hidden));
+    }
+    if (pinnedKey === pinKey(t)) { pinnedKey = ""; localStorage.removeItem("tactics-pinned"); }
+    if (editingKey === pinKey(t)) editingKey = "";
+  }
   function loadTactic(t){
     state = JSON.parse(JSON.stringify(t));
     uid = Math.max(0, ...state.scenes.flatMap(s => s.players.map(p => p.id))) + 1;
@@ -1051,6 +1072,7 @@
       if (!(await requirePw())) return;
       const t = list.find(x => pinKey(x) === b.dataset.edit);
       if (!t) return;
+      editingKey = pinKey(t);
       loadTactic(t);
       setAppMode("edit");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1061,15 +1083,7 @@
       if (!(await requirePw())) return;
       const t = list.find(x => pinKey(x) === b.dataset.delete);
       if (!t || !confirm(`"${t.title}" 전술을 삭제할까요?`)) return;
-      if (t.builtin) {
-        const hidden = JSON.parse(localStorage.getItem("tactics-hidden") || "[]");
-        hidden.push(pinKey(t));
-        localStorage.setItem("tactics-hidden", JSON.stringify(hidden));
-      } else {
-        const saved = loadSaved().filter(x => pinKey(x) !== pinKey(t));
-        localStorage.setItem("tactics-saved", JSON.stringify(saved));
-      }
-      if (pinnedKey === pinKey(t)) { pinnedKey = ""; localStorage.removeItem("tactics-pinned"); }
+      deleteTactic(t);
       renderLibrary(); renderSaved();
       toast("🗑 삭제했어요");
     });
@@ -1092,6 +1106,7 @@
     if (!(await requirePw())) return;
     state.title = (state.title || "전술") + " (복제)";
     delete state.builtin;
+    editingKey = "";
     setAppMode("edit");
     render(true); renderTagChips();
     toast("복제했어요. 수정 후 저장하면 내 목록에 추가돼요 ✏️");
@@ -1239,7 +1254,7 @@
   }
   if (!location.hash.startsWith("#t=")) {
     const pinned = allTactics().find(t => pinKey(t) === pinnedKey);
-    loadTactic(pinned || EXAMPLES[0]);
+    loadTactic(pinned || allTactics()[0] || freshState());
   }
   render();
   renderSaved();
