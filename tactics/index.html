@@ -859,9 +859,7 @@
       e.stopPropagation();
       if (!(await requirePw())) return;
       const t = allTactics().find(x => pinKey(x) === b.dataset.delSaved);
-      if (!t) return;
-      if (!confirm(`"${t.title}" 전술을 삭제할까요?`)) return;
-      if (!confirm(`정말 삭제할까요? 삭제하면 되돌릴 수 없어요.`)) return;
+      if (!t || !confirm(`"${t.title}" 전술을 삭제할까요?`)) return;
       deleteTactic(t);
       renderSaved(); renderLibrary();
       toast("🗑 삭제했어요");
@@ -1172,9 +1170,7 @@
       e.stopPropagation();
       if (!(await requirePw())) return;
       const t = list.find(x => pinKey(x) === b.dataset.delete);
-      if (!t) return;
-      if (!confirm(`"${t.title}" 전술을 삭제할까요?`)) return;
-      if (!confirm(`정말 삭제할까요? 삭제하면 되돌릴 수 없어요.`)) return;
+      if (!t || !confirm(`"${t.title}" 전술을 삭제할까요?`)) return;
       deleteTactic(t);
       renderLibrary(); renderSaved();
       toast("🗑 삭제했어요");
