@@ -28,6 +28,18 @@
   .layout{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
   @media(max-width:860px){.layout{grid-template-columns:1fr}}
   .pitch-wrap{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:14px}
+  .pitch-clip{overflow:hidden;border-radius:14px;transition:all .5s var(--spring)}
+  .pitch-clip.half{aspect-ratio:68/58}
+  .pitch-clip.half .pitch{transform:translateY(0)}
+  .pitch-clip.half-defense .pitch{transform:translateY(-44%)}
+  .pitch{transition:transform .5s var(--spring)}
+  .zones{position:absolute;inset:0;z-index:2;display:none;pointer-events:none}
+  .zones.on{display:block}
+  .zones .ch{position:absolute;top:0;bottom:0;border-left:1.5px dashed rgba(255,255,255,.55)}
+  .zones .ch.half{background:rgba(250,204,21,.16)}
+  .zones .ch.center{background:rgba(59,130,246,.14)}
+  .zones .third{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(255,255,255,.55)}
+  .zones .zlabel{position:absolute;font-size:10px;font-weight:900;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.5);transform:translateX(-50%);white-space:nowrap}
   .pitch{position:relative;width:100%;aspect-ratio:68/105;max-height:78vh;margin:0 auto;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#1a9e4b,#15803d);touch-action:none;user-select:none;-webkit-user-select:none}
   .pitch::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0 9.09%,transparent 9.09% 18.18%)}
   .pitch svg.lines{position:absolute;inset:0;width:100%;height:100%}
@@ -208,7 +220,24 @@
 
   <div class="layout">
     <div class="pitch-wrap">
+      <div class="pitch-clip" id="pitchClip">
       <div class="pitch" id="pitch">
+        <div class="zones" id="zones">
+          <div class="ch" style="left:0;width:18%"></div>
+          <div class="ch half" style="left:18%;width:18%"></div>
+          <div class="ch center" style="left:36%;width:28%"></div>
+          <div class="ch half" style="left:64%;width:18%"></div>
+          <div class="ch" style="left:82%;width:18%"></div>
+          <div class="third" style="top:33.3%"></div>
+          <div class="third" style="top:66.6%"></div>
+          <span class="zlabel" style="left:9%;top:6px">측면</span>
+          <span class="zlabel" style="left:27%;top:6px">하프스페이스</span>
+          <span class="zlabel" style="left:50%;top:6px">중앙</span>
+          <span class="zlabel" style="left:73%;top:6px">하프스페이스</span>
+          <span class="zlabel" style="left:91%;top:6px">측면</span>
+          <span class="zlabel" style="left:50%;top:34.5%">미들 서드</span>
+          <span class="zlabel" style="left:50%;top:67.8%">디펜시브 서드</span>
+        </div>
         <svg class="lines" viewBox="0 0 68 105" preserveAspectRatio="none">
           <g fill="none" stroke="rgba(255,255,255,.85)" stroke-width="0.45">
             <rect x="1.5" y="1.5" width="65" height="102"/>
@@ -235,6 +264,7 @@
         <div id="players"></div>
         <div class="ball" id="ball" title="공">⚽</div>
       </div>
+      </div>
       <div class="toolbar" style="margin:14px 0 0;justify-content:center">
         <button class="btn" id="prevScene">◀ 이전</button>
         <button class="btn primary" id="playBtn" style="padding:10px 26px;font-size:15px">▶ 재생</button>
@@ -247,6 +277,12 @@
         </select>
         <button class="btn" id="loopBtn" title="반복 재생">🔁 반복</button>
         <button class="btn" id="presentBtn" title="전체화면 발표 모드">⛶ 발표</button>
+        <button class="btn" id="zoneBtn" title="존 표시 온오프">🗺 존</button>
+        <select id="pitchView" title="피치 보기">
+          <option value="full">전체 피치</option>
+          <option value="attack">공격 하프</option>
+          <option value="defense">수비 하프</option>
+        </select>
         <button class="btn edit-only" id="undoBtn" title="실행 취소 (Ctrl+Z)">↩ 취소</button>
         <button class="btn view-only" id="viewShare">🔗 공유</button>
         <button class="btn view-only" id="dupEdit">📄 복제해 편집</button>
@@ -1261,6 +1297,16 @@
   let playSpeed = 1, loopPlay = false;
   $("#playSpeed").onchange = e => { playSpeed = Number(e.target.value); window.__playSpeed = playSpeed; };
   $("#loopBtn").onclick = () => { loopPlay = !loopPlay; $("#loopBtn").classList.toggle("on", loopPlay); };
+  $("#zoneBtn").onclick = () => {
+    const on = $("#zones").classList.toggle("on");
+    $("#zoneBtn").classList.toggle("on", on);
+    localStorage.setItem("tactics-zones", on ? "1" : "");
+  };
+  if (localStorage.getItem("tactics-zones")) { $("#zones").classList.add("on"); $("#zoneBtn").classList.add("on"); }
+  $("#pitchView").onchange = e => {
+    const clip = $("#pitchClip");
+    clip.className = "pitch-clip" + (e.target.value === "full" ? "" : e.target.value === "attack" ? " half" : " half half-defense");
+  };
   $("#presentBtn").onclick = () => {
     const el = document.querySelector(".pitch-wrap");
     if (document.fullscreenElement) document.exitFullscreen();
