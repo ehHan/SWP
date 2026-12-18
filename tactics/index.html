@@ -102,6 +102,10 @@
   .lib-card span{font-size:12px;color:var(--muted);display:block;margin-top:6px;line-height:1.7}
   .pin-btn{position:absolute;top:10px;right:10px;border:0;background:var(--chip);border-radius:999px;width:32px;height:32px;cursor:pointer;font-size:14px;transition:all .2s var(--spring)}
   .pin-btn.on{background:#facc15}
+  .card-actions{display:flex;gap:6px;margin-top:9px}
+  .card-actions button{flex:1;border:0;background:var(--chip);color:var(--muted);border-radius:9px;padding:7px 0;font-size:12px;font-weight:800;cursor:pointer;transition:all .2s var(--spring)}
+  .card-actions button:hover{background:var(--accent);color:#fff}
+  .card-actions button.del:hover{background:#dc2626}
   .view-note{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.7;margin-top:14px}
   .view-note b{color:var(--accent)}
   .lib-rows{display:flex;flex-direction:column;gap:8px}
@@ -922,7 +926,12 @@
   // ---------- 보기/만들기 모드 + 이번주 전술 고정 ----------
   const pinKey = t => (t.title || "") + "|" + (t.author || "");
   let pinnedKey = localStorage.getItem("tactics-pinned") || "";
-  function allTactics(){ return [...EXAMPLES, ...loadSaved()]; }
+  function allTactics(){
+    const saved = loadSaved();
+    const hidden = JSON.parse(localStorage.getItem("tactics-hidden") || "[]");
+    const savedKeys = new Set(saved.map(t => pinKey(t)));
+    return [...EXAMPLES.filter(t => !hidden.includes(pinKey(t)) && !savedKeys.has(pinKey(t))), ...saved];
+  }
   function loadTactic(t){
     state = JSON.parse(JSON.stringify(t));
     uid = Math.max(0, ...state.scenes.flatMap(s => s.players.map(p => p.id))) + 1;
@@ -997,6 +1006,10 @@
         ${tacticThumb(t)}
         <b>${escapeHtml(t.title || "이름 없는 전술")}</b>
         <span>${escapeHtml(t.author || "")} · ${t.scenes.length}장면 ${tagHtml(t)}</span>
+        <div class="card-actions">
+          <button data-edit="${escapeHtml(pinKey(t))}">✏️ 수정</button>
+          <button class="del" data-delete="${escapeHtml(pinKey(t))}">🗑 삭제</button>
+        </div>
       </div>` : `
       <div class="lib-row" data-lib="${escapeHtml(pinKey(t))}">
         <span class="avatar">${escapeHtml((t.author || "?").slice(-2))}</span>
@@ -1006,6 +1019,8 @@
           <span>${escapeHtml(t.author || "작성자 없음")} · ${t.formation || ""} · ${t.scenes.length}장면 ${tagHtml(t)}</span>
         </div>
         ${pinBtn(t)}
+        <button class="pager-btn" data-edit="${escapeHtml(pinKey(t))}" title="수정">✏️</button>
+        <button class="pager-btn" data-delete="${escapeHtml(pinKey(t))}" title="삭제">🗑</button>
       </div>`).join("")
       : `<p class="hint">조건에 맞는 전술이 없어요. 검색어나 필터를 바꿔보세요.</p>`;
     $("#libPager").innerHTML = pages > 1
@@ -1019,7 +1034,7 @@
       renderLibrary();
     });
     document.querySelectorAll("[data-lib]").forEach(el => el.onclick = e => {
-      if (e.target.closest("[data-pin]")) return;
+      if (e.target.closest("[data-pin],[data-edit],[data-delete]")) return;
       const t = list.find(x => pinKey(x) === el.dataset.lib);
       if (t) { loadTactic(t); $("#pitch").scrollIntoView({ behavior: "smooth", block: "center" }); }
     });
@@ -1030,6 +1045,33 @@
       else localStorage.removeItem("tactics-pinned");
       renderLibrary();
       toast(pinnedKey ? "📌 이번주 전술로 고정했어요" : "고정을 해제했어요");
+    });
+    document.querySelectorAll("[data-edit]").forEach(b => b.onclick = async e => {
+      e.stopPropagation();
+      if (!(await requirePw())) return;
+      const t = list.find(x => pinKey(x) === b.dataset.edit);
+      if (!t) return;
+      loadTactic(t);
+      setAppMode("edit");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      toast("✏️ 수정 모드예요. 고친 뒤 저장하면 반영돼요");
+    });
+    document.querySelectorAll("[data-delete]").forEach(b => b.onclick = async e => {
+      e.stopPropagation();
+      if (!(await requirePw())) return;
+      const t = list.find(x => pinKey(x) === b.dataset.delete);
+      if (!t || !confirm(`"${t.title}" 전술을 삭제할까요?`)) return;
+      if (t.builtin) {
+        const hidden = JSON.parse(localStorage.getItem("tactics-hidden") || "[]");
+        hidden.push(pinKey(t));
+        localStorage.setItem("tactics-hidden", JSON.stringify(hidden));
+      } else {
+        const saved = loadSaved().filter(x => pinKey(x) !== pinKey(t));
+        localStorage.setItem("tactics-saved", JSON.stringify(saved));
+      }
+      if (pinnedKey === pinKey(t)) { pinnedKey = ""; localStorage.removeItem("tactics-pinned"); }
+      renderLibrary(); renderSaved();
+      toast("🗑 삭제했어요");
     });
     $("#viewTitle").textContent = state.title ? "▶ " + state.title : "";
   }
