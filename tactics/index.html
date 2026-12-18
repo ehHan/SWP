@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>전술 보드 — SWP</title>
+<title>전술 보드</title>
 <meta name="description" content="축구 전술을 짜고 장면별로 저장·공유하는 전략 모음판.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
 <style>
@@ -239,6 +239,15 @@
         <button class="btn" id="prevScene">◀ 이전</button>
         <button class="btn primary" id="playBtn" style="padding:10px 26px;font-size:15px">▶ 재생</button>
         <button class="btn" id="nextScene">다음 ▶</button>
+        <select id="playSpeed" title="재생 속도">
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+        </select>
+        <button class="btn" id="loopBtn" title="반복 재생">🔁 반복</button>
+        <button class="btn" id="presentBtn" title="전체화면 발표 모드">⛶ 발표</button>
+        <button class="btn edit-only" id="undoBtn" title="실행 취소 (Ctrl+Z)">↩ 취소</button>
         <button class="btn view-only" id="viewShare">🔗 공유</button>
         <button class="btn view-only" id="dupEdit">📄 복제해 편집</button>
         <span class="hint" id="sceneLabel"></span>
@@ -284,6 +293,9 @@
         <div class="toolbar" style="margin:0 0 12px">
           <button class="btn primary" id="saveBtn">저장</button>
           <button class="btn" id="shareBtn">🔗 공유 링크 복사</button>
+          <button class="btn" id="exportBtn">⬇ 백업 내보내기</button>
+          <button class="btn" id="importBtn">⬆ 백업 가져오기</button>
+          <input type="file" id="importFile" accept="application/json" style="display:none">
           <button class="btn" id="pngBtn">🖼 이미지 저장</button>
           <button class="btn" id="newBtn">새 전술</button>
         </div>
@@ -296,7 +308,6 @@
         <div id="savedList"></div>
         <p class="hint">저장은 이 브라우저에, 공유 링크는 전술 전체가 주소에 담겨요. 링크를 받은 사람이 열면 그대로 보이고 수정도 가능해요.</p>
       </div>
-      <p class="hint" style="margin-top:14px">SWP · <a href="../">← 목록으로</a></p>
     </div>
   </div>
 </main>
@@ -415,7 +426,7 @@
         wrap.appendChild(el);
       }
       el.className = "player" + (p.id === selectedId ? " sel" : "") + (p.key ? " key" : "");
-      el.style.transition = animate ? "left 1.6s cubic-bezier(.22,1,.36,1), top 1.6s cubic-bezier(.22,1,.36,1), box-shadow .2s" : "none";
+      el.style.transition = animate ? `left ${1.6/(window.__playSpeed||1)}s cubic-bezier(.22,1,.36,1), top ${1.6/(window.__playSpeed||1)}s cubic-bezier(.22,1,.36,1), box-shadow .2s` : "none";
       el.style.background = COLORS[p.team] || COLORS.home;
       el.innerHTML = `<span class="num" style="font-size:11px;letter-spacing:.02em">${escapeHtml(p.name || "MF")}</span>`;
       const px = p.x, py = p.y;
@@ -572,6 +583,7 @@
       return;
     }
     if (playerEl) {
+      pushUndo();
       playerEl.style.transition = "none";
       selectedId = Number(playerEl.dataset.id);
       drag = { type: "player", id: selectedId };
@@ -678,14 +690,14 @@
   };
 
   // ---------- 장면 ----------
-  $("#addScene").onclick = () => {
+  $("#addScene").onclick = () => { pushUndo();
     const copy = JSON.parse(JSON.stringify(scene()));
     state.scenes.splice(sceneIdx + 1, 0, copy);
     sceneIdx++;
     render(true);
     toast(`장면 ${sceneIdx + 1} 추가됨 — 위치를 바꿔서 다음 움직임을 만드세요`);
   };
-  $("#delScene").onclick = () => {
+  $("#delScene").onclick = () => { pushUndo();
     if (state.scenes.length === 1) { toast("장면이 하나뿐이라 삭제할 수 없어요"); return; }
     state.scenes.splice(sceneIdx, 1);
     sceneIdx = Math.max(0, sceneIdx - 1);
@@ -698,10 +710,12 @@
     if (state.scenes.length === 1) { toast("장면을 2개 이상 만들면 애니메이션으로 재생돼요"); return; }
     playing = true;
     $("#playBtn").textContent = "⏳ 재생 중";
-    for (let i = 0; i < state.scenes.length; i++) {
-      sceneIdx = i; selectedId = null; render(true);
-      await new Promise(r => setTimeout(r, 2200));
-    }
+    do {
+      for (let i = 0; i < state.scenes.length; i++) {
+        sceneIdx = i; selectedId = null; render(true);
+        await new Promise(r => setTimeout(r, 2200 / playSpeed));
+      }
+    } while (loopPlay && playing);
     playing = false;
     $("#playBtn").textContent = "▶ 재생";
   };
@@ -1241,6 +1255,60 @@
       toast("영상 생성에 실패했어요. 다시 시도해주세요");
     }
     btn.disabled = false; btn.textContent = "🎬 영상 다운로드";
+  };
+
+  // ---------- 재생 속도·반복·발표·실행취소·백업 ----------
+  let playSpeed = 1, loopPlay = false;
+  $("#playSpeed").onchange = e => { playSpeed = Number(e.target.value); window.__playSpeed = playSpeed; };
+  $("#loopBtn").onclick = () => { loopPlay = !loopPlay; $("#loopBtn").classList.toggle("on", loopPlay); };
+  $("#presentBtn").onclick = () => {
+    const el = document.querySelector(".pitch-wrap");
+    if (document.fullscreenElement) document.exitFullscreen();
+    else el.requestFullscreen?.();
+  };
+  const undoStack = [];
+  function pushUndo(){
+    undoStack.push(JSON.stringify({ state, sceneIdx }));
+    if (undoStack.length > 40) undoStack.shift();
+  }
+  function doUndo(){
+    const prev = undoStack.pop();
+    if (!prev) { toast("취소할 작업이 없어요"); return; }
+    const data = JSON.parse(prev);
+    state = data.state; sceneIdx = Math.min(data.sceneIdx, state.scenes.length - 1);
+    selectedId = null; render(true); renderTagChips();
+    toast("↩ 실행 취소했어요");
+  }
+  $("#undoBtn").onclick = doUndo;
+  document.addEventListener("keydown", e => {
+    if (e.target.matches("input,textarea,select")) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); if (appMode === "edit") doUndo(); }
+    else if (e.key === " ") { e.preventDefault(); $("#playBtn").click(); }
+    else if (e.key === "ArrowRight") $("#nextScene").click();
+    else if (e.key === "ArrowLeft") $("#prevScene").click();
+  });
+  $("#exportBtn").onclick = () => {
+    const data = { tactics: loadSaved(), pinned: pinnedKey, hidden: JSON.parse(localStorage.getItem("tactics-hidden") || "[]") };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = "tactics-backup.json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    toast("⬇ 백업 파일을 다운로드했어요");
+  };
+  $("#importBtn").onclick = () => $("#importFile").click();
+  $("#importFile").onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data.tactics)) throw new Error("bad");
+      localStorage.setItem("tactics-saved", JSON.stringify(data.tactics));
+      if (data.pinned) { pinnedKey = data.pinned; localStorage.setItem("tactics-pinned", pinnedKey); }
+      if (Array.isArray(data.hidden)) localStorage.setItem("tactics-hidden", JSON.stringify(data.hidden));
+      renderSaved(); renderLibrary();
+      toast("⬆ 백업을 가져왔어요");
+    } catch { toast("백업 파일을 읽지 못했어요"); }
+    e.target.value = "";
   };
 
   // ---------- 시작 ----------
