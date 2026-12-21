@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>쪽방 개미왕전 — 2027년 1월 모의투자 대결</title>
-<meta name="description" content="1/4 20:00 가격 보고 현금 포함 최대 6종목, 23:00까지 제출. 1/22 18:00 최종 판정, 우승 상금 5만원 + 회비 장투 종목 선택권">
+<meta name="description" content="1/4 20:00 가격 보고 현금 포함 최대 6종목, 23:00까지 제출. 1/22 20:00 최종 판정, 우승 상금 5만원 + 회비 장투 종목 선택권">
 <meta property="og:title" content="👑 쪽방 개미왕전">
 <meta property="og:description" content="1/4 밤 11시까지 포트폴리오 제출 · 1/22 최종 판정 · 상금 5만원 + 회비 장투 종목 선택권">
 <meta property="og:type" content="website">
@@ -109,15 +109,16 @@ input[type=range]{height:36px}
 <h1>👑 쪽방 개미왕전</h1>
 <div class="sub">2027년 1월 모의투자 대결 · 가상 자본 1,000만원 · 매매 없이 1/22까지 관전</div>
 <span class="badge">시작 전 · 아래 순위는 예시 데이터예요</span>
+<div id="testBanner" style="display:none;margin-top:10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(255,201,77,.22),rgba(255,92,108,.18));border:1px solid rgba(255,201,77,.55);line-height:1.55;font-size:14px">🧪 <b>자동갱신 테스트 중 (12/22~12/24)</b><br>실제 대회처럼 점검 중이에요. 🎯 종목 고르기에서 골라 복사해 제출해보고, 대시보드 예시 순위가 실제 가격(매일 06·12·20시 갱신)으로 바뀌는지 확인해 주세요.</div>
 <div class="cta"><button class="go" data-goto="pick">🎯 종목 고르러 가기</button><button class="how" data-goto="rules">📜 세줄 요약 보기</button></div>
 <p class="small" style="margin-top:8px">처음 왔으면 규칙 탭 세줄 요약 → 종목 고르기에서 골라 복사해 단톡방에 제출하면 끝!</p></header>
 <div class="prize" id="prizeBanner"></div>
 <nav class="tabs" id="tabs"></nav>
 <main id="panels"></main>
-<footer>가격은 매일 저녁 자동으로 갱신됩니다 · 시작 전에는 예시 데이터<br>쪽방 개미왕전 운영: 의현</footer>
+<footer>가격은 매일 06:00·12:00·20:00 자동으로 갱신됩니다 · 시작 전에는 예시 데이터<br>쪽방 개미왕전 운영: 의현</footer>
 </div>
 <script>
-const CAPITAL=10000000,BASE_DATE="2027-01-04",FINAL_DATE="2027-01-22";
+const CAPITAL=10000000,FINAL_DATE="2027-01-22";
 /* 실제 제출 포트폴리오와 1/4 기준가로 교체할 때 false로 바꾸면 이름 옆 예시 배지가 사라집니다. */
 const IS_SAMPLE=true;
 /*DATA:ASSETS:START*/const ASSETS={"005930":{name:"삼성전자",type:"국내주식",currency:"KRW"},"035420":{name:"NAVER",type:"국내주식",currency:"KRW"},"069500":{name:"KODEX 200",type:"국내 ETF",currency:"KRW"},"QQQ":{name:"Invesco QQQ",type:"해외 ETF",currency:"USD"},"BTC":{name:"비트코인",type:"코인",currency:"USD"},"ETH":{name:"이더리움",type:"코인",currency:"USD"},"GOLD":{name:"금",type:"금 (국제 시세)",currency:"KRW"},"USD":{name:"달러",type:"달러 (환율)",currency:"FX"},"CASH":{name:"현금",type:"현금",currency:"CASH"}};
@@ -129,15 +130,7 @@ const PARTICIPANTS=[
 {name:"동주",emoji:"🐺",color:"#ff5c6c",holdings:[{code:"069500",weight:40},{code:"GOLD",weight:25},{code:"USD",weight:20},{code:"CASH",weight:15}]},
 {name:"한빈",emoji:"🦉",color:"#4d8dff",holdings:[{code:"QQQ",weight:45},{code:"005930",weight:20},{code:"ETH",weight:15},{code:"GOLD",weight:10},{code:"CASH",weight:10}]},
 {name:"의현",emoji:"👑",color:"#ff9f43",holdings:[{code:"005930",weight:30},{code:"QQQ",weight:25},{code:"BTC",weight:15},{code:"GOLD",weight:10},{code:"USD",weight:10},{code:"CASH",weight:10}]}];
-/*DATA:PRICES:START*/const PRICES={dates:["2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-11","2027-01-12"],
-fx:{"2027-01-04":1452,"2027-01-05":1448,"2027-01-06":1455,"2027-01-07":1461,"2027-01-08":1457,"2027-01-11":1449,"2027-01-12":1444},
-close:{"005930":{"2027-01-04":71500,"2027-01-05":72800,"2027-01-06":71900,"2027-01-07":74200,"2027-01-08":73600,"2027-01-11":75400,"2027-01-12":76100},
-"035420":{"2027-01-04":218000,"2027-01-05":214500,"2027-01-06":221000,"2027-01-07":219500,"2027-01-08":226000,"2027-01-11":223500,"2027-01-12":231000},
-"069500":{"2027-01-04":38250,"2027-01-05":38610,"2027-01-06":38420,"2027-01-07":39180,"2027-01-08":38940,"2027-01-11":39620,"2027-01-12":39980},
-"QQQ":{"2027-01-04":512.4,"2027-01-05":518.9,"2027-01-06":515.2,"2027-01-07":524.6,"2027-01-08":521.8,"2027-01-11":530.4,"2027-01-12":527.1},
-"BTC":{"2027-01-04":97400,"2027-01-05":99800,"2027-01-06":96200,"2027-01-07":101500,"2027-01-08":103200,"2027-01-11":100800,"2027-01-12":105600},
-"GOLD":{"2027-01-04":128500,"2027-01-05":129200,"2027-01-06":128900,"2027-01-07":130400,"2027-01-08":131100,"2027-01-11":130600,"2027-01-12":132000},
-"ETH":{"2027-01-04":3410,"2027-01-05":3520,"2027-01-06":3380,"2027-01-07":3610,"2027-01-08":3540,"2027-01-11":3720,"2027-01-12":3890}}};
+/*DATA:PRICES:START*/const PRICES={"dates":["2026-12-22","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-11","2027-01-12"],"fx":{"2026-12-22":1333.21,"2027-01-04":1452,"2027-01-05":1448,"2027-01-06":1455,"2027-01-07":1461,"2027-01-08":1457,"2027-01-11":1449,"2027-01-12":1444},"close":{"005930":{"2026-12-22":186200,"2027-01-04":71500,"2027-01-05":72800,"2027-01-06":71900,"2027-01-07":74200,"2027-01-08":73600,"2027-01-11":75400,"2027-01-12":76100},"035420":{"2026-12-22":157400,"2027-01-04":218000,"2027-01-05":214500,"2027-01-06":221000,"2027-01-07":219500,"2027-01-08":226000,"2027-01-11":223500,"2027-01-12":231000},"069500":{"2026-12-22":82410,"2027-01-04":38250,"2027-01-05":38610,"2027-01-06":38420,"2027-01-07":39180,"2027-01-08":38940,"2027-01-11":39620,"2027-01-12":39980},"QQQ":{"2026-12-22":677.8,"2027-01-04":512.4,"2027-01-05":518.9,"2027-01-06":515.2,"2027-01-07":524.6,"2027-01-08":521.8,"2027-01-11":530.4,"2027-01-12":527.1},"BTC":{"2026-12-22":45573.4669,"2027-01-04":97400,"2027-01-05":99800,"2027-01-06":96200,"2027-01-07":101500,"2027-01-08":103200,"2027-01-11":100800,"2027-01-12":105600},"GOLD":{"2026-12-22":155788.1016,"2027-01-04":128500,"2027-01-05":129200,"2027-01-06":128900,"2027-01-07":130400,"2027-01-08":131100,"2027-01-11":130600,"2027-01-12":132000},"ETH":{"2026-12-22":1498.6387,"2027-01-04":3410,"2027-01-05":3520,"2027-01-06":3380,"2027-01-07":3610,"2027-01-08":3540,"2027-01-11":3720,"2027-01-12":3890}}};
 /*DATA:PRICES:END*/
 /* 종목 고르기용 예시 참고가 (실제 시세 아님). 목록은 API로 시세 조회 가능한 종목만 유지.
    데이터 소스: 국내=네이버금융/KRX, 미국주식·ETF·금=Yahoo Finance, 코인=업비트, 달러=원/달러 환율 */
@@ -201,7 +194,13 @@ const PRICE_SNAPSHOT=[
 {id:"GOLD",name:"금 (국제 금선물 GC=F)",cat:"금·달러·현금",src:SRC_US,price:4512,unit:"$/oz",chg:0.7},
 {id:"USD",name:"달러 (원/달러 환율)",cat:"금·달러·현금",src:SRC_FX,price:1452,unit:"원/$",chg:-0.3},
 {id:"CASH",name:"현금",cat:"금·달러·현금",src:"수익률 0% 고정",price:1,unit:"원",chg:0}];
-const DATES=PRICES.dates,LATEST=DATES[DATES.length-1],PREV=DATES[DATES.length-2];
+const TODAY_KST=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul"}).format(new Date());
+const TEST_DATES=PRICES.dates.filter(d=>d>="2026-12-22"&&d<="2026-12-24");
+const IN_TEST=TODAY_KST>="2026-12-22"&&TODAY_KST<="2026-12-24"&&TEST_DATES.length>0;
+const DATES=IN_TEST?TEST_DATES:PRICES.dates.filter(d=>d>="2027-01-04");
+const BASE_DATE=DATES[0]||"2027-01-04";
+const LATEST=DATES[DATES.length-1],PREV=DATES[Math.max(0,DATES.length-2)];
+if(TODAY_KST<="2026-12-24"){const tb=document.getElementById("testBanner");if(tb)tb.style.display="block";}
 const SEG=["#7c6cff","#00c7be","#ffc94d","#ff5c6c","#4d8dff","#8a94a6"];
 function assetReturn(code,date){const a=ASSETS[code];if(!a||a.currency==="CASH")return 0;
  if(a.currency==="FX")return PRICES.fx[date]/PRICES.fx[BASE_DATE]-1;
@@ -231,7 +230,7 @@ function rankRows(){return ranked.map(r=>{const diff=r.prevRank-r.rank;
 function tickerHTML(){const items=Object.keys(ASSETS).filter(c=>c!=="CASH").map(c=>{const r=assetReturn(c,LATEST);
  return `<span>${ASSETS[c].name} <span class="${cls(r)}">${fmtPct(r)}</span></span>`;}).join("");
  return `<div class="ticker"><div class="ticker-track">${items}${items}</div></div>`;}
-const SUBMIT_AT=new Date("2027-01-04T23:00:00+09:00"),START_AT=new Date("2027-01-04T20:00:00+09:00"),FINAL_AT=new Date("2027-01-22T18:00:00+09:00");
+const SUBMIT_AT=new Date("2027-01-04T23:00:00+09:00"),START_AT=new Date("2027-01-04T20:00:00+09:00"),FINAL_AT=new Date("2027-01-22T20:00:00+09:00");
 function remainText(target,now){const ms=target-now;if(ms<=0)return"마감";
  const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
  return d>0?`D-${d} · ${h}시간 ${m}분 남음`:h>0?`${h}시간 ${m}분 남음`:`${m}분 남음`;}
@@ -240,9 +239,9 @@ function ddayText(target,now){if(target-now<=0)return"종료";
  const d=Math.round((kst(target)-kst(now))/864e5);return d<=0?"D-DAY":"D-"+d;}
 function statusHTML(){const now=new Date();
  const pct=now<START_AT?0:now>=FINAL_AT?100:Math.min(100,Math.max(0,(now-START_AT)/(FINAL_AT-START_AT)*100));
- const phase=now<START_AT?"시작 전 · 1/4 20:00 애프터마켓 마감 후 구성 시작":now<new Date("2027-01-05T00:00:00+09:00")?"구성·제출 중 · 23:00 마감, 해외/코인 기준가 자정 확정":now<FINAL_AT?"진행 중 · 1/22 18:00 최종 판정":"종료 · 최종 판정 완료";
+ const phase=now<START_AT?"시작 전 · 1/4 20:00 애프터마켓 마감 후 구성 시작":now<new Date("2027-01-05T00:00:00+09:00")?"구성·제출 중 · 23:00 마감, 해외/코인 기준가 자정 확정":now<FINAL_AT?"진행 중 · 1/22 20:00 최종 판정":"종료 · 최종 판정 완료";
  return `<div class="status">
- <div class="stat"><div class="k">최종 판정까지</div><div class="v">${ddayText(FINAL_AT,now)}</div><div class="small">1/22(금) 18:00 가격 확정 · ${remainText(FINAL_AT,now)}</div></div>
+ <div class="stat"><div class="k">최종 판정까지</div><div class="v">${ddayText(FINAL_AT,now)}</div><div class="small">1/22(금) 20:00 가격 확정 · ${remainText(FINAL_AT,now)}</div></div>
  <div class="stat"><div class="k">포트폴리오 제출 마감</div><div class="v">${now<SUBMIT_AT?ddayText(SUBMIT_AT,now):"마감"}</div><div class="small">1/4 20:00~23:00 구성 · 23:00까지 제출 · ${remainText(SUBMIT_AT,now)}</div></div>
  <div class="stat"><div class="k">${IS_SAMPLE?"예시 기준일 (시작 전)":"현재 기준일"}</div><div class="v">${md(LATEST)} 종가</div><div class="small">${IS_SAMPLE?"실제 순위가 아닌 예시 계산이에요":"실제 가격 기준"} · 환율 ${PRICES.fx[LATEST].toLocaleString()}원/$</div></div>
  <div class="stat"><div class="k">진행률</div><div class="v">${pct.toFixed(0)}%</div><div class="bar"><i style="width:${pct}%"></i></div><div class="small">${phase}</div></div></div>`;}
@@ -277,7 +276,7 @@ const RULES_HTML=`
 <div style="display:grid;gap:10px;margin-top:4px">
 <div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">1</span><p style="margin:2px 0;line-height:1.55"><b>1/4(월) 20:00</b> 애프터마켓 마감 가격 보고, 현금 포함 <b>최대 6종목</b> 골라 <b>23:00까지 제출</b> 📮</p></div>
 <div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">2</span><p style="margin:2px 0;line-height:1.55"><b>중간 매매 없음.</b> 안 채운 비중은 현금 자동, 미장·코인·금·달러는 자정 가격 기준 🎲</p></div>
-<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">3</span><p style="margin:2px 0;line-height:1.55"><b>1/22(금) 18:00</b> 가격으로 최종 판정, 우승 상금 <b>5만원 + 회비 장투 종목 선택권</b> 👑</p></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">3</span><p style="margin:2px 0;line-height:1.55"><b>1/22(금) 20:00</b> 가격으로 최종 판정, 우승 상금 <b>5만원 + 회비 장투 종목 선택권</b> 👑</p></div>
 </div></div>
 <div class="card"><h2>🐜 개미들의 1월 레이스</h2>
 <div class="ant-track"><span class="track-flag" style="left:2%">🏁</span><span class="track-flag" style="left:45%">📈</span><span class="track-flag" style="right:2%">🏆</span><span class="ant">🐜</span></div>
@@ -297,31 +296,31 @@ const RULES_HTML=`
 <li>시작 기준가: <b>국내주식은 1/4 20:00 애프터마켓 마감가</b>, 국내 ETF는 15:30 종가(예외), <b>미국주식·미국 ETF·코인·금·달러/환율은 1/4 밤 12시(자정) 시점 가격</b>으로 반영해요. 제출(23:00) 후 자정까지 1시간은 운이에요. 🎲</li>
 <li>제출은 이 페이지 <b>🎯 종목 고르기</b> 탭에서 만들고 복사해서 단톡방에 올리면 끝. 마감 전이면 몇 번이든 다시 제출할 수 있어요.</li>
 <li>종목명과 비중만 정확히. 코인은 종목명(BTC 등), 해외 종목은 티커까지 적어주세요.</li></ul>
-<div class="table-wrap"><table style="margin-top:12px"><tr><th>자산</th><th>시작 기준가 (1/4)</th><th>최종 기준가 (1/22 18:00)</th><th>가격 출처</th></tr>
-<tr><td>국내주식</td><td><b>1/4 20:00</b> 애프터마켓 마감가</td><td><b>1/22 18:00</b> 시점 가격 (애프터마켓)</td><td>네이버금융/KRX 애프터마켓</td></tr>
+<div class="table-wrap"><table style="margin-top:12px"><tr><th>자산</th><th>시작 기준가 (1/4)</th><th>최종 기준가 (1/22 20:00)</th><th>가격 출처</th></tr>
+<tr><td>국내주식</td><td><b>1/4 20:00</b> 애프터마켓 마감가</td><td><b>1/22 20:00</b> 시점 가격 (애프터마켓)</td><td>네이버금융/KRX 애프터마켓</td></tr>
 <tr><td>국내 ETF</td><td>1/4 15:30 종가 <span class="small">(예외)</span></td><td>1/22 15:30 종가 <span class="small">(예외)</span></td><td>네이버금융/KRX</td></tr>
-<tr><td>미국주식 · 미국 ETF</td><td><b>1/4 24:00</b> 가격</td><td><b>1/22 18:00</b> 가격</td><td>Yahoo Finance 분봉</td></tr>
-<tr><td>코인</td><td><b>1/4 24:00</b> 가격</td><td><b>1/22 18:00</b> 가격</td><td>업비트 분봉 (24시간 거래)</td></tr>
-<tr><td>금 · 달러(환율)</td><td><b>1/4 24:00</b> 가격</td><td><b>1/22 18:00</b> 가격</td><td>Yahoo Finance 금선물 · 원/달러</td></tr></table></div>
+<tr><td>미국주식 · 미국 ETF</td><td><b>1/4 24:00</b> 가격</td><td><b>1/22 20:00</b> 가격</td><td>Yahoo Finance 분봉</td></tr>
+<tr><td>코인</td><td><b>1/4 24:00</b> 가격</td><td><b>1/22 20:00</b> 가격</td><td>업비트 분봉 (24시간 거래)</td></tr>
+<tr><td>금 · 달러(환율)</td><td><b>1/4 24:00</b> 가격</td><td><b>1/22 20:00</b> 가격</td><td>Yahoo Finance 금선물 · 원/달러</td></tr></table></div>
 <p style="margin-top:8px">⚠️ <b>국내 ETF만 예외</b>예요. ETF는 애프터마켓에서 거래되지 않아서 밤 8시 가격이 없습니다. 그래서 국내 ETF는 시작·최종 모두 <b>15:30 정규장 종가</b>로 재요.</p>
 <p style="margin-top:8px">📌 기준 시점까지 거래가 없던 종목(거래량 적은 테마주, 프리마켓 거래 없는 미국 종목 등)은 <b>가장 최근 체결가</b>로 고정합니다.</p>
 <div class="example">💡 예시: 삼성전자 시작 가격 = 1/4 20:00 애프터마켓 마감가, 비트코인·미국주식·환율은 1/4 자정 가격 → 이후 수익률은 이 가격 대비로 계산해요.</div></div></div>
 <div class="step"><div class="step-num">3</div><div class="step-body"><h3>🍿 1/5~1/22 대시보드 관전</h3>
 <ul><li>중간 매매는 <b>없습니다</b>. 한 번 고르면 1/22까지 그대로예요. 손절도, 추매도 불가! 🙈</li>
-<li>매일 장 마감 후 종가가 갱신되고, 메인 대시보드 순위가 바뀝니다.</li>
+<li>가격은 <b>매일 06:00 · 12:00 · 20:00</b>에 자동으로 갱신되고, 메인 대시보드 순위가 바뀝니다. 최종 판정은 마지막 갱신인 <b>1/22 20:00</b> 가격 기준이에요.</li>
 <li>수익률 계산: <b>Σ 비중 × (현재가 ÷ 시작 기준가 − 1)</b> (국내주식 1/4 20:00, 해외/코인/금/달러 1/4 자정). 달러 종목은 환율 변동까지 반영해요.</li>
 <li>현금은 항상 0%, 달러는 환율이 오르면 플러스, 금은 국제 금 시세(Yahoo Finance) 기준입니다.</li></ul>
 <div class="example">🧮 계산 예시: 삼성전자 비중 30%, 주가 +10% → 기여도 +3.0%p. 비트코인 15%에 −20% → −3.0%p. 합치면 그날 수익률 0%예요.</div></div></div>
 <div class="step"><div class="step-num">4</div><div class="step-body"><h3>🏆 1/22 최종 판정과 상금</h3>
-<ul><li><b>2027년 1월 22일(금) 저녁 6시(18:00)</b> 기준 수익률이 가장 높은 사람이 우승!</li>
-<li>최종 가격은 전부 <b>1/22 18:00 한 시점</b>으로 통일해요. 국내주식은 애프터마켓 18시 시점 가격, 미국주식·미국 ETF·코인·금·달러/환율도 같은 시각 가격입니다. 국내 ETF만 애프터마켓 거래가 없어 <b>1/22 15:30 종가</b> 예외입니다. 🇰🇷⏰</li>
+<ul><li><b>2027년 1월 22일(금) 저녁 8시(20:00)</b> 기준 수익률이 가장 높은 사람이 우승!</li>
+<li>최종 가격은 전부 <b>1/22 20:00 한 시점</b>으로 통일해요. 국내주식은 애프터마켓 20시(마감) 시점 가격, 미국주식·미국 ETF·코인·금·달러/환율도 같은 시각 가격입니다. 국내 ETF만 애프터마켓 거래가 없어 <b>1/22 15:30 종가</b> 예외입니다. 🇰🇷⏰</li>
 <li>상금 <b>5만원</b> 💸 + <b>쪽방 회비 장기투자 종목을 고를 수 있는 권한</b> 👑</li>
 <li>동률이면 현금 비중이 낮은 사람(더 과감하게 건 사람)이 이깁니다.</li></ul>
 <div class="example">💡 1,000만원이 1,083만원이 되면 수익률 +8.3%. 꼴찌는 대회 내내 놀림받는 게 벌칙입니다. 😈</div></div></div></div>
 <div class="card"><h2>❓ 자주 묻는 질문</h2>
 <details><summary>시작 가격은 언제 정해져요?</summary><div class="acc">1/4 <b>밤 8시(20:00)</b> 애프터마켓 마감 가격을 보고 <b>밤 11시(23:00)까지</b> 제출해요. 시작 기준가는 국내주식 1/4 20:00 애프터마켓 마감가, 국내 ETF 15:30 종가(예외), 미국주식·미국 ETF·코인·금·달러/환율은 <b>1/4 자정(24:00) 가격</b>입니다. 제출 후 자정까지 1시간은 운이에요. 🎲</div></details>
-<details><summary>최종 판정 가격은 언제 기준이에요?</summary><div class="acc">전부 <b>1/22(금) 저녁 6시(18:00) 한 시점</b>으로 통일합니다. 국내주식은 애프터마켓 18시 시점 가격, 미국주식·미국 ETF·코인·금·달러/환율도 같은 시각이에요. 국내 ETF만 애프터마켓 거래가 없어 1/22 15:30 종가 예외입니다. ⏱️</div></details>
-<details><summary>기준 시점 가격을 API로 가져올 수 있어요?</summary><div class="acc">네. 국내주식은 네이버금융/KRX 애프터마켓 가격, 코인은 업비트 분봉으로 1/4 자정·1/22 18:00 가격을 뽑을 수 있어요. 미국주식·미국 ETF·금선물·환율은 Yahoo Finance 분봉으로 같은 시각을 조회합니다. 단, 그 시간에 거래가 없던 종목은 가장 최근 체결가로 고정합니다. 🔌</div></details>
+<details><summary>최종 판정 가격은 언제 기준이에요?</summary><div class="acc">전부 <b>1/22(금) 저녁 8시(20:00) 한 시점</b>으로 통일합니다. 국내주식은 애프터마켓 20시(마감) 시점 가격, 미국주식·미국 ETF·코인·금·달러/환율도 같은 시각이에요. 국내 ETF만 애프터마켓 거래가 없어 1/22 15:30 종가 예외입니다. ⏱️</div></details>
+<details><summary>기준 시점 가격을 API로 가져올 수 있어요?</summary><div class="acc">네. 국내주식은 네이버금융/KRX 애프터마켓 가격, 코인은 업비트 분봉으로 1/4 자정·1/22 20:00 가격을 뽑을 수 있어요. 미국주식·미국 ETF·금선물·환율은 Yahoo Finance 분봉으로 같은 시각을 조회합니다. 단, 그 시간에 거래가 없던 종목은 가장 최근 체결가로 고정합니다. 🔌</div></details>
 <details><summary>비중을 100%까지 안 채우면요?</summary><div class="acc">나머지는 <b>자동으로 현금</b>이 됩니다. 종목 합이 70%면 현금(자동) 30%예요. 현금을 직접 골라 비중을 넣었다면 직접 비중과 자동 잔여가 합산돼 총 현금 비중으로 표시돼요. 💵</div></details>
 <details><summary>현금만 100% 해도 돼요?</summary><div class="acc">됩니다. 수익률 0%로 고정돼요. 시장이 폭락하면 우승할 수도 있는 진지한 전략입니다. 🛡️</div></details>
 <details><summary>다른 사람이랑 같은 종목 골라도 돼요?</summary><div class="acc">네, 중복 가능해요. 비중을 어떻게 나눴는지가 승부를 가릅니다.</div></details>
@@ -350,7 +349,7 @@ function effectiveCount(){const nonCash=selList().filter(x=>x.a.id!=="CASH"&&+x.
 function fmtPrice(a){if(a.price==null)return "기준가는 1/4 시작 기준가로 확정";return a.unit==="$"?"$"+a.price.toLocaleString("en-US"):a.price.toLocaleString("ko-KR")+a.unit;}
 function pickerHTML(){return `<div class="card"><h2>🎯 내 포트폴리오 짜기</h2>
 <p class="small">종목을 눌러 최대 <b>6개(현금 포함)</b>까지 고르세요. 비중 합이 100%가 안 되면 <b>나머지는 자동으로 현금</b>이 돼요. 💵<br>
-가격은 <b>예시 참고가</b>예요(실제 시세가 아니에요). 목록은 <b>API로 시세를 당겨올 수 있는 종목만</b> 모아뒀어요. 시작 기준가는 국내주식 1/4 20:00 애프터마켓 마감가, 해외/코인/금/달러는 1/4 자정 가격, 최종 판정은 1/22 18:00 가격 통일(국내 ETF만 15:30 종가 예외). 제출은 <b>1/4 20:00~23:00, 밤 11시 마감</b>!</p>
+가격은 <b>예시 참고가</b>예요(실제 시세가 아니에요). 목록은 <b>API로 시세를 당겨올 수 있는 종목만</b> 모아뒀어요. 시작 기준가는 국내주식 1/4 20:00 애프터마켓 마감가, 해외/코인/금/달러는 1/4 자정 가격, 최종 판정은 1/22 20:00 가격 통일(국내 ETF만 15:30 종가 예외). 제출은 <b>1/4 20:00~23:00, 밤 11시 마감</b>!</p>
 <div class="chips">${CATS.map(c=>`<button class="chip ${picker.cat===c?"on":""}" data-cat="${c}">${c}</button>`).join("")}</div>
 <input type="search" id="pickerSearch" autocomplete="off" placeholder="🔍 종목 검색 (예: 삼성전자, BTC)" value="${esc(picker.q)}">
 <div id="assetList"></div>
@@ -430,7 +429,7 @@ const TABS=[
  <div class="card"><h2>📈 수익률 추이</h2><canvas id="mainChart"></canvas>${legendHTML()}</div>
  ${highlights()}`},
 {id:"rank",label:"🏆 순위",html:()=>`<div class="card"><h2>🏆 전체 순위</h2>${rankRows()}
- <p class="small" style="margin-top:10px">화살표는 전일 대비 순위 변동이에요. 최종 순위는 1/22(금) 18:00 가격(국내 애프터마켓 · 해외/코인/금/달러 동시각, 국내 ETF만 15:30 종가)으로 확정됩니다.</p></div>
+ <p class="small" style="margin-top:10px">화살표는 전일 대비 순위 변동이에요. 최종 순위는 1/22(금) 20:00 가격(국내 애프터마켓 · 해외/코인/금/달러 동시각, 국내 ETF만 15:30 종가)으로 확정됩니다.</p></div>
  <div class="card"><h2>📈 날짜별 수익률</h2><canvas id="rankChart"></canvas>${legendHTML()}</div>`},
 {id:"people",label:"👤 참가자",html:()=>participantCards()},
 {id:"pick",label:"🎯 종목 고르기",html:pickerHTML},
@@ -438,7 +437,7 @@ const TABS=[
 document.getElementById("prizeBanner").innerHTML=
  Array.from({length:9},(_,i)=>`<span class="coin" style="left:${6+i*11}%;animation-delay:${i*0.38}s">🪙</span>`).join("")+
  `<div class="t"><span class="trophy">🏆</span> 우승 상금 5만원</div>
- <div class="d">+ 쪽방 회비 장기투자 종목 선택권 👑<br>1/22 18:00 수익률 1등이 가져갑니다</div>`;
+ <div class="d">+ 쪽방 회비 장기투자 종목 선택권 👑<br>1/22 20:00 수익률 1등이 가져갑니다</div>`;
 const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
 tabsEl.innerHTML=TABS.map((t,i)=>`<button class="tab ${i===0?"on":""}" data-tab="${t.id}" aria-selected="${i===0}">${t.label}</button>`).join("");
 panelsEl.innerHTML=TABS.map((t,i)=>`<section class="panel ${i===0?"on":""}" id="panel-${t.id}">${t.html()}</section>`).join("");
@@ -458,7 +457,7 @@ function drawChart(cv,progress){if(!cv||!cv.offsetParent)return;const dpr=window
  const series=PARTICIPANTS.map(p=>({p,vals:DATES.map(d=>portfolioReturn(p,d)*100)}));
  let min=Math.min(0,...series.flatMap(s=>s.vals)),max=Math.max(0,...series.flatMap(s=>s.vals));
  const pad=(max-min)*0.15||1;min-=pad;max+=pad;
- const L=38,R=IS_SAMPLE?68:52,T=14,B=26,x=i=>L+(W-L-R)*i/(DATES.length-1),y=v=>T+(H-T-B)*(1-(v-min)/(max-min));
+ const L=38,R=IS_SAMPLE?68:52,T=14,B=26,x=i=>L+(W-L-R)*i/Math.max(1,DATES.length-1),y=v=>T+(H-T-B)*(1-(v-min)/(max-min));
  ctx.strokeStyle="rgba(255,255,255,.14)";ctx.fillStyle="#9aa7bd";ctx.font="11px Pretendard";ctx.lineWidth=1;
  [min+pad,0,max-pad].forEach(v=>{ctx.beginPath();ctx.moveTo(L,y(v));ctx.lineTo(W-R,y(v));ctx.stroke();
   ctx.fillText(v.toFixed(1)+"%",4,y(v)+4);});

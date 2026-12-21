@@ -2,8 +2,9 @@
 /**
  * 쪽방 개미왕전 가격 자동 갱신
  *
- * - 실행 기간: 2027-01-05 ~ 2027-01-22 평일 (그 외에는 아무것도 하지 않고 종료)
- * - 기준 시각: 평소 20:30 KST, 최종일 2027-01-22는 18:00 KST
+ * - 실행 기간: 테스트 2026-12-22 ~ 2026-12-24, 본 대회 2027-01-04 ~ 2027-01-22
+ *   (그 외에는 아무것도 하지 않고 종료)
+ * - 기준 시각: 매일 06:00 · 12:00 · 20:00 KST (최종일 1/22도 20:00 통일)
  * - 가격 출처: 국내주식/ETF 네이버금융(애프터마켓 가격 우선),
  *              미국주식/ETF/금/환율 Yahoo Finance 분봉, 코인 업비트 분봉
  * - 조회 실패 종목은 직전 가격을 유지하고 로그를 남긴다.
@@ -18,7 +19,9 @@ import path from "node:path";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HTML_PATH = path.join(HERE, "index.html");
-const START = "2027-01-05";
+const TEST_START = "2026-12-22";
+const TEST_END = "2026-12-24";
+const START = "2027-01-04";
 const END = "2027-01-22";
 const UA = "Mozilla/5.0 (compatible; antking-price-updater/1.0)";
 
@@ -26,6 +29,7 @@ const args = process.argv.slice(2);
 const DRY_RUN = args.includes("--dry-run");
 const FORCE = args.includes("--force");
 const dateArg = (args.find((a) => a.startsWith("--date=")) || "").split("=")[1];
+const timeArg = (args.find((a) => a.startsWith("--time=")) || "").split("=")[1];
 
 function kstToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
@@ -34,8 +38,15 @@ function kstHour() {
   return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", hour12: false }).format(new Date()));
 }
 const DATE = dateArg || kstToday();
+const IS_TEST = DATE >= TEST_START && DATE <= TEST_END;
 const IS_FINAL = DATE === END;
-const TARGET_TIME = IS_FINAL ? "18:00" : "20:30";
+/* 갱신 슬롯 06/12/20시 중 현재 시각 이하 가장 최근 슬롯 (06시 전이면 전날 20시 가격으로 간주해 20:00) */
+function slotTime() {
+  if (timeArg) return timeArg;
+  const h = kstHour();
+  return h >= 20 ? "20:00" : h >= 12 ? "12:00" : h >= 6 ? "06:00" : "20:00";
+}
+const TARGET_TIME = slotTime();
 const TARGET_EPOCH = Math.floor(new Date(`${DATE}T${TARGET_TIME}:00+09:00`).getTime() / 1000);
 
 function log(...m) { console.log(`[antking ${DATE} ${TARGET_TIME} KST]`, ...m); }
@@ -122,26 +133,21 @@ async function fetchAssetPrice(code, asset, snap, fx) {
 
 /* ---------- 메인 ---------- */
 async function main() {
-  const dow = new Date(`${DATE}T12:00:00+09:00`).getDay();
-  if (!FORCE && (DATE < START || DATE > END)) { log(`대회 기간(${START}~${END})이 아니라 종료합니다.`); return; }
-  if (!FORCE && (dow === 0 || dow === 6)) { log("주말이라 종료합니다. (국내장 휴장, 샘플 날짜도 평일만 사용)"); return; }
+  const inPeriod = IS_TEST || (DATE >= START && DATE <= END);
+  if (!FORCE && !inPeriod) { log(`실행 기간(테스트 ${TEST_START}~${TEST_END} / 본 대회 ${START}~${END})이 아니라 종료합니다.`); return; }
+  if (IS_TEST) log("🧪 테스트 기간 실행: 예시 포트폴리오 종목 실제 가격을 오늘 날짜로 기록합니다.");
 
   let html = await readFile(HTML_PATH, "utf8");
   const assets = parseMarked(html, "ASSETS", "ASSETS");
   const prices = parseMarked(html, "PRICES", "PRICES");
   const participants = parsePlain(html, "PARTICIPANTS", "/\\*DATA:PRICES:START\\*/");
   /* PRICE_SNAPSHOT은 SRC_KR 등 상수를 참조하므로 상수 정의까지 함께 평가한다 */
-  const snapMatch = html.match(/const SRC_KR=[\s\S]*?const PRICE_SNAPSHOT=([\s\S]*?);\nconst DATES/);
+  const snapMatch = html.match(/const SRC_KR=[\s\S]*?const PRICE_SNAPSHOT=([\s\S]*?);\nconst TODAY_KST/);
   if (!snapMatch) throw new Error("PRICE_SNAPSHOT 데이터를 찾지 못했습니다");
   const srcConsts = html.match(/const SRC_KR=[\s\S]*?;\nconst PRICE_SNAPSHOT=/)[0]
     .replace(/;\nconst PRICE_SNAPSHOT=$/, ";");
   const snapshot = Function(`"use strict";${srcConsts}return (${snapMatch[1]});`)();
   const snapById = Object.fromEntries(snapshot.map((a) => [a.id, a]));
-
-  if (IS_FINAL && prices.dates.includes(DATE) && !FORCE && kstHour() >= 19) {
-    log("최종일 18:00 가격이 이미 기록돼 있어 20:30 실행에서는 덮어쓰지 않습니다.");
-    return;
-  }
 
   const codes = [...new Set(participants.flatMap((p) => p.holdings.map((h) => h.code)))];
   log(`참가자 ${participants.length}명, 보유 종목 ${codes.length}개: ${codes.join(", ")}`);
