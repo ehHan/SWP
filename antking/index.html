@@ -2,6 +2,11 @@
 <html lang="ko"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>쪽방 개미왕전 — 2027년 1월 모의투자 대결</title>
+<meta name="description" content="1/4 20:00 가격 보고 현금 포함 최대 6종목, 23:00까지 제출. 1/22 18:00 최종 판정, 우승 상금 5만원 + 회비 장투 종목 선택권">
+<meta property="og:title" content="👑 쪽방 개미왕전">
+<meta property="og:description" content="1/4 밤 11시까지 포트폴리오 제출 · 1/22 최종 판정 · 상금 5만원 + 회비 장투 종목 선택권">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ehhan.kr/antking/">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -72,7 +77,7 @@ details .acc{margin-top:9px;font-size:13.5px;color:var(--muted);line-height:1.75
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .chip.on{background:var(--gold);color:#231a00;border-color:transparent}
-input[type=text],input[type=number]{background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;width:100%}
+input[type=text],input[type=search],input[type=number]{background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;width:100%}
 .asset{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
 .asset:last-child{border:0}.asset .nm{flex:1;min-width:0}.asset .nm b{font-size:14.5px}
 .asset .pr{text-align:right;font-weight:800;font-size:13.5px}.asset .pr small{display:block;font-size:11.5px}
@@ -89,16 +94,26 @@ input[type=range]{flex:1;accent-color:var(--gold)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 textarea{width:100%;min-height:160px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px;font:inherit;font-size:13.5px;line-height:1.65;margin-top:10px}
 footer{text-align:center;color:var(--faint);font-size:12px;margin-top:22px;line-height:1.6}
-@media(max-width:480px){h1{font-size:27px}canvas{height:240px}}
+.cta{display:flex;gap:8px;margin-top:12px}.cta button{flex:1;border:0;border-radius:14px;padding:14px 8px;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+.cta .go{background:linear-gradient(135deg,var(--gold),#ff9f43);color:#231a00}
+.cta .how{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.tab{min-height:44px}.chip{min-height:40px}
+.rm{min-width:38px;min-height:38px}
+input[type=range]{height:36px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.table-wrap table{min-width:520px}
+@media(max-width:480px){h1{font-size:27px}canvas{height:240px}.tab{font-size:12px;padding:10px 4px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="wrap">
 <header><div class="eyebrow">ZZOKBANG INVESTMENT LEAGUE</div>
 <h1>👑 쪽방 개미왕전</h1>
 <div class="sub">2027년 1월 모의투자 대결 · 가상 자본 1,000만원 · 매매 없이 1/22까지 관전</div>
-<span class="badge">예시 데이터로 동작 확인 중</span></header>
+<span class="badge">시작 전 · 아래 순위는 예시 데이터예요</span>
+<div class="cta"><button class="go" data-goto="pick">🎯 종목 고르러 가기</button><button class="how" data-goto="rules">📜 세줄 요약 보기</button></div>
+<p class="small" style="margin-top:8px">처음 왔으면 규칙 탭 세줄 요약 → 종목 고르기에서 골라 복사해 단톡방에 제출하면 끝!</p></header>
 <div class="prize" id="prizeBanner"></div>
 <nav class="tabs" id="tabs"></nav>
 <main id="panels"></main>
-<footer>종가는 매일 장 마감 후 갱신됩니다 · 예시 데이터<br>쪽방 개미왕전 운영: 의현</footer>
+<footer>가격은 운영자가 매일 갱신합니다 · 시작 전에는 예시 데이터<br>쪽방 개미왕전 운영: 의현</footer>
 </div>
 <script>
 const CAPITAL=10000000,BASE_DATE="2027-01-04",FINAL_DATE="2027-01-22";
@@ -234,7 +249,7 @@ function highlights(){const mvp=[...ranked].sort((a,b)=>(b.ret-b.prevRet)-(a.ret
 function legendHTML(){return `<div class="legend">${PARTICIPANTS.map(p=>`<span><span class="dot" style="background:${p.color}"></span>${p.emoji} ${p.name}</span>`).join("")}</div>`;}
 function donut(p){let acc=0;const r=46,c=2*Math.PI*r;
  const sum=p.holdings.reduce((s,h)=>s+h.weight,0);
- const holds=sum<100&&!p.holdings.some(h=>h.code==="CASH")?[...p.holdings,{code:"CASH",weight:100-sum}]:p.holdings;
+ const holds=sum<100?[...p.holdings.filter(h=>h.code!=="CASH"),{code:"CASH",weight:(p.holdings.find(h=>h.code==="CASH")?.weight||0)+(100-sum)}]:p.holdings;
  const segs=holds.map((h,i)=>{const len=h.weight/100*c,off=-acc/100*c;acc+=h.weight;
  return `<circle cx="59" cy="59" r="${r}" fill="none" stroke="${SEG[i%6]}" stroke-width="17" stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${off}" transform="rotate(-90 59 59)"/>`;}).join("");
  return `<svg class="donut" viewBox="0 0 118 118">${segs}<text x="59" y="63" text-anchor="middle" font-size="24">${p.emoji}</text></svg>`;}
@@ -243,11 +258,13 @@ function participantCards(){return ranked.map(r=>{const p=r.p;
  return `<tr><td><span class="dot" style="background:${SEG[i%6]}"></span>${ASSETS[h.code].name}<div class="small">${ASSETS[h.code].type}</div></td>
  <td><div class="wbar"><i style="width:${h.weight}%;background:${SEG[i%6]}"></i></div>${h.weight}%</td>
  <td class="${cls(ar)}">${fmtPct(ar)}</td><td class="${cls(contrib)}">${fmtPct(contrib)}</td></tr>`;}).join("");
+ const sumW=p.holdings.reduce((s,h)=>s+h.weight,0);
+ const autoRow=sumW<100?`<tr><td><span class="dot" style="background:#8a94a6"></span>현금(자동)<div class="small">안 채운 비중</div></td><td>${100-sumW}%</td><td class="flat">0.00%</td><td class="flat">0.00%</td></tr>`:"";
  return `<div class="card"><h2>${MEDALS[r.rank-1]} ${p.emoji} ${p.name} <span class="${cls(r.ret)}">${fmtPct(r.ret)}</span></h2>
  <div class="donut-wrap">${donut(p)}<div style="flex:1;min-width:0"><div class="small">평가금액</div>
  <div style="font-size:20px;font-weight:900">${fmtWon(CAPITAL*(1+r.ret))}</div>
  <div class="small">종목 ${p.holdings.length}개 (현금 포함) · 비중 합 ${p.holdings.reduce((s,h)=>s+h.weight,0)}%${p.holdings.reduce((s,h)=>s+h.weight,0)<100?" · 나머지 현금(자동) "+(100-p.holdings.reduce((s,h)=>s+h.weight,0))+"%":""}</div></div></div>
- <table><tr><th>종목</th><th>비중</th><th>종목 수익률</th><th>기여도</th></tr>${rows}</table></div>`;}).join("");}
+ <div class="table-wrap"><table><tr><th>종목</th><th>비중</th><th>종목 수익률</th><th>기여도</th></tr>${rows}${autoRow}</table></div></div>`;}).join("");}
 const RULES_HTML=`
 <div class="card" style="border:1px solid rgba(255,201,77,.55);background:linear-gradient(150deg,rgba(255,201,77,.16),rgba(124,108,255,.14))"><h2>⚡ 세줄 요약</h2>
 <div style="display:grid;gap:10px;margin-top:4px">
@@ -273,12 +290,12 @@ const RULES_HTML=`
 <li>시작 기준가: <b>국내주식은 1/4 20:00 애프터마켓 마감가</b>, 국내 ETF는 15:30 종가(예외), <b>미국주식·미국 ETF·코인·금·달러/환율은 1/4 밤 12시(자정) 시점 가격</b>으로 반영해요. 제출(23:00) 후 자정까지 1시간은 운이에요. 🎲</li>
 <li>제출은 이 페이지 <b>🎯 종목 고르기</b> 탭에서 만들고 복사해서 단톡방에 올리면 끝. 마감 전이면 몇 번이든 다시 제출할 수 있어요.</li>
 <li>종목명과 비중만 정확히. 코인은 종목명(BTC 등), 해외 종목은 티커까지 적어주세요.</li></ul>
-<table style="margin-top:12px"><tr><th>자산</th><th>시작 기준가 (1/4)</th><th>최종 기준가 (1/22 18:00)</th><th>가격 출처</th></tr>
+<div class="table-wrap"><table style="margin-top:12px"><tr><th>자산</th><th>시작 기준가 (1/4)</th><th>최종 기준가 (1/22 18:00)</th><th>가격 출처</th></tr>
 <tr><td>국내주식</td><td><b>1/4 20:00</b> 애프터마켓 마감가</td><td><b>1/22 18:00</b> 시점 가격 (애프터마켓)</td><td>네이버금융/KRX 애프터마켓</td></tr>
 <tr><td>국내 ETF</td><td>1/4 15:30 종가 <span class="small">(예외)</span></td><td>1/22 15:30 종가 <span class="small">(예외)</span></td><td>네이버금융/KRX</td></tr>
 <tr><td>미국주식 · 미국 ETF</td><td><b>1/4 24:00</b> 가격</td><td><b>1/22 18:00</b> 가격</td><td>Yahoo Finance 분봉</td></tr>
 <tr><td>코인</td><td><b>1/4 24:00</b> 가격</td><td><b>1/22 18:00</b> 가격</td><td>업비트 분봉 (24시간 거래)</td></tr>
-<tr><td>금 · 달러(환율)</td><td><b>1/4 24:00</b> 가격</td><td><b>1/22 18:00</b> 가격</td><td>Yahoo Finance 금선물 · 원/달러</td></tr></table>
+<tr><td>금 · 달러(환율)</td><td><b>1/4 24:00</b> 가격</td><td><b>1/22 18:00</b> 가격</td><td>Yahoo Finance 금선물 · 원/달러</td></tr></table></div>
 <p style="margin-top:8px">⚠️ <b>국내 ETF만 예외</b>예요. ETF는 애프터마켓에서 거래되지 않아서 밤 8시 가격이 없습니다. 그래서 국내 ETF는 시작·최종 모두 <b>15:30 정규장 종가</b>로 재요.</p>
 <p style="margin-top:8px">📌 기준 시점까지 거래가 없던 종목(거래량 적은 테마주, 프리마켓 거래 없는 미국 종목 등)은 <b>가장 최근 체결가</b>로 고정합니다.</p>
 <div class="example">💡 예시: 삼성전자 시작 가격 = 1/4 20:00 애프터마켓 마감가, 비트코인·미국주식·환율은 1/4 자정 가격 → 이후 수익률은 이 가격 대비로 계산해요.</div></div></div>
@@ -321,14 +338,14 @@ function totalWeight(){return selList().reduce((s,x)=>s+(+x.w||0),0);}
 function cashAutoWeight(){return Math.max(0,100-totalWeight());}
 function cashDirectWeight(){return +picker.sel.CASH||0;}
 function cashTotalWeight(){return cashDirectWeight()+cashAutoWeight();}
-function effectiveCount(){const nonCash=selList().filter(x=>x.a.id!=="CASH").length;
+function effectiveCount(){const nonCash=selList().filter(x=>x.a.id!=="CASH"&&+x.w>0).length;
  return nonCash+(cashTotalWeight()>0?1:0);}
 function fmtPrice(a){if(a.price==null)return "기준가는 1/4 시작 기준가로 확정";return a.unit==="$"?"$"+a.price.toLocaleString("en-US"):a.price.toLocaleString("ko-KR")+a.unit;}
 function pickerHTML(){return `<div class="card"><h2>🎯 내 포트폴리오 짜기</h2>
 <p class="small">종목을 눌러 최대 <b>6개(현금 포함)</b>까지 고르세요. 비중 합이 100%가 안 되면 <b>나머지는 자동으로 현금</b>이 돼요. 💵<br>
 가격은 <b>예시 참고가</b>예요(실제 시세가 아니에요). 목록은 <b>API로 시세를 당겨올 수 있는 종목만</b> 모아뒀어요. 시작 기준가는 국내주식 1/4 20:00 애프터마켓 마감가, 해외/코인/금/달러는 1/4 자정 가격, 최종 판정은 1/22 18:00 가격 통일(국내 ETF만 15:30 종가 예외). 제출은 <b>1/4 20:00~23:00, 밤 11시 마감</b>!</p>
 <div class="chips">${CATS.map(c=>`<button class="chip ${picker.cat===c?"on":""}" data-cat="${c}">${c}</button>`).join("")}</div>
-<input type="text" id="pickerSearch" placeholder="🔍 종목 검색 (예: 삼성전자, BTC)" value="${esc(picker.q)}">
+<input type="search" id="pickerSearch" autocomplete="off" placeholder="🔍 종목 검색 (예: 삼성전자, BTC)" value="${esc(picker.q)}">
 <div id="assetList"></div>
 </div>
 <div class="card"><h2>🧺 선택한 종목 <span class="small" id="selCount"></span></h2>
@@ -342,16 +359,17 @@ function pickerHTML(){return `<div class="card"><h2>🎯 내 포트폴리오 짜
 function renderAssets(){const el=document.getElementById("assetList");if(!el)return;
  const list=allAssets().filter(a=>(picker.cat==="전체"||a.cat===picker.cat)&&
   (a.name.toLowerCase().includes(picker.q.toLowerCase())||a.id.toLowerCase().includes(picker.q.toLowerCase())));
- el.innerHTML=list.length?list.map(a=>`<div class="asset ${picker.sel[a.id]!=null?"sel":""}" data-id="${a.id}">
+ el.innerHTML=list.length?list.map(a=>`<div class="asset ${picker.sel[a.id]!=null?"sel":""}" data-id="${a.id}" role="button" tabindex="0" aria-pressed="${picker.sel[a.id]!=null}" aria-label="${a.name} ${picker.sel[a.id]!=null?"선택 해제":"선택"}">
  <div class="pick">${picker.sel[a.id]!=null?"✓":"+"}</div>
  <div class="nm"><b>${a.name}</b>${a.tag?` <span class="small" style="color:var(--gold)">🔥${a.tag}</span>`:""}<div class="small">${a.cat} · ${a.id} · 시세: ${a.src}</div></div>
  <div class="pr">${fmtPrice(a)}${a.price==null?"":`<small class="${cls(a.chg/100)}">${a.chg>0?"+":a.chg<0?"−":""}${Math.abs(a.chg).toFixed(1)}%</small>`}</div></div>`).join("")
  :`<p class="small" style="padding:14px 0">검색 결과가 없어요. 목록에 있는 종목만 고를 수 있어요.</p>`;
- el.querySelectorAll(".asset").forEach(row=>row.onclick=()=>{const id=row.dataset.id;
+ el.querySelectorAll(".asset").forEach(row=>{const toggle=()=>{const id=row.dataset.id;
   if(picker.sel[id]!=null)delete picker.sel[id];
   else{if(Object.keys(picker.sel).length>=6){alert("현금 포함 최대 6종목까지예요!");return;}
    picker.sel[id]=Math.min(10,Math.max(0,100-totalWeight()))||10;}
-  savePicker();renderAssets();renderSel();});}
+  savePicker();renderAssets();renderSel();};
+  row.onclick=toggle;row.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}};});}
 function renderSel(){const el=document.getElementById("selList");if(!el)return;const list=selList(),tot=totalWeight();
  const auto=cashAutoWeight(),direct=cashDirectWeight(),cashTot=cashTotalWeight(),eff=effectiveCount();
  document.getElementById("selCount").textContent=`(${eff}/6${auto>0?" · 현금 자동 포함":""})`;
@@ -361,7 +379,7 @@ function renderSel(){const el=document.getElementById("selList");if(!el)return;c
  ${direct>0?`<div class="small">현금 직접 ${direct}% + 자동 ${auto}% = 총 현금 ${cashTot}%</div>`:""}</div>`:"";
  el.innerHTML=(list.length?list.map(({a,w})=>`<div class="sel-row">
  <div class="sel-top"><b>${a.name}</b><span class="small">${fmtPrice(a)} · 약 ${fmtWon(CAPITAL*w/100)}</span>
- <button class="rm" data-rm="${a.id}">✕</button></div>
+ <button class="rm" data-rm="${a.id}" aria-label="${a.name} 빼기">✕</button></div>
  <div class="slider-row"><input type="range" min="0" max="100" step="1" value="${w}" data-range="${a.id}">
  <input type="number" class="wnum" min="0" max="100" value="${w}" data-num="${a.id}"><span class="small">%</span></div></div>`).join("")
  :`<p class="small">아직 고른 종목이 없어요. 위 목록에서 눌러보세요. 👆</p>`)+autoRow;
@@ -375,19 +393,21 @@ function renderSel(){const el=document.getElementById("selList");if(!el)return;c
   !list.length?"종목을 고르면 나머지는 현금으로 자동 채워져요.":
   auto>0?`✅ 나머지 ${auto}%는 현금(자동)으로 채워져요. 바로 제출할 수 있어요!`:
   "✅ 딱 100%! 제출할 수 있어요.";
- document.getElementById("makeForm").disabled=!(!over&&!tooMany&&list.length>0);
+ const noName=!picker.name.trim();
+ document.getElementById("makeForm").disabled=!(!over&&!tooMany&&list.length>0&&!noName);
+ document.getElementById("makeForm").textContent=noName?"이름을 먼저 적어주세요 ✍️":"📮 제출 양식 만들기";
  el.querySelectorAll("[data-range]").forEach(r=>r.oninput=()=>{picker.sel[r.dataset.range]=+r.value;savePicker();renderSel();});
  el.querySelectorAll("[data-num]").forEach(n=>n.onchange=()=>{picker.sel[n.dataset.num]=Math.max(0,Math.min(100,+n.value||0));savePicker();renderSel();});
  el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{delete picker.sel[b.dataset.rm];savePicker();renderAssets();renderSel();});}
 function makeFormText(){const tot=totalWeight(),auto=cashAutoWeight(),direct=cashDirectWeight(),cashTot=cashTotalWeight();
- const entries=selList().filter(x=>x.a.id!=="CASH").map(({a,w})=>({label:`${a.name} (${a.id})`,w:+w||0}));
+ const entries=selList().filter(x=>x.a.id!=="CASH"&&+x.w>0).map(({a,w})=>({label:`${a.name} (${a.id})`,w:+w||0}));
  if(cashTot>0)entries.push({label:direct>0&&auto>0?`현금 (직접 ${direct}% + 자동 ${auto}%)`:auto>0?"현금(자동)":"현금",w:cashTot});
  entries.sort((a,b)=>b.w-a.w);
  return `[쪽방 개미왕전]\n이름: ${picker.name||"(이름)"}\n`+entries.map(e=>`- ${e.label} ${e.w}%`).join("\n");}
 function bindPicker(){document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{picker.cat=b.dataset.cat;
  document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("on",x===b));renderAssets();});
  const s=document.getElementById("pickerSearch");if(s)s.oninput=()=>{picker.q=s.value;renderAssets();};
- const n=document.getElementById("pickerName");if(n)n.oninput=()=>{picker.name=n.value;savePicker();};
+ const n=document.getElementById("pickerName");if(n)n.oninput=()=>{picker.name=n.value;savePicker();renderSel();};
  const btn=document.getElementById("makeForm");if(btn)btn.onclick=()=>{
   document.getElementById("formArea").innerHTML=`<textarea id="formText" readonly>${esc(makeFormText())}</textarea>
   <button class="btn" id="copyForm">📋 복사해서 단톡방에 붙여넣기</button>`;
@@ -413,10 +433,12 @@ document.getElementById("prizeBanner").innerHTML=
  `<div class="t"><span class="trophy">🏆</span> 우승 상금 5만원</div>
  <div class="d">+ 쪽방 회비 장기투자 종목 선택권 👑<br>1/22 18:00 수익률 1등이 가져갑니다</div>`;
 const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
-tabsEl.innerHTML=TABS.map((t,i)=>`<button class="tab ${i===0?"on":""}" data-tab="${t.id}">${t.label}</button>`).join("");
+tabsEl.innerHTML=TABS.map((t,i)=>`<button class="tab ${i===0?"on":""}" data-tab="${t.id}" aria-selected="${i===0}">${t.label}</button>`).join("");
 panelsEl.innerHTML=TABS.map((t,i)=>`<section class="panel ${i===0?"on":""}" id="panel-${t.id}">${t.html()}</section>`).join("");
+function gotoTab(id){const b=tabsEl.querySelector(`[data-tab="${id}"]`);if(b)b.click();}
+document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>gotoTab(b.dataset.goto));
 tabsEl.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
- tabsEl.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+ tabsEl.querySelectorAll(".tab").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b);});
  panelsEl.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="panel-"+b.dataset.tab));
  window.scrollTo({top:0,behavior:"smooth"});countUp();drawCharts();});
 function countUp(){document.querySelectorAll("[data-count]").forEach(el=>{const target=+el.dataset.count;let start=null;
