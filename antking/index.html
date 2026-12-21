@@ -16,6 +16,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;backg
 .eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--gold)}
 h1{font-size:32px;font-weight:900;letter-spacing:-.02em;margin:6px 0}
 .sub{color:var(--muted);font-size:14px;line-height:1.55}
+.sample-badge{display:inline-block;vertical-align:middle;margin-left:5px;padding:2px 7px;border-radius:999px;background:rgba(255,201,77,.16);border:1px solid rgba(255,201,77,.55);color:var(--gold);font-size:10.5px;font-weight:900;letter-spacing:.02em}
 .badge{display:inline-block;margin-top:10px;padding:5px 10px;border-radius:999px;background:rgba(255,201,77,.14);border:1px solid rgba(255,201,77,.45);color:var(--gold);font-size:12px;font-weight:700}
 .prize{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,201,77,.24),rgba(255,92,108,.15));border:1px solid rgba(255,201,77,.55);border-radius:20px;padding:16px;margin:14px 0;text-align:center}
 .prize .t{font-size:18px;font-weight:900;color:var(--gold)}.prize .d{font-size:13.5px;margin-top:5px;line-height:1.6}
@@ -113,11 +114,14 @@ input[type=range]{height:36px}
 <div class="prize" id="prizeBanner"></div>
 <nav class="tabs" id="tabs"></nav>
 <main id="panels"></main>
-<footer>가격은 운영자가 매일 갱신합니다 · 시작 전에는 예시 데이터<br>쪽방 개미왕전 운영: 의현</footer>
+<footer>가격은 매일 저녁 자동으로 갱신됩니다 · 시작 전에는 예시 데이터<br>쪽방 개미왕전 운영: 의현</footer>
 </div>
 <script>
 const CAPITAL=10000000,BASE_DATE="2027-01-04",FINAL_DATE="2027-01-22";
-const ASSETS={"005930":{name:"삼성전자",type:"국내주식",currency:"KRW"},"035420":{name:"NAVER",type:"국내주식",currency:"KRW"},"069500":{name:"KODEX 200",type:"국내 ETF",currency:"KRW"},"QQQ":{name:"Invesco QQQ",type:"해외 ETF",currency:"USD"},"BTC":{name:"비트코인",type:"코인",currency:"USD"},"ETH":{name:"이더리움",type:"코인",currency:"USD"},"GOLD":{name:"금",type:"금 (국제 시세)",currency:"KRW"},"USD":{name:"달러",type:"달러 (환율)",currency:"FX"},"CASH":{name:"현금",type:"현금",currency:"CASH"}};
+/* 실제 제출 포트폴리오와 1/4 기준가로 교체할 때 false로 바꾸면 이름 옆 예시 배지가 사라집니다. */
+const IS_SAMPLE=true;
+/*DATA:ASSETS:START*/const ASSETS={"005930":{name:"삼성전자",type:"국내주식",currency:"KRW"},"035420":{name:"NAVER",type:"국내주식",currency:"KRW"},"069500":{name:"KODEX 200",type:"국내 ETF",currency:"KRW"},"QQQ":{name:"Invesco QQQ",type:"해외 ETF",currency:"USD"},"BTC":{name:"비트코인",type:"코인",currency:"USD"},"ETH":{name:"이더리움",type:"코인",currency:"USD"},"GOLD":{name:"금",type:"금 (국제 시세)",currency:"KRW"},"USD":{name:"달러",type:"달러 (환율)",currency:"FX"},"CASH":{name:"현금",type:"현금",currency:"CASH"}};
+/*DATA:ASSETS:END*/
 const PARTICIPANTS=[
 {name:"준혁",emoji:"🦊",color:"#7c6cff",holdings:[{code:"005930",weight:35},{code:"QQQ",weight:25},{code:"BTC",weight:20},{code:"069500",weight:10},{code:"CASH",weight:10}]},
 {name:"경서",emoji:"🐰",color:"#00c7be",holdings:[{code:"035420",weight:30},{code:"QQQ",weight:30},{code:"GOLD",weight:20},{code:"USD",weight:10},{code:"CASH",weight:10}]},
@@ -125,7 +129,7 @@ const PARTICIPANTS=[
 {name:"동주",emoji:"🐺",color:"#ff5c6c",holdings:[{code:"069500",weight:40},{code:"GOLD",weight:25},{code:"USD",weight:20},{code:"CASH",weight:15}]},
 {name:"한빈",emoji:"🦉",color:"#4d8dff",holdings:[{code:"QQQ",weight:45},{code:"005930",weight:20},{code:"ETH",weight:15},{code:"GOLD",weight:10},{code:"CASH",weight:10}]},
 {name:"의현",emoji:"👑",color:"#ff9f43",holdings:[{code:"005930",weight:30},{code:"QQQ",weight:25},{code:"BTC",weight:15},{code:"GOLD",weight:10},{code:"USD",weight:10},{code:"CASH",weight:10}]}];
-const PRICES={dates:["2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-11","2027-01-12"],
+/*DATA:PRICES:START*/const PRICES={dates:["2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-11","2027-01-12"],
 fx:{"2027-01-04":1452,"2027-01-05":1448,"2027-01-06":1455,"2027-01-07":1461,"2027-01-08":1457,"2027-01-11":1449,"2027-01-12":1444},
 close:{"005930":{"2027-01-04":71500,"2027-01-05":72800,"2027-01-06":71900,"2027-01-07":74200,"2027-01-08":73600,"2027-01-11":75400,"2027-01-12":76100},
 "035420":{"2027-01-04":218000,"2027-01-05":214500,"2027-01-06":221000,"2027-01-07":219500,"2027-01-08":226000,"2027-01-11":223500,"2027-01-12":231000},
@@ -134,6 +138,7 @@ close:{"005930":{"2027-01-04":71500,"2027-01-05":72800,"2027-01-06":71900,"2027-
 "BTC":{"2027-01-04":97400,"2027-01-05":99800,"2027-01-06":96200,"2027-01-07":101500,"2027-01-08":103200,"2027-01-11":100800,"2027-01-12":105600},
 "GOLD":{"2027-01-04":128500,"2027-01-05":129200,"2027-01-06":128900,"2027-01-07":130400,"2027-01-08":131100,"2027-01-11":130600,"2027-01-12":132000},
 "ETH":{"2027-01-04":3410,"2027-01-05":3520,"2027-01-06":3380,"2027-01-07":3610,"2027-01-08":3540,"2027-01-11":3720,"2027-01-12":3890}}};
+/*DATA:PRICES:END*/
 /* 종목 고르기용 예시 참고가 (실제 시세 아님). 목록은 API로 시세 조회 가능한 종목만 유지.
    데이터 소스: 국내=네이버금융/KRX, 미국주식·ETF·금=Yahoo Finance, 코인=업비트, 달러=원/달러 환율 */
 const SRC_KR="네이버금융/KRX",SRC_US="Yahoo Finance",SRC_COIN="업비트",SRC_FX="원/달러 환율";
@@ -210,6 +215,8 @@ const fmtWon=v=>Math.round(v).toLocaleString("ko-KR")+"원";
 const cls=r=>r>0.00005?"up":r<-0.00005?"down":"flat";
 const md=d=>{const p=d.split("-");return Number(p[1])+"/"+Number(p[2]);};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sampleBadge=()=>IS_SAMPLE?'<span class="sample-badge">예시</span>':"";
+const nameLabel=p=>`${p.emoji} ${p.name}${sampleBadge()}`;
 const ranked=PARTICIPANTS.map(p=>({p,ret:portfolioReturn(p,LATEST),prevRet:portfolioReturn(p,PREV),
  prevRank:0})).sort((a,b)=>b.ret-a.ret);
 const prevOrder=[...ranked].sort((a,b)=>b.prevRet-a.prevRet);
@@ -219,7 +226,7 @@ function rankRows(){return ranked.map(r=>{const diff=r.prevRank-r.rank;
  const arrow=diff>0?'<span class="arrow up">▲'+diff+'</span>':diff<0?'<span class="arrow down">▼'+(-diff)+'</span>':'<span class="arrow flat">—</span>';
  const gap=r.rank===1?"선두":"1위와 "+((ranked[0].ret-r.ret)*100).toFixed(2)+"%p";
  return `<div class="rank-row"><div class="medal">${MEDALS[r.rank-1]}</div>
- <div class="who"><b>${r.p.emoji} ${r.p.name}</b> ${arrow}<div class="small">${fmtWon(CAPITAL*(1+r.ret))} · ${gap} · 전일 ${fmtPct(r.ret-r.prevRet)}</div></div>
+ <div class="who"><b>${nameLabel(r.p)}</b> ${arrow}<div class="small">${fmtWon(CAPITAL*(1+r.ret))} · ${gap} · 전일 ${fmtPct(r.ret-r.prevRet)}</div></div>
  <div class="ret ${cls(r.ret)}" data-count="${(r.ret*100).toFixed(2)}">0.00%</div></div>`;}).join("");}
 function tickerHTML(){const items=Object.keys(ASSETS).filter(c=>c!=="CASH").map(c=>{const r=assetReturn(c,LATEST);
  return `<span>${ASSETS[c].name} <span class="${cls(r)}">${fmtPct(r)}</span></span>`;}).join("");
@@ -237,16 +244,16 @@ function statusHTML(){const now=new Date();
  return `<div class="status">
  <div class="stat"><div class="k">최종 판정까지</div><div class="v">${ddayText(FINAL_AT,now)}</div><div class="small">1/22(금) 18:00 가격 확정 · ${remainText(FINAL_AT,now)}</div></div>
  <div class="stat"><div class="k">포트폴리오 제출 마감</div><div class="v">${now<SUBMIT_AT?ddayText(SUBMIT_AT,now):"마감"}</div><div class="small">1/4 20:00~23:00 구성 · 23:00까지 제출 · ${remainText(SUBMIT_AT,now)}</div></div>
- <div class="stat"><div class="k">${now<START_AT?"예시 기준일 (시작 전)":"현재 기준일"}</div><div class="v">${md(LATEST)} 종가</div><div class="small">${now<START_AT?"실제 순위가 아닌 예시 계산이에요":"실제 종가 기준"} · 환율 ${PRICES.fx[LATEST].toLocaleString()}원/$</div></div>
+ <div class="stat"><div class="k">${IS_SAMPLE?"예시 기준일 (시작 전)":"현재 기준일"}</div><div class="v">${md(LATEST)} 종가</div><div class="small">${IS_SAMPLE?"실제 순위가 아닌 예시 계산이에요":"실제 가격 기준"} · 환율 ${PRICES.fx[LATEST].toLocaleString()}원/$</div></div>
  <div class="stat"><div class="k">진행률</div><div class="v">${pct.toFixed(0)}%</div><div class="bar"><i style="width:${pct}%"></i></div><div class="small">${phase}</div></div></div>`;}
 function refreshStatus(){const el=document.getElementById("statusBox");if(el)el.innerHTML=statusHTML();}
 function highlights(){const mvp=[...ranked].sort((a,b)=>(b.ret-b.prevRet)-(a.ret-a.prevRet))[0],last=ranked[ranked.length-1];
  return `<div class="grid2">
- <div class="hl mvp"><div class="small">🔥 오늘의 MVP (전일 대비)</div><div class="big">${mvp.p.emoji} ${mvp.p.name}</div>
+ <div class="hl mvp"><div class="small">🔥 오늘의 MVP (전일 대비)</div><div class="big">${nameLabel(mvp.p)}</div>
  <div class="${cls(mvp.ret-mvp.prevRet)}" style="font-weight:900">${fmtPct(mvp.ret-mvp.prevRet)}</div><div class="small">현재 ${mvp.rank}위 · ${fmtPct(mvp.ret)}</div></div>
- <div class="hl last"><div class="small">🧊 현재 꼴찌</div><div class="big">${last.p.emoji} ${last.p.name}</div>
+ <div class="hl last"><div class="small">🧊 현재 꼴찌</div><div class="big">${nameLabel(last.p)}</div>
  <div class="${cls(last.ret)}" style="font-weight:900">${fmtPct(last.ret)}</div><div class="small">1위와 ${((ranked[0].ret-last.ret)*100).toFixed(2)}%p 차이 · 아직 몰라요!</div></div></div>`;}
-function legendHTML(){return `<div class="legend">${PARTICIPANTS.map(p=>`<span><span class="dot" style="background:${p.color}"></span>${p.emoji} ${p.name}</span>`).join("")}</div>`;}
+function legendHTML(){return `<div class="legend">${PARTICIPANTS.map(p=>`<span><span class="dot" style="background:${p.color}"></span>${nameLabel(p)}</span>`).join("")}</div>`;}
 function donut(p){let acc=0;const r=46,c=2*Math.PI*r;
  const sum=p.holdings.reduce((s,h)=>s+h.weight,0);
  const holds=sum<100?[...p.holdings.filter(h=>h.code!=="CASH"),{code:"CASH",weight:(p.holdings.find(h=>h.code==="CASH")?.weight||0)+(100-sum)}]:p.holdings;
@@ -260,7 +267,7 @@ function participantCards(){return ranked.map(r=>{const p=r.p;
  <td class="${cls(ar)}">${fmtPct(ar)}</td><td class="${cls(contrib)}">${fmtPct(contrib)}</td></tr>`;}).join("");
  const sumW=p.holdings.reduce((s,h)=>s+h.weight,0);
  const autoRow=sumW<100?`<tr><td><span class="dot" style="background:#8a94a6"></span>현금(자동)<div class="small">안 채운 비중</div></td><td>${100-sumW}%</td><td class="flat">0.00%</td><td class="flat">0.00%</td></tr>`:"";
- return `<div class="card"><h2>${MEDALS[r.rank-1]} ${p.emoji} ${p.name} <span class="${cls(r.ret)}">${fmtPct(r.ret)}</span></h2>
+ return `<div class="card"><h2>${MEDALS[r.rank-1]} ${nameLabel(p)} <span class="${cls(r.ret)}">${fmtPct(r.ret)}</span></h2>
  <div class="donut-wrap">${donut(p)}<div style="flex:1;min-width:0"><div class="small">평가금액</div>
  <div style="font-size:20px;font-weight:900">${fmtWon(CAPITAL*(1+r.ret))}</div>
  <div class="small">종목 ${p.holdings.length}개 (현금 포함) · 비중 합 ${p.holdings.reduce((s,h)=>s+h.weight,0)}%${p.holdings.reduce((s,h)=>s+h.weight,0)<100?" · 나머지 현금(자동) "+(100-p.holdings.reduce((s,h)=>s+h.weight,0))+"%":""}</div></div></div>
@@ -419,7 +426,7 @@ function bindPicker(){document.querySelectorAll("[data-cat]").forEach(b=>b.oncli
 const TABS=[
 {id:"main",label:"🏠 메인",html:()=>`<div class="card"><h2>📊 실시간 대시보드</h2><div id="statusBox">${statusHTML()}</div></div>
  ${tickerHTML()}
- <div class="card"><h2>🏆 ${new Date()<START_AT?"예시 순위 (시작 전)":"실시간 순위"} <span class="small">${md(LATEST)} 종가 기준</span></h2>${rankRows()}</div>
+ <div class="card"><h2>🏆 ${IS_SAMPLE?"예시 순위 (시작 전)":"실시간 순위"} <span class="small">${md(LATEST)} 종가 기준</span></h2>${rankRows()}</div>
  <div class="card"><h2>📈 수익률 추이</h2><canvas id="mainChart"></canvas>${legendHTML()}</div>
  ${highlights()}`},
 {id:"rank",label:"🏆 순위",html:()=>`<div class="card"><h2>🏆 전체 순위</h2>${rankRows()}
@@ -451,7 +458,7 @@ function drawChart(cv,progress){if(!cv||!cv.offsetParent)return;const dpr=window
  const series=PARTICIPANTS.map(p=>({p,vals:DATES.map(d=>portfolioReturn(p,d)*100)}));
  let min=Math.min(0,...series.flatMap(s=>s.vals)),max=Math.max(0,...series.flatMap(s=>s.vals));
  const pad=(max-min)*0.15||1;min-=pad;max+=pad;
- const L=38,R=52,T=14,B=26,x=i=>L+(W-L-R)*i/(DATES.length-1),y=v=>T+(H-T-B)*(1-(v-min)/(max-min));
+ const L=38,R=IS_SAMPLE?68:52,T=14,B=26,x=i=>L+(W-L-R)*i/(DATES.length-1),y=v=>T+(H-T-B)*(1-(v-min)/(max-min));
  ctx.strokeStyle="rgba(255,255,255,.14)";ctx.fillStyle="#9aa7bd";ctx.font="11px Pretendard";ctx.lineWidth=1;
  [min+pad,0,max-pad].forEach(v=>{ctx.beginPath();ctx.moveTo(L,y(v));ctx.lineTo(W-R,y(v));ctx.stroke();
   ctx.fillText(v.toFixed(1)+"%",4,y(v)+4);});
@@ -461,7 +468,7 @@ function drawChart(cv,progress){if(!cv||!cv.offsetParent)return;const dpr=window
   s.vals.slice(0,n).forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();
   const last=s.vals[s.vals.length-1];ctx.fillStyle=s.p.color;
   ctx.beginPath();ctx.arc(x(DATES.length-1),y(last),3.5,0,7);ctx.fill();
-  ctx.font="bold 11px Pretendard";ctx.fillText(s.p.name,x(DATES.length-1)+7,y(last)+4);});}
+  ctx.font="bold 11px Pretendard";ctx.fillText(s.p.name+(IS_SAMPLE?" 예시":""),x(DATES.length-1)+7,y(last)+4);});}
 function drawCharts(){let start=null;function step(ts){if(!start)start=ts;
  const p=Math.min(1,(ts-start)/1100);drawChart(document.getElementById("mainChart"),p);
  drawChart(document.getElementById("rankChart"),p);if(p<1)requestAnimationFrame(step);}
