@@ -1,0 +1,36 @@
+name: 쪽방 개미왕전 가격 갱신
+
+on:
+  schedule:
+    - cron: "30 11 * * *"
+    - cron: "0 9 22 1 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: antking-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 가격 조회 및 페이지 업데이트
+        run: node antking/update-prices.mjs
+      - name: 변경 사항 커밋/푸시
+        run: |
+          if git diff --quiet -- antking/index.html; then
+            echo "변경 사항 없음"
+            exit 0
+          fi
+          git config user.name "antking-bot"
+          git config user.email "antking-bot@users.noreply.github.com"
+          git add antking/index.html
+          git commit -m "개미왕전 가격 자동 갱신"
+          git push
