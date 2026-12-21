@@ -249,6 +249,12 @@ function participantCards(){return ranked.map(r=>{const p=r.p;
  <div class="small">종목 ${p.holdings.length}개 (현금 포함) · 비중 합 ${p.holdings.reduce((s,h)=>s+h.weight,0)}%${p.holdings.reduce((s,h)=>s+h.weight,0)<100?" · 나머지 현금(자동) "+(100-p.holdings.reduce((s,h)=>s+h.weight,0))+"%":""}</div></div></div>
  <table><tr><th>종목</th><th>비중</th><th>종목 수익률</th><th>기여도</th></tr>${rows}</table></div>`;}).join("");}
 const RULES_HTML=`
+<div class="card" style="border:1px solid rgba(255,201,77,.55);background:linear-gradient(150deg,rgba(255,201,77,.16),rgba(124,108,255,.14))"><h2>⚡ 세줄 요약</h2>
+<div style="display:grid;gap:10px;margin-top:4px">
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">1</span><p style="margin:2px 0;line-height:1.55"><b>1/4(월) 20:00</b> 애프터마켓 마감 가격 보고, 현금 포함 <b>최대 6종목</b> 골라 <b>23:00까지 제출</b> 📮</p></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">2</span><p style="margin:2px 0;line-height:1.55"><b>중간 매매 없음.</b> 안 채운 비중은 현금 자동, 미장·코인·금·달러는 자정 가격 기준 🎲</p></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">3</span><p style="margin:2px 0;line-height:1.55"><b>1/22(금) 18:00</b> 가격으로 최종 판정, 우승 상금 <b>5만원 + 회비 장투 종목 선택권</b> 👑</p></div>
+</div></div>
 <div class="card"><h2>🐜 개미들의 1월 레이스</h2>
 <div class="ant-track"><span class="track-flag" style="left:2%">🏁</span><span class="track-flag" style="left:45%">📈</span><span class="track-flag" style="right:2%">🏆</span><span class="ant">🐜</span></div>
 <p class="small">딱 한 번 포트폴리오를 짜서 제출하면 끝! 그다음 1/22까지는 매일 순위표 보면서 놀리기만 하면 돼요. 매매 실력이 아니라 <b>종목 고르는 눈</b> 대결입니다.</p>
