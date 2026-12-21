@@ -98,6 +98,10 @@ footer{text-align:center;color:var(--faint);font-size:12px;margin-top:22px;line-
 .cta{display:flex;gap:8px;margin-top:12px}.cta button{flex:1;border:0;border-radius:14px;padding:14px 8px;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
 .cta .go{background:linear-gradient(135deg,var(--gold),#ff9f43);color:#231a00}
 .cta .how{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.price-stamp{margin:-2px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.22);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.price-stamp b{color:var(--text)}
+.share-rank{width:100%;border:0;border-radius:15px;padding:14px;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#fee500,#ffd43b);color:#231a00;margin-top:12px}
+.share-rank:disabled{opacity:.55;cursor:wait}
 .tab{min-height:44px}.chip{min-height:40px}
 .rm{min-width:38px;min-height:38px}
 input[type=range]{height:36px}
@@ -130,7 +134,7 @@ const PARTICIPANTS=[
 {name:"동주",emoji:"🐺",color:"#ff5c6c",holdings:[{code:"069500",weight:40},{code:"GOLD",weight:25},{code:"USD",weight:20},{code:"CASH",weight:15}]},
 {name:"한빈",emoji:"🦉",color:"#4d8dff",holdings:[{code:"QQQ",weight:45},{code:"005930",weight:20},{code:"ETH",weight:15},{code:"GOLD",weight:10},{code:"CASH",weight:10}]},
 {name:"의현",emoji:"👑",color:"#ff9f43",holdings:[{code:"005930",weight:30},{code:"QQQ",weight:25},{code:"BTC",weight:15},{code:"GOLD",weight:10},{code:"USD",weight:10},{code:"CASH",weight:10}]}];
-/*DATA:PRICES:START*/const PRICES={"dates":["2026-12-21","2026-12-22","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-11","2027-01-12"],"fx":{"2026-12-21":1333.43,"2026-12-22":1333.21,"2027-01-04":1452,"2027-01-05":1448,"2027-01-06":1455,"2027-01-07":1461,"2027-01-08":1457,"2027-01-11":1449,"2027-01-12":1444},"close":{"005930":{"2026-12-21":186200,"2026-12-22":186200,"2027-01-04":71500,"2027-01-05":72800,"2027-01-06":71900,"2027-01-07":74200,"2027-01-08":73600,"2027-01-11":75400,"2027-01-12":76100},"035420":{"2026-12-21":157300,"2026-12-22":157400,"2027-01-04":218000,"2027-01-05":214500,"2027-01-06":221000,"2027-01-07":219500,"2027-01-08":226000,"2027-01-11":223500,"2027-01-12":231000},"069500":{"2026-12-21":82410,"2026-12-22":82410,"2027-01-04":38250,"2027-01-05":38610,"2027-01-06":38420,"2027-01-07":39180,"2027-01-08":38940,"2027-01-11":39620,"2027-01-12":39980},"QQQ":{"2026-12-21":680.53,"2026-12-22":677.8,"2027-01-04":512.4,"2027-01-05":518.9,"2027-01-06":515.2,"2027-01-07":524.6,"2027-01-08":521.8,"2027-01-11":530.4,"2027-01-12":527.1},"BTC":{"2026-12-21":45844.9244,"2026-12-22":45573.4669,"2027-01-04":97400,"2027-01-05":99800,"2027-01-06":96200,"2027-01-07":101500,"2027-01-08":103200,"2027-01-11":100800,"2027-01-12":105600},"GOLD":{"2026-12-21":156932.7512,"2026-12-22":155788.1016,"2027-01-04":128500,"2027-01-05":129200,"2027-01-06":128900,"2027-01-07":130400,"2027-01-08":131100,"2027-01-11":130600,"2027-01-12":132000},"ETH":{"2026-12-21":1516.39,"2026-12-22":1498.6387,"2027-01-04":3410,"2027-01-05":3520,"2027-01-06":3380,"2027-01-07":3610,"2027-01-08":3540,"2027-01-11":3720,"2027-01-12":3890}}};
+/*DATA:PRICES:START*/const PRICES={"dates":["2026-12-21","2026-12-22","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-11","2027-01-12"],"times":{"2026-12-21":"20:00","2026-12-22":"06:00"},"fx":{"2026-12-21":1333.43,"2026-12-22":1333.21,"2027-01-04":1452,"2027-01-05":1448,"2027-01-06":1455,"2027-01-07":1461,"2027-01-08":1457,"2027-01-11":1449,"2027-01-12":1444},"close":{"005930":{"2026-12-21":186200,"2026-12-22":186200,"2027-01-04":71500,"2027-01-05":72800,"2027-01-06":71900,"2027-01-07":74200,"2027-01-08":73600,"2027-01-11":75400,"2027-01-12":76100},"035420":{"2026-12-21":157300,"2026-12-22":157400,"2027-01-04":218000,"2027-01-05":214500,"2027-01-06":221000,"2027-01-07":219500,"2027-01-08":226000,"2027-01-11":223500,"2027-01-12":231000},"069500":{"2026-12-21":82410,"2026-12-22":82410,"2027-01-04":38250,"2027-01-05":38610,"2027-01-06":38420,"2027-01-07":39180,"2027-01-08":38940,"2027-01-11":39620,"2027-01-12":39980},"QQQ":{"2026-12-21":680.53,"2026-12-22":677.8,"2027-01-04":512.4,"2027-01-05":518.9,"2027-01-06":515.2,"2027-01-07":524.6,"2027-01-08":521.8,"2027-01-11":530.4,"2027-01-12":527.1},"BTC":{"2026-12-21":45844.9244,"2026-12-22":45573.4669,"2027-01-04":97400,"2027-01-05":99800,"2027-01-06":96200,"2027-01-07":101500,"2027-01-08":103200,"2027-01-11":100800,"2027-01-12":105600},"GOLD":{"2026-12-21":156932.7512,"2026-12-22":155788.1016,"2027-01-04":128500,"2027-01-05":129200,"2027-01-06":128900,"2027-01-07":130400,"2027-01-08":131100,"2027-01-11":130600,"2027-01-12":132000},"ETH":{"2026-12-21":1516.39,"2026-12-22":1498.6387,"2027-01-04":3410,"2027-01-05":3520,"2027-01-06":3380,"2027-01-07":3610,"2027-01-08":3540,"2027-01-11":3720,"2027-01-12":3890}}};
 /*DATA:PRICES:END*/
 /* 종목 고르기용 예시 참고가 (실제 시세 아님). 목록은 API로 시세 조회 가능한 종목만 유지.
    데이터 소스: 국내=네이버금융/KRX, 미국주식·ETF·금=Yahoo Finance, 코인=업비트, 달러=원/달러 환율 */
@@ -216,6 +220,14 @@ const md=d=>{const p=d.split("-");return Number(p[1])+"/"+Number(p[2]);};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sampleBadge=()=>IS_SAMPLE?'<span class="sample-badge">예시</span>':"";
 const nameLabel=p=>`${p.emoji} ${p.name}${sampleBadge()}`;
+
+const priceTime=d=>(PRICES.times&&PRICES.times[d])||"20:00";
+const basePriceLabel=()=>BASE_DATE==="2027-01-04"
+ ?"2027-01-04 20:00 국내 · 24:00 해외/코인"
+ :`${BASE_DATE} ${priceTime(BASE_DATE)}`;
+const latestPriceLabel=()=>`${LATEST} ${priceTime(LATEST)}`;
+const priceStampHTML=()=>`<div class="price-stamp">기준주가: <b>${basePriceLabel()}</b><br>최신 가격: <b>${latestPriceLabel()}</b> · 환율 ${PRICES.fx[LATEST].toLocaleString()}원/$${IS_SAMPLE?"<br>예시/테스트 데이터예요":""}</div>`;
+const shareRankButton=()=>`<button class="share-rank" type="button" data-share-rank>📸 순위 이미지 공유</button>`;
 const ranked=PARTICIPANTS.map(p=>({p,ret:portfolioReturn(p,LATEST),prevRet:portfolioReturn(p,PREV),
  prevRank:0})).sort((a,b)=>b.ret-a.ret);
 const prevOrder=[...ranked].sort((a,b)=>b.prevRet-a.prevRet);
@@ -243,7 +255,7 @@ function statusHTML(){const now=new Date();
  return `<div class="status">
  <div class="stat"><div class="k">최종 판정까지</div><div class="v">${ddayText(FINAL_AT,now)}</div><div class="small">1/22(금) 20:00 가격 확정 · ${remainText(FINAL_AT,now)}</div></div>
  <div class="stat"><div class="k">포트폴리오 제출 마감</div><div class="v">${now<SUBMIT_AT?ddayText(SUBMIT_AT,now):"마감"}</div><div class="small">1/4 20:00~23:00 구성 · 23:00까지 제출 · ${remainText(SUBMIT_AT,now)}</div></div>
- <div class="stat"><div class="k">${IS_SAMPLE?"예시 기준일 (시작 전)":"현재 기준일"}</div><div class="v">${md(LATEST)} 종가</div><div class="small">${IS_SAMPLE?"실제 순위가 아닌 예시 계산이에요":"실제 가격 기준"} · 환율 ${PRICES.fx[LATEST].toLocaleString()}원/$</div></div>
+ <div class="stat"><div class="k">${IS_SAMPLE?"예시/테스트 가격":"기준주가 · 최신 가격"}</div><div class="v" style="font-size:16px;line-height:1.45">${latestPriceLabel()}</div><div class="small">기준주가: ${basePriceLabel()}<br>최신 가격: ${latestPriceLabel()} · 환율 ${PRICES.fx[LATEST].toLocaleString()}원/$${IS_SAMPLE?"<br>실제 순위가 아닌 예시 계산이에요":""}</div></div>
  <div class="stat"><div class="k">진행률</div><div class="v">${pct.toFixed(0)}%</div><div class="bar"><i style="width:${pct}%"></i></div><div class="small">${phase}</div></div></div>`;}
 function refreshStatus(){const el=document.getElementById("statusBox");if(el)el.innerHTML=statusHTML();}
 function highlights(){const mvp=[...ranked].sort((a,b)=>(b.ret-b.prevRet)-(a.ret-a.prevRet))[0],last=ranked[ranked.length-1];
@@ -425,10 +437,10 @@ function bindPicker(){document.querySelectorAll("[data-cat]").forEach(b=>b.oncli
 const TABS=[
 {id:"main",label:"🏠 메인",html:()=>`<div class="card"><h2>📊 실시간 대시보드</h2><div id="statusBox">${statusHTML()}</div></div>
  ${tickerHTML()}
- <div class="card"><h2>🏆 ${IS_SAMPLE?"예시 순위 (시작 전)":"실시간 순위"} <span class="small">${md(LATEST)} 종가 기준</span></h2>${rankRows()}</div>
+ <div class="card"><h2>🏆 ${IS_SAMPLE?"예시 순위 (시작 전)":"실시간 순위"}</h2>${priceStampHTML()}${rankRows()}${shareRankButton()}</div>
  <div class="card"><h2>📈 수익률 추이</h2><canvas id="mainChart"></canvas>${legendHTML()}</div>
  ${highlights()}`},
-{id:"rank",label:"🏆 순위",html:()=>`<div class="card"><h2>🏆 전체 순위</h2>${rankRows()}
+{id:"rank",label:"🏆 순위",html:()=>`<div class="card"><h2>🏆 전체 순위</h2>${priceStampHTML()}${rankRows()}${shareRankButton()}
  <p class="small" style="margin-top:10px">화살표는 전일 대비 순위 변동이에요. 최종 순위는 1/22(금) 20:00 가격(국내 애프터마켓 · 해외/코인/금/달러 동시각, 국내 ETF만 15:30 종가)으로 확정됩니다.</p></div>
  <div class="card"><h2>📈 날짜별 수익률</h2><canvas id="rankChart"></canvas>${legendHTML()}</div>`},
 {id:"people",label:"👤 참가자",html:()=>participantCards()},
@@ -472,6 +484,76 @@ function drawCharts(){let start=null;function step(ts){if(!start)start=ts;
  const p=Math.min(1,(ts-start)/1100);drawChart(document.getElementById("mainChart"),p);
  drawChart(document.getElementById("rankChart"),p);if(p<1)requestAnimationFrame(step);}
  requestAnimationFrame(step);}
+
+function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function makeRankImageBlob(){
+ const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;
+ const ctx=cv.getContext("2d");
+ const bg=ctx.createLinearGradient(0,0,1080,1350);
+ bg.addColorStop(0,"#171233");bg.addColorStop(.55,"#0b0f1a");bg.addColorStop(1,"#063b3d");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+ const glow=ctx.createRadialGradient(150,80,20,150,80,520);
+ glow.addColorStop(0,"rgba(124,108,255,.55)");glow.addColorStop(1,"rgba(124,108,255,0)");
+ ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1350);
+ ctx.textAlign="left";ctx.fillStyle="#ffc94d";
+ ctx.font="900 30px Pretendard, sans-serif";ctx.fillText("ZZOKBANG INVESTMENT LEAGUE",72,92);
+ ctx.fillStyle="#f2f5fb";ctx.font="900 76px Pretendard, sans-serif";
+ ctx.fillText("👑 쪽방 개미왕전",68,178);
+ ctx.fillStyle="#c7d2e6";ctx.font="700 34px Pretendard, sans-serif";
+ ctx.fillText(IS_SAMPLE?"중간 순위 · 예시/테스트":"중간 순위",72,232);
+ ctx.font="600 29px Pretendard, sans-serif";ctx.fillStyle="#9aa7bd";
+ ctx.fillText(`기준주가  ${basePriceLabel()}`,72,292);
+ ctx.fillText(`최신 가격  ${latestPriceLabel()}`,72,338);
+ const medals=["🥇","🥈","🥉","4","5","6"];
+ ranked.forEach((r,i)=>{
+  const y=392+i*128;
+  roundedRect(ctx,64,y,952,104,28);
+  ctx.fillStyle=i===0?"rgba(255,201,77,.20)":"rgba(255,255,255,.075)";ctx.fill();
+  ctx.strokeStyle=i===0?"rgba(255,201,77,.75)":"rgba(255,255,255,.14)";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle=r.p.color;ctx.beginPath();ctx.arc(126,y+52,34,0,Math.PI*2);ctx.fill();
+  ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 34px Pretendard, sans-serif";
+  ctx.fillText(medals[i],126,y+64);
+  ctx.textAlign="left";ctx.fillStyle="#f2f5fb";ctx.font="900 42px Pretendard, sans-serif";
+  ctx.fillText(`${r.p.emoji} ${r.p.name}${IS_SAMPLE?" · 예시":""}`,188,y+48);
+  ctx.fillStyle="#9aa7bd";ctx.font="600 28px Pretendard, sans-serif";
+  ctx.fillText(fmtWon(CAPITAL*(1+r.ret)),190,y+88);
+  ctx.textAlign="right";
+  ctx.fillStyle=r.ret>0.00005?"#ff7180":r.ret<-0.00005?"#6ea8ff":"#c7d2e6";
+  ctx.font="900 46px Pretendard, sans-serif";ctx.fillText(fmtPct(r.ret),970,y+67);
+  ctx.textAlign="left";
+ });
+ roundedRect(ctx,64,1178,952,104,28);
+ const prize=ctx.createLinearGradient(64,1178,1016,1282);
+ prize.addColorStop(0,"rgba(255,201,77,.32)");prize.addColorStop(1,"rgba(255,92,108,.22)");
+ ctx.fillStyle=prize;ctx.fill();ctx.strokeStyle="rgba(255,201,77,.65)";ctx.stroke();
+ ctx.textAlign="center";ctx.fillStyle="#ffd76a";ctx.font="900 36px Pretendard, sans-serif";
+ ctx.fillText("🏆 우승 상금 5만원 + 회비 장투 종목 선택권",540,1224);
+ ctx.fillStyle="#e8eef9";ctx.font="800 31px Pretendard, sans-serif";
+ ctx.fillText("ehhan.kr/antking",540,1268);
+ return new Promise((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(new Error("이미지 생성 실패")),"image/png"));
+}
+async function shareRankImage(btn){
+ const label=btn.textContent;btn.disabled=true;btn.textContent="📸 이미지 만드는 중…";
+ try{
+  const blob=await makeRankImageBlob();
+  const file=new File([blob],`antking-rank-${LATEST}-${priceTime(LATEST).replace(":","")}.png`,{type:"image/png"});
+  const shareData={title:"👑 쪽방 개미왕전 중간 순위",
+   text:`쪽방 개미왕전 중간 순위 (${latestPriceLabel()} 기준)${IS_SAMPLE?" · 예시/테스트":""}`,
+   url:"https://ehhan.kr/antking/",files:[file]};
+  if(navigator.share&&navigator.canShare&&navigator.canShare(shareData)){
+   await navigator.share(shareData);btn.textContent="✅ 공유 완료";
+  }else{
+   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+   btn.textContent="✅ PNG 다운로드 완료";
+  }
+ }catch(err){
+  if(err&&err.name==="AbortError")btn.textContent=label;
+  else{console.error(err);btn.textContent="⚠️ 이미지 생성 실패 · 다시 눌러주세요";}
+ }finally{btn.disabled=false;setTimeout(()=>{if(btn.textContent!=="📸 이미지 만드는 중…")btn.textContent=label;},2600);}
+}
+document.querySelectorAll("[data-share-rank]").forEach(b=>b.onclick=()=>shareRankImage(b));
 bindPicker();countUp();drawCharts();refreshStatus();setInterval(refreshStatus,60000);
 window.addEventListener("resize",()=>drawCharts());
 </script></body></html>

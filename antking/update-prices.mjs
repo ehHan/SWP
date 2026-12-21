@@ -172,6 +172,8 @@ async function main() {
   if (fx == null) { fx = prevFx; warn(`환율은 직전 값 ${fx} 유지`); }
   log(`원/달러 환율: ${fx}`);
 
+  prices.times = prices.times || {};
+  prices.times[DATE] = TARGET_TIME;
   prices.fx[DATE] = Math.round(fx * 100) / 100;
   if (!prices.dates.includes(DATE)) prices.dates.push(DATE);
   prices.dates.sort();
@@ -201,6 +203,7 @@ async function main() {
   /* 날짜 순서대로 fx/close 키 정렬 (diff 가독성) */
   const sortByDate = (obj) => Object.fromEntries(
     Object.keys(obj).sort().map((k) => [k, obj[k]]));
+  prices.times = sortByDate(prices.times);
   prices.fx = sortByDate(prices.fx);
   for (const code of Object.keys(prices.close)) prices.close[code] = sortByDate(prices.close[code]);
 
