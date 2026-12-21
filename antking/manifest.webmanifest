@@ -1,0 +1,24 @@
+{
+  "name": "쪽방 개미왕전",
+  "short_name": "개미왕전",
+  "description": "쪽방 1월 모의투자 대결 대시보드",
+  "start_url": "/antking/",
+  "scope": "/antking/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "/antking/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/antking/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
