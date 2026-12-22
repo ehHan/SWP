@@ -2,9 +2,9 @@ name: 쪽방 개미왕전 가격 갱신
 
 on:
   schedule:
-    - cron: "0 21 * * *"
-    - cron: "0 3 * * *"
-    - cron: "0 11 * * *"
+    - cron: "7 21 * * *"
+    - cron: "7 3 * * *"
+    - cron: "7 11 * * *"
   workflow_dispatch:
 
 permissions:
