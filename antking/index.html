@@ -114,7 +114,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;margin-top:22px;line-
 .tab{min-height:44px}.chip{min-height:40px}
 .rm{min-width:38px;min-height:38px}
 input[type=range]{height:36px}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.table-wrap table{min-width:520px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.table-wrap table{min-width:520px}.table-wrap table.hold-table{min-width:640px}.hold-table th,.hold-table td{white-space:nowrap}.hold-table td:first-child{white-space:normal;min-width:110px}.hold-table .total-row td{border-top:2px solid rgba(255,255,255,.18);font-weight:800;background:rgba(255,255,255,.04)}
 @media(max-width:480px){h1{font-size:27px}canvas{height:240px}.tab{font-size:12px;padding:10px 4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="wrap">
@@ -219,6 +219,17 @@ function assetReturn(code,date){const a=ASSETS[code];if(!a||a.currency==="CASH")
  if(a.currency==="FX")return PRICES.fx[date]/PRICES.fx[BASE_DATE]-1;
  const now=PRICES.close[code][date],base=PRICES.close[code][BASE_DATE];if(now==null||base==null)return 0;
  if(a.currency==="USD")return(now*PRICES.fx[date])/(base*PRICES.fx[BASE_DATE])-1;return now/base-1;}
+const PREV_DATE=DATES.length>1?DATES[DATES.length-2]:null;
+function priceOf(code,date){const a=ASSETS[code];if(!a||a.currency==="CASH")return null;
+ if(a.currency==="FX")return PRICES.fx[date];
+ return PRICES.close[code]?PRICES.close[code][date]:null;}
+function fmtPrice(code,v){if(v==null)return"-";const a=ASSETS[code];
+ if(a.currency==="USD")return"$"+v.toLocaleString("en-US",{maximumFractionDigits:2});
+ if(code==="GOLD")return Math.round(v).toLocaleString("ko-KR")+"원/g";
+ if(a.currency==="FX")return v.toLocaleString("ko-KR")+"원/$";
+ return Math.round(v).toLocaleString("ko-KR")+"원";}
+const fmtSignedWon=v=>(v>0?"+":v<0?"−":"")+fmtWon(Math.abs(v));
+function deltaCell(ret,amount){return `<span class="${cls(ret)}" style="font-weight:800">${fmtPct(ret)}</span><div class="small ${cls(amount)}">${fmtSignedWon(amount)}</div>`;}
 function portfolioReturn(p,date){const sum=p.holdings.reduce((s,h)=>s+h.weight,0);
  const cashAuto=Math.max(0,100-sum); /* 안 채운 비중은 현금(수익률 0%)으로 자동 충당 */
  return p.holdings.reduce((s,h)=>s+h.weight/100*assetReturn(h.code,date),0)+cashAuto/100*0;}
@@ -281,17 +292,29 @@ function donut(p){let acc=0;const r=46,c=2*Math.PI*r;
  return `<circle cx="59" cy="59" r="${r}" fill="none" stroke="${SEG[i%6]}" stroke-width="17" stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${off}" transform="rotate(-90 59 59)"/>`;}).join("");
  return `<svg class="donut" viewBox="0 0 118 118">${segs}<text x="59" y="63" text-anchor="middle" font-size="24">${p.emoji}</text></svg>`;}
 function participantCards(){return ranked.map(r=>{const p=r.p;
- const rows=p.holdings.map((h,i)=>{const ar=assetReturn(h.code,LATEST),contrib=h.weight/100*ar;
- return `<tr><td><span class="dot" style="background:${SEG[i%6]}"></span>${ASSETS[h.code].name}<div class="small">${ASSETS[h.code].type}</div></td>
- <td><div class="wbar"><i style="width:${h.weight}%;background:${SEG[i%6]}"></i></div>${h.weight}%</td>
- <td class="${cls(ar)}">${fmtPct(ar)}</td><td class="${cls(contrib)}">${fmtPct(contrib)}</td></tr>`;}).join("");
  const sumW=p.holdings.reduce((s,h)=>s+h.weight,0);
- const autoRow=sumW<100?`<tr><td><span class="dot" style="background:#8a94a6"></span>현금(자동)<div class="small">안 채운 비중</div></td><td>${100-sumW}%</td><td class="flat">0.00%</td><td class="flat">0.00%</td></tr>`:"";
+ const holds=sumW<100?[...p.holdings,{code:"CASH",weight:100-sumW,auto:true}]:p.holdings;
+ const rows=holds.map((h,i)=>{const a=ASSETS[h.code],principal=CAPITAL*h.weight/100;
+  const retBase=assetReturn(h.code,LATEST);
+  const retPrev=PREV_DATE?assetReturn(h.code,PREV_DATE):null;
+  const dayRet=retPrev==null?null:(1+retBase)/(1+retPrev)-1;
+  const dayAmt=retPrev==null?null:principal*(retBase-retPrev);
+  const baseP=priceOf(h.code,BASE_DATE),nowP=priceOf(h.code,LATEST);
+  return `<tr><td><span class="dot" style="background:${h.auto?"#8a94a6":SEG[i%6]}"></span>${a.name}${h.auto?"(자동)":""}<div class="small">${h.auto?"안 채운 비중":a.type}</div></td>
+ <td><div class="wbar"><i style="width:${h.weight}%;background:${h.auto?"#8a94a6":SEG[i%6]}"></i></div>${h.weight}%<div class="small">${fmtWon(principal)}</div></td>
+ <td>${fmtPrice(h.code,baseP)}<div class="small">→ ${fmtPrice(h.code,nowP)}</div></td>
+ <td>${deltaCell(retBase,principal*retBase)}</td>
+ <td>${dayRet==null?'<span class="flat">-</span>':deltaCell(dayRet,dayAmt)}</td></tr>`;}).join("");
+ const dayTotal=PREV_DATE?r.ret-r.prevRet:null;
+ const dayTotalRet=PREV_DATE?(1+r.ret)/(1+r.prevRet)-1:null;
  return `<div class="card"><h2>${MEDALS[r.rank-1]} ${nameLabel(p)} <span class="${cls(r.ret)}">${fmtPct(r.ret)}</span></h2>
  <div class="donut-wrap">${donut(p)}<div style="flex:1;min-width:0"><div class="small">평가금액</div>
  <div style="font-size:20px;font-weight:900">${fmtWon(CAPITAL*(1+r.ret))}</div>
- <div class="small">종목 ${p.holdings.length}개 (현금 포함) · 비중 합 ${p.holdings.reduce((s,h)=>s+h.weight,0)}%${p.holdings.reduce((s,h)=>s+h.weight,0)<100?" · 나머지 현금(자동) "+(100-p.holdings.reduce((s,h)=>s+h.weight,0))+"%":""}</div></div></div>
- <div class="table-wrap"><table><tr><th>종목</th><th>비중</th><th>종목 수익률</th><th>기여도</th></tr>${rows}${autoRow}</table></div></div>`;}).join("");}
+ <div class="small">최초 대비 <span class="${cls(r.ret)}"><b>${fmtPct(r.ret)} · ${fmtSignedWon(CAPITAL*r.ret)}</b></span>${dayTotal==null?"":`<br>어제(${md(PREV_DATE)}) 대비 <span class="${cls(dayTotal)}"><b>${fmtPct(dayTotalRet)} · ${fmtSignedWon(CAPITAL*dayTotal)}</b></span>`}<br>종목 ${p.holdings.length}개 (현금 포함) · 비중 합 ${sumW}%${sumW<100?" · 나머지 현금(자동) "+(100-sumW)+"%":""}</div></div></div>
+ <div class="table-wrap"><table class="hold-table"><tr><th>종목</th><th>비중·구매액</th><th>기준가(${md(BASE_DATE)})→현재가</th><th>최초 대비</th><th>어제 대비${PREV_DATE?"("+md(PREV_DATE)+")":""}</th></tr>${rows}
+ <tr class="total-row"><td>합계</td><td>100%<div class="small">${fmtWon(CAPITAL)}</div></td><td>${fmtWon(CAPITAL*(1+r.ret))}</td>
+ <td>${deltaCell(r.ret,CAPITAL*r.ret)}</td><td>${dayTotal==null?'<span class="flat">-</span>':deltaCell(dayTotalRet,CAPITAL*dayTotal)}</td></tr></table></div>
+ <p class="small" style="margin-top:8px">금액은 가상자본 1,000만원 × 비중 기준이에요. 어제 대비는 직전 가격일(${PREV_DATE?md(PREV_DATE):"-"}) 평가액과의 차이예요.</p></div>`;}).join("");}
 const RULES_HTML=`
 <div class="card" style="border:1px solid rgba(255,201,77,.55);background:linear-gradient(150deg,rgba(255,201,77,.16),rgba(124,108,255,.14))"><h2>⚡ 세줄 요약</h2>
 <div style="display:grid;gap:10px;margin-top:4px">
@@ -452,7 +475,7 @@ const TABS=[
 {id:"rank",label:"🏆 순위",html:()=>`<div class="card"><h2>🏆 전체 순위</h2>${priceStampHTML()}${rankRows()}${shareRankButton()}
  <p class="small" style="margin-top:10px">화살표는 전일 대비 순위 변동이에요. 최종 순위는 1/22(금) 20:00 가격(국내 애프터마켓 · 해외/코인/금/달러 동시각, 국내 ETF만 15:30 종가)으로 확정됩니다.</p></div>
  <div class="card"><h2>📈 날짜별 수익률</h2><canvas id="rankChart"></canvas>${legendHTML()}</div>`},
-{id:"people",label:"👤 참가자",html:()=>participantCards()},
+{id:"people",label:"👤 포트폴리오",html:()=>participantCards()},
 {id:"pick",label:"🎯 종목 고르기",html:pickerHTML},
 {id:"rules",label:"📜 규칙·방법",html:()=>RULES_HTML}];
 document.getElementById("prizeBanner").innerHTML=
