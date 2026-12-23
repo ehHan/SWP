@@ -2,7 +2,7 @@
 /**
  * 쪽방 개미왕전 가격 자동 갱신
  *
- * - 실행 기간: 베타테스트 2026-12-23 ~ 2026-12-31 (12/23 기준일, 12/31 판정), 본 대회 2027-01-04 ~ 2027-01-22
+ * - 실행 기간: 베타테스트 2026-12-23 ~ 2026-12-29 (12/23 기준일, 12/29 판정), 본 대회 2027-01-04 ~ 2027-01-22
  *   (그 외에는 아무것도 하지 않고 종료)
  * - 기준 시각: 매일 06:00 · 12:00 · 20:00 KST (최종일 1/22도 20:00 통일)
  * - 가격 출처: 국내주식/ETF 네이버금융(애프터마켓 가격 우선),
@@ -20,7 +20,7 @@ import path from "node:path";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HTML_PATH = path.join(HERE, "index.html");
 const TEST_START = "2026-12-23"; /* 베타테스트 시작·기준일 */
-const TEST_END = "2026-12-31"; /* 베타테스트 판정일 (국내 증시 연말 휴장, 국내 가격은 12/30 값 유지) */
+const TEST_END = "2026-12-29"; /* 베타테스트 판정일 */
 const START = "2027-01-04";
 const END = "2027-01-22";
 const UA = "Mozilla/5.0 (compatible; antking-price-updater/1.0)";
