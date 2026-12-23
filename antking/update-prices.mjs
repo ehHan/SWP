@@ -8,6 +8,7 @@
  * - 가격 출처: 국내주식/ETF 네이버금융(애프터마켓 가격 우선),
  *              미국주식/ETF/금/환율 Yahoo Finance 분봉, 코인 업비트 분봉
  * - 조회 실패 종목은 직전 가격을 유지하고 로그를 남긴다.
+ * - 종목 고르기 참고가(PRICE_SNAPSHOT 전체)도 실제 시세로 교체한다. 실패 종목은 예시값 유지(live 없음).
  *
  * 사용법:
  *   node antking/update-prices.mjs                 # 오늘(KST) 기준
@@ -131,6 +132,102 @@ async function fetchAssetPrice(code, asset, snap, fx) {
   return yahooPrice(code);                                               // 미국주식·미국 ETF
 }
 
+/* ---------- 종목 고르기 참고가 (전체 목록 실제 시세) ---------- */
+async function naverQuote(code) {
+  const d = await fetchJson(`https://m.stock.naver.com/api/stock/${code}/basic`);
+  const over = d?.overMarketPriceInfo;
+  const price = num(over?.overPrice) ?? num(d?.closePrice);
+  const chgRaw = over?.overPrice != null ? over?.fluctuationsRatio : d?.fluctuationsRatio;
+  const chg = chgRaw == null ? null : Number(String(chgRaw).replace(/,/g, ""));
+  return { price, chg: Number.isFinite(chg) ? chg : null };
+}
+async function yahooQuote(symbol) {
+  const period1 = TARGET_EPOCH - 3 * 86400;
+  const period2 = TARGET_EPOCH + 120;
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
+    `?period1=${period1}&period2=${period2}&interval=1m&includePrePost=true`;
+  const d = await fetchJson(url);
+  const r = d?.chart?.result?.[0];
+  if (!r) throw new Error(`Yahoo 응답 없음: ${symbol}`);
+  const ts = r.timestamp || [];
+  const closes = r.indicators?.quote?.[0]?.close || [];
+  let best = null;
+  for (let i = 0; i < ts.length; i++) {
+    if (ts[i] <= TARGET_EPOCH && num(closes[i]) != null) best = num(closes[i]);
+  }
+  const price = best ?? num(r.meta?.regularMarketPrice);
+  const prev = num(r.meta?.previousClose) ?? num(r.meta?.chartPreviousClose);
+  return { price, chg: price != null && prev ? (price / prev - 1) * 100 : null };
+}
+async function upbitQuotes(codes) {
+  const parse = (d, out) => {
+    for (const t of d || []) {
+      const code = String(t.market || "").replace(/^KRW-/, "");
+      const price = num(t.trade_price);
+      if (price != null) out[code] = { price, chg: t.signed_change_rate != null ? t.signed_change_rate * 100 : null };
+    }
+    return out;
+  };
+  try {
+    const markets = codes.map((c) => `KRW-${c}`).join(",");
+    return parse(await fetchJson(`https://api.upbit.com/v1/ticker?markets=${markets}`), {});
+  } catch (e) {
+    /* 상장폐지 종목 하나가 일괄 조회를 404로 만들 수 있어 개별 조회로 폴백 */
+    warn(`코인 일괄 조회 실패(${e.message}), 개별 조회로 전환`);
+    const out = {};
+    await Promise.all(codes.map(async (c) => {
+      try { parse(await fetchJson(`https://api.upbit.com/v1/ticker?markets=KRW-${c}`), out); }
+      catch (err) { warn(`코인 ${c} 조회 실패: ${err.message}`); }
+    }));
+    return out;
+  }
+}
+const SRC_CONST = { "네이버금융/KRX": "SRC_KR", "Yahoo Finance": "SRC_US", "업비트": "SRC_COIN", "원/달러 환율": "SRC_FX" };
+function serializeSnapshot(snapshot) {
+  const lines = snapshot.map((a) => {
+    const parts = [`id:${JSON.stringify(a.id)}`, `name:${JSON.stringify(a.name)}`, `cat:${JSON.stringify(a.cat)}`];
+    if (a.tag) parts.push(`tag:${JSON.stringify(a.tag)}`);
+    parts.push(`src:${SRC_CONST[a.src] || JSON.stringify(a.src)}`);
+    parts.push(`price:${a.price}`, `unit:${JSON.stringify(a.unit)}`);
+    parts.push(`chg:${a.chg == null ? "null" : Math.round(a.chg * 100) / 100}`);
+    if (a.live) parts.push("live:1");
+    return `{${parts.join(",")}}`;
+  });
+  const rows = [];
+  for (let i = 0; i < lines.length; i += 2) rows.push(lines.slice(i, i + 2).join(","));
+  return rows.join(",\n");
+}
+async function refreshSnapshot(snapshot, fx) {
+  const coins = snapshot.filter((a) => a.cat === "코인").map((a) => a.id);
+  let coinQuotes = {};
+  try { coinQuotes = await upbitQuotes(coins); } catch (e) { warn(`코인 참고가 조회 실패: ${e.message}`); }
+  const jobs = snapshot.filter((a) => a.id !== "CASH").map((a) => async () => {
+    try {
+      let q = null;
+      if (/^\d{6}$/.test(a.id)) q = await naverQuote(a.id);
+      else if (a.cat === "코인") q = coinQuotes[a.id] || null;
+      else if (a.id === "GOLD") q = await yahooQuote("GC=F");
+      else if (a.id === "USD") q = fx != null ? { price: fx, chg: null } : await yahooQuote("KRW=X");
+      else q = await yahooQuote(a.id);
+      if (q?.price != null) {
+        a.price = Math.round(q.price * 10000) / 10000;
+        if (q.chg != null) a.chg = Math.round(q.chg * 100) / 100;
+        a.live = 1;
+        return true;
+      }
+    } catch (e) { warn(`참고가 ${a.id} 조회 실패: ${e.message}`); }
+    delete a.live; /* 실패 종목은 예시값 유지 + 페이지에 '예시' 표시 */
+    return false;
+  });
+  let ok = 0;
+  for (let i = 0; i < jobs.length; i += 10) {
+    const rs = await Promise.all(jobs.slice(i, i + 10).map((f) => f()));
+    ok += rs.filter(Boolean).length;
+  }
+  log(`종목 고르기 참고가 갱신: ${ok}/${jobs.length}개 실제 시세`);
+  return ok;
+}
+
 /* ---------- 메인 ---------- */
 async function main() {
   const inPeriod = IS_TEST || (DATE >= START && DATE <= END);
@@ -142,7 +239,7 @@ async function main() {
   const prices = parseMarked(html, "PRICES", "PRICES");
   const participants = parsePlain(html, "PARTICIPANTS", "/\\*DATA:PRICES:START\\*/");
   /* PRICE_SNAPSHOT은 SRC_KR 등 상수를 참조하므로 상수 정의까지 함께 평가한다 */
-  const snapMatch = html.match(/const SRC_KR=[\s\S]*?const PRICE_SNAPSHOT=([\s\S]*?);\nconst TODAY_KST/);
+  const snapMatch = html.match(/const SRC_KR=[\s\S]*?const PRICE_SNAPSHOT=([\s\S]*?);\nconst SNAPSHOT_AT=/);
   if (!snapMatch) throw new Error("PRICE_SNAPSHOT 데이터를 찾지 못했습니다");
   const srcConsts = html.match(/const SRC_KR=[\s\S]*?;\nconst PRICE_SNAPSHOT=/)[0]
     .replace(/;\nconst PRICE_SNAPSHOT=$/, ";");
@@ -207,9 +304,15 @@ async function main() {
   prices.fx = sortByDate(prices.fx);
   for (const code of Object.keys(prices.close)) prices.close[code] = sortByDate(prices.close[code]);
 
+  await refreshSnapshot(snapshot, fx);
+  const snapAt = `${DATE} ${new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date())} KST`;
+
   if (DRY_RUN) { log("dry-run이라 파일을 쓰지 않습니다."); return; }
 
   let out = replaceMarked(html, "PRICES", "PRICES", prices);
+  out = out.replace(/const PRICE_SNAPSHOT=\[[\s\S]*?\];\nconst SNAPSHOT_AT=/,
+    `const PRICE_SNAPSHOT=[\n${serializeSnapshot(snapshot)}];\nconst SNAPSHOT_AT=`);
+  out = out.replace(/const SNAPSHOT_AT="[^"]*";/, `const SNAPSHOT_AT=${JSON.stringify(snapAt)};`);
   if (assetsChanged) out = replaceMarked(out, "ASSETS", "ASSETS", assets);
   if (out === html) { log("변경 사항이 없습니다."); return; }
   await writeFile(HTML_PATH, out);

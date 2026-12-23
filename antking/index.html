@@ -143,70 +143,61 @@ const PARTICIPANTS=[
 {name:"동주",emoji:"🐺",color:"#ff5c6c",holdings:[{code:"069500",weight:40},{code:"GOLD",weight:25},{code:"USD",weight:20},{code:"CASH",weight:15}]},
 {name:"한빈",emoji:"🦉",color:"#4d8dff",holdings:[{code:"QQQ",weight:45},{code:"005930",weight:20},{code:"ETH",weight:15},{code:"GOLD",weight:10},{code:"CASH",weight:10}]},
 {name:"의현",emoji:"👑",color:"#ff9f43",holdings:[{code:"005930",weight:30},{code:"QQQ",weight:25},{code:"BTC",weight:15},{code:"GOLD",weight:10},{code:"USD",weight:10},{code:"CASH",weight:10}]}];
-/*DATA:PRICES:START*/const PRICES={"dates":["2026-12-21","2026-12-22","2026-12-23","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-11","2027-01-12"],"times":{"2026-12-21":"20:00","2026-12-22":"20:00","2026-12-23":"20:00"},"fx":{"2026-12-21":1333.43,"2026-12-22":1339.37,"2026-12-23":1338.73,"2027-01-04":1452,"2027-01-05":1448,"2027-01-06":1455,"2027-01-07":1461,"2027-01-08":1457,"2027-01-11":1449,"2027-01-12":1444},"close":{"005930":{"2026-12-21":186200,"2026-12-22":177600,"2026-12-23":182400,"2027-01-04":71500,"2027-01-05":72800,"2027-01-06":71900,"2027-01-07":74200,"2027-01-08":73600,"2027-01-11":75400,"2027-01-12":76100},"035420":{"2026-12-21":157300,"2026-12-22":155000,"2026-12-23":157300,"2027-01-04":218000,"2027-01-05":214500,"2027-01-06":221000,"2027-01-07":219500,"2027-01-08":226000,"2027-01-11":223500,"2027-01-12":231000},"069500":{"2026-12-21":82410,"2026-12-22":80160,"2026-12-23":80785,"2027-01-04":38250,"2027-01-05":38610,"2027-01-06":38420,"2027-01-07":39180,"2027-01-08":38940,"2027-01-11":39620,"2027-01-12":39980},"QQQ":{"2026-12-21":680.53,"2026-12-22":671,"2026-12-23":669.73,"2027-01-04":512.4,"2027-01-05":518.9,"2027-01-06":515.2,"2027-01-07":524.6,"2027-01-08":521.8,"2027-01-11":530.4,"2027-01-12":527.1},"BTC":{"2026-12-21":45844.9244,"2026-12-22":46118.6978,"2026-12-23":47745.2518,"2027-01-04":97400,"2027-01-05":99800,"2027-01-06":96200,"2027-01-07":101500,"2027-01-08":103200,"2027-01-11":100800,"2027-01-12":105600},"GOLD":{"2026-12-21":156932.7512,"2026-12-22":155315.105,"2026-12-23":155839.1561,"2027-01-04":128500,"2027-01-05":129200,"2027-01-06":128900,"2027-01-07":130400,"2027-01-08":131100,"2027-01-11":130600,"2027-01-12":132000},"ETH":{"2026-12-21":1516.39,"2026-12-22":1494.7326,"2026-12-23":1534.29,"2027-01-04":3410,"2027-01-05":3520,"2027-01-06":3380,"2027-01-07":3610,"2027-01-08":3540,"2027-01-11":3720,"2027-01-12":3890}}};
+/*DATA:PRICES:START*/const PRICES={"dates":["2026-12-21","2026-12-22","2026-12-23","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-11","2027-01-12"],"times":{"2026-12-21":"20:00","2026-12-22":"20:00","2026-12-23":"20:00"},"fx":{"2026-12-21":1333.43,"2026-12-22":1339.37,"2026-12-23":1338.73,"2027-01-04":1452,"2027-01-05":1448,"2027-01-06":1455,"2027-01-07":1461,"2027-01-08":1457,"2027-01-11":1449,"2027-01-12":1444},"close":{"005930":{"2026-12-21":186200,"2026-12-22":177600,"2026-12-23":182400,"2027-01-04":71500,"2027-01-05":72800,"2027-01-06":71900,"2027-01-07":74200,"2027-01-08":73600,"2027-01-11":75400,"2027-01-12":76100},"035420":{"2026-12-21":157300,"2026-12-22":155000,"2026-12-23":157300,"2027-01-04":218000,"2027-01-05":214500,"2027-01-06":221000,"2027-01-07":219500,"2027-01-08":226000,"2027-01-11":223500,"2027-01-12":231000},"069500":{"2026-12-21":82410,"2026-12-22":80160,"2026-12-23":80785,"2027-01-04":38250,"2027-01-05":38610,"2027-01-06":38420,"2027-01-07":39180,"2027-01-08":38940,"2027-01-11":39620,"2027-01-12":39980},"QQQ":{"2026-12-21":680.53,"2026-12-22":671,"2026-12-23":669.73,"2027-01-04":512.4,"2027-01-05":518.9,"2027-01-06":515.2,"2027-01-07":524.6,"2027-01-08":521.8,"2027-01-11":530.4,"2027-01-12":527.1},"BTC":{"2026-12-21":45844.9244,"2026-12-22":46118.6978,"2026-12-23":47745.2518,"2027-01-04":97400,"2027-01-05":99800,"2027-01-06":96200,"2027-01-07":101500,"2027-01-08":103200,"2027-01-11":100800,"2027-01-12":105600},"GOLD":{"2026-12-21":156932.7512,"2026-12-22":155315.105,"2026-12-23":155908.0261,"2027-01-04":128500,"2027-01-05":129200,"2027-01-06":128900,"2027-01-07":130400,"2027-01-08":131100,"2027-01-11":130600,"2027-01-12":132000},"ETH":{"2026-12-21":1516.39,"2026-12-22":1494.7326,"2026-12-23":1534.29,"2027-01-04":3410,"2027-01-05":3520,"2027-01-06":3380,"2027-01-07":3610,"2027-01-08":3540,"2027-01-11":3720,"2027-01-12":3890}}};
 /*DATA:PRICES:END*/
-/* 종목 고르기용 예시 참고가 (실제 시세 아님). 목록은 API로 시세 조회 가능한 종목만 유지.
+/* 종목 고르기용 참고가. update-prices.mjs가 매 갱신마다 실제 시세로 교체한다 (live:1). 조회 실패 종목만 예시값 유지.
+   보유 종목은 아래 PRICES 최신 가격으로 다시 덮어쓴다.
    데이터 소스: 국내=네이버금융/KRX, 미국주식·ETF·금=Yahoo Finance, 코인=업비트, 달러=원/달러 환율 */
 const SRC_KR="네이버금융/KRX",SRC_US="Yahoo Finance",SRC_COIN="업비트",SRC_FX="원/달러 환율";
 const PRICE_SNAPSHOT=[
-/* 국내 대형 20 */
-{id:"005930",name:"삼성전자",cat:"국내주식",src:SRC_KR,price:71500,unit:"원",chg:1.2},{id:"000660",name:"SK하이닉스",cat:"국내주식",src:SRC_KR,price:248000,unit:"원",chg:2.4},
-{id:"035420",name:"NAVER",cat:"국내주식",src:SRC_KR,price:218000,unit:"원",chg:-0.8},{id:"035720",name:"카카오",cat:"국내주식",src:SRC_KR,price:45200,unit:"원",chg:0.6},
-{id:"005380",name:"현대차",cat:"국내주식",src:SRC_KR,price:238000,unit:"원",chg:1.0},{id:"373220",name:"LG에너지솔루션",cat:"국내주식",src:SRC_KR,price:362000,unit:"원",chg:-1.5},
-{id:"207940",name:"삼성바이오로직스",cat:"국내주식",src:SRC_KR,price:985000,unit:"원",chg:0.4},{id:"068270",name:"셀트리온",cat:"국내주식",src:SRC_KR,price:178500,unit:"원",chg:1.8},
-{id:"105560",name:"KB금융",cat:"국내주식",src:SRC_KR,price:92400,unit:"원",chg:0.9},{id:"005490",name:"POSCO홀딩스",cat:"국내주식",src:SRC_KR,price:342000,unit:"원",chg:-0.5},
-{id:"000270",name:"기아",cat:"국내주식",src:SRC_KR,price:104500,unit:"원",chg:0.3},{id:"012330",name:"현대모비스",cat:"국내주식",src:SRC_KR,price:268000,unit:"원",chg:-0.2},
-{id:"051910",name:"LG화학",cat:"국내주식",src:SRC_KR,price:312000,unit:"원",chg:-1.1},{id:"006400",name:"삼성SDI",cat:"국내주식",src:SRC_KR,price:198000,unit:"원",chg:2.1},
-{id:"028260",name:"삼성물산",cat:"국내주식",src:SRC_KR,price:142000,unit:"원",chg:0.7},
-{id:"055550",name:"신한지주",cat:"국내주식",src:SRC_KR,price:68200,unit:"원",chg:0.6},{id:"086790",name:"하나금융지주",cat:"국내주식",src:SRC_KR,price:78400,unit:"원",chg:0.8},
-{id:"329180",name:"HD현대중공업",cat:"국내주식",tag:"테마·조선",src:SRC_KR,price:412000,unit:"원",chg:2.9},{id:"012450",name:"한화에어로스페이스",cat:"국내주식",tag:"테마·방산",src:SRC_KR,price:865000,unit:"원",chg:1.7},
-{id:"034020",name:"두산에너빌리티",cat:"국내주식",tag:"테마·원전",src:SRC_KR,price:68500,unit:"원",chg:3.4},
-/* 국내 잡주/테마 12 (변동성 큰 종목) */
-{id:"196170",name:"알테오젠",cat:"국내주식",tag:"테마·바이오",src:SRC_KR,price:365000,unit:"원",chg:1.6},{id:"086520",name:"에코프로",cat:"국내주식",tag:"테마·2차전지",src:SRC_KR,price:68500,unit:"원",chg:-3.4},
-{id:"042700",name:"한미반도체",cat:"국내주식",tag:"테마·반도체",src:SRC_KR,price:112000,unit:"원",chg:3.2},{id:"277810",name:"레인보우로보틱스",cat:"국내주식",tag:"테마·로봇",src:SRC_KR,price:168000,unit:"원",chg:4.6},
-{id:"141080",name:"리가켐바이오",cat:"국내주식",tag:"테마·바이오",src:SRC_KR,price:98500,unit:"원",chg:-2.8},{id:"003670",name:"포스코퓨처엠",cat:"국내주식",tag:"테마·2차전지",src:SRC_KR,price:168000,unit:"원",chg:-2.0},
-{id:"298380",name:"에이비엘바이오",cat:"국내주식",tag:"테마·바이오",src:SRC_KR,price:45200,unit:"원",chg:5.1},{id:"000250",name:"삼천당제약",cat:"국내주식",tag:"테마·바이오",src:SRC_KR,price:128000,unit:"원",chg:-4.2},
-{id:"278470",name:"에이피알",cat:"국내주식",tag:"테마·뷰티",src:SRC_KR,price:218000,unit:"원",chg:4.2},{id:"257720",name:"실리콘투",cat:"국내주식",tag:"테마·뷰티",src:SRC_KR,price:38450,unit:"원",chg:-3.1},
-{id:"145020",name:"휴젤",cat:"국내주식",tag:"테마·바이오",src:SRC_KR,price:312000,unit:"원",chg:1.3},{id:"108490",name:"로보티즈",cat:"국내주식",tag:"테마·로봇",src:SRC_KR,price:98600,unit:"원",chg:5.6},
-/* 미국 주식 24 */
-{id:"NVDA",name:"엔비디아",cat:"미국주식",src:SRC_US,price:187.4,unit:"$",chg:2.6},{id:"AAPL",name:"애플",cat:"미국주식",src:SRC_US,price:272.3,unit:"$",chg:0.8},
-{id:"MSFT",name:"마이크로소프트",cat:"미국주식",src:SRC_US,price:512.6,unit:"$",chg:0.5},{id:"TSLA",name:"테슬라",cat:"미국주식",src:SRC_US,price:438.2,unit:"$",chg:-1.9},
-{id:"AMZN",name:"아마존",cat:"미국주식",src:SRC_US,price:228.7,unit:"$",chg:1.1},{id:"META",name:"메타",cat:"미국주식",src:SRC_US,price:642.5,unit:"$",chg:1.4},
-{id:"GOOGL",name:"알파벳",cat:"미국주식",src:SRC_US,price:318.9,unit:"$",chg:0.9},{id:"AVGO",name:"브로드컴",cat:"미국주식",src:SRC_US,price:352.1,unit:"$",chg:2.2},
-{id:"PLTR",name:"팔란티어",cat:"미국주식",tag:"테마·AI",src:SRC_US,price:174.8,unit:"$",chg:3.8},{id:"COIN",name:"코인베이스",cat:"미국주식",tag:"테마·코인",src:SRC_US,price:262.4,unit:"$",chg:-2.4},
-{id:"MSTR",name:"마이크로스트래티지",cat:"미국주식",tag:"테마·코인",src:SRC_US,price:338.6,unit:"$",chg:-3.1},{id:"IONQ",name:"아이온큐",cat:"미국주식",tag:"테마·양자",src:SRC_US,price:48.7,unit:"$",chg:6.3},
-{id:"NFLX",name:"넷플릭스",cat:"미국주식",src:SRC_US,price:912.4,unit:"$",chg:1.2},{id:"AMD",name:"AMD",cat:"미국주식",tag:"테마·반도체",src:SRC_US,price:164.8,unit:"$",chg:2.8},
-{id:"INTC",name:"인텔",cat:"미국주식",src:SRC_US,price:38.6,unit:"$",chg:-1.4},{id:"MU",name:"마이크론",cat:"미국주식",tag:"테마·반도체",src:SRC_US,price:128.3,unit:"$",chg:3.1},
-{id:"ORCL",name:"오라클",cat:"미국주식",src:SRC_US,price:186.5,unit:"$",chg:0.7},{id:"CRM",name:"세일즈포스",cat:"미국주식",src:SRC_US,price:342.9,unit:"$",chg:-0.6},
-{id:"UBER",name:"우버",cat:"미국주식",src:SRC_US,price:84.2,unit:"$",chg:1.5},{id:"ABNB",name:"에어비앤비",cat:"미국주식",src:SRC_US,price:142.7,unit:"$",chg:-0.9},
-{id:"HOOD",name:"로빈후드",cat:"미국주식",tag:"테마·코인",src:SRC_US,price:96.4,unit:"$",chg:4.4},{id:"SMCI",name:"슈퍼마이크로컴퓨터",cat:"미국주식",tag:"테마·AI",src:SRC_US,price:42.8,unit:"$",chg:-4.7},
-{id:"ARM",name:"ARM 홀딩스",cat:"미국주식",tag:"테마·반도체",src:SRC_US,price:158.2,unit:"$",chg:2.4},{id:"DELL",name:"델 테크놀로지스",cat:"미국주식",src:SRC_US,price:124.6,unit:"$",chg:0.4},
-/* ETF 국내 10 + 미국 10 (레버리지·인버스 제외) */
-{id:"069500",name:"KODEX 200",cat:"ETF",src:SRC_KR,price:38250,unit:"원",chg:0.8},{id:"360750",name:"TIGER 미국S&P500",cat:"ETF",src:SRC_KR,price:18950,unit:"원",chg:0.6},
-{id:"133690",name:"TIGER 미국나스닥100",cat:"ETF",src:SRC_KR,price:128400,unit:"원",chg:1.1},{id:"091160",name:"KODEX 반도체",cat:"ETF",src:SRC_KR,price:32450,unit:"원",chg:2.2},
-{id:"161510",name:"PLUS 고배당주",cat:"ETF",src:SRC_KR,price:13890,unit:"원",chg:0.2},
-{id:"SPY",name:"SPDR S&P 500 (SPY)",cat:"ETF",src:SRC_US,price:612.3,unit:"$",chg:0.5},{id:"QQQ",name:"Invesco QQQ",cat:"ETF",src:SRC_US,price:512.4,unit:"$",chg:0.9},
-{id:"VOO",name:"Vanguard S&P 500 (VOO)",cat:"ETF",src:SRC_US,price:562.8,unit:"$",chg:0.5},{id:"SCHD",name:"Schwab 배당 (SCHD)",cat:"ETF",src:SRC_US,price:28.4,unit:"$",chg:0.3},
-{id:"DIA",name:"SPDR 다우존스 (DIA)",cat:"ETF",src:SRC_US,price:478.2,unit:"$",chg:0.4},
-{id:"379810",name:"KODEX 미국나스닥100",cat:"ETF",src:SRC_KR,price:22485,unit:"원",chg:1.0},{id:"458730",name:"TIGER 미국배당다우존스",cat:"ETF",src:SRC_KR,price:12480,unit:"원",chg:0.3},
-{id:"305720",name:"KODEX 2차전지산업",cat:"ETF",src:SRC_KR,price:11240,unit:"원",chg:-1.8},{id:"091230",name:"TIGER 반도체",cat:"ETF",src:SRC_KR,price:28650,unit:"원",chg:2.0},
-{id:"449450",name:"PLUS K방산",cat:"ETF",tag:"테마·방산",src:SRC_KR,price:28450,unit:"원",chg:1.6},
-{id:"IWM",name:"iShares 러셀2000 (IWM)",cat:"ETF",src:SRC_US,price:238.6,unit:"$",chg:0.6},{id:"XLK",name:"기술 섹터 (XLK)",cat:"ETF",src:SRC_US,price:248.3,unit:"$",chg:1.3},
-{id:"XLF",name:"금융 섹터 (XLF)",cat:"ETF",src:SRC_US,price:52.8,unit:"$",chg:0.2},{id:"GLD",name:"SPDR 금 (GLD)",cat:"ETF",src:SRC_US,price:412.5,unit:"$",chg:0.7},
-{id:"TLT",name:"미국 장기국채 (TLT)",cat:"ETF",src:SRC_US,price:88.4,unit:"$",chg:-0.4},
-/* 코인 15 (업비트 원화 마켓, 거래량 상위) */
-{id:"BTC",name:"비트코인 BTC",cat:"코인",src:SRC_COIN,price:141500000,unit:"원",chg:2.8},{id:"ETH",name:"이더리움 ETH",cat:"코인",src:SRC_COIN,price:4950000,unit:"원",chg:3.5},
-{id:"XRP",name:"리플 XRP",cat:"코인",src:SRC_COIN,price:3410,unit:"원",chg:-1.2},{id:"SOL",name:"솔라나 SOL",cat:"코인",src:SRC_COIN,price:308000,unit:"원",chg:4.1},
-{id:"DOGE",name:"도지코인 DOGE",cat:"코인",src:SRC_COIN,price:465,unit:"원",chg:-2.6},{id:"ADA",name:"에이다 ADA",cat:"코인",src:SRC_COIN,price:1420,unit:"원",chg:1.4},
-{id:"AVAX",name:"아발란체 AVAX",cat:"코인",src:SRC_COIN,price:54200,unit:"원",chg:2.2},{id:"LINK",name:"체인링크 LINK",cat:"코인",src:SRC_COIN,price:34800,unit:"원",chg:3.9},
-{id:"DOT",name:"폴카닷 DOT",cat:"코인",src:SRC_COIN,price:7820,unit:"원",chg:-0.7},{id:"NEAR",name:"니어프로토콜 NEAR",cat:"코인",src:SRC_COIN,price:6840,unit:"원",chg:1.8},
-{id:"SUI",name:"수이 SUI",cat:"코인",src:SRC_COIN,price:6120,unit:"원",chg:5.4},{id:"PEPE",name:"페페 PEPE",cat:"코인",tag:"밈코인",src:SRC_COIN,price:0.028,unit:"원",chg:-6.2},
-{id:"HBAR",name:"헤데라 HBAR",cat:"코인",src:SRC_COIN,price:412,unit:"원",chg:1.1},{id:"XLM",name:"스텔라루멘 XLM",cat:"코인",src:SRC_COIN,price:684,unit:"원",chg:0.9},
-{id:"LTC",name:"라이트코인 LTC",cat:"코인",src:SRC_COIN,price:168400,unit:"원",chg:-1.5},
-/* 금·달러·현금 */
-{id:"GOLD",name:"금 (국제 금선물 GC=F)",cat:"금·달러·현금",src:SRC_US,price:4512,unit:"$/oz",chg:0.7},
-{id:"USD",name:"달러 (원/달러 환율)",cat:"금·달러·현금",src:SRC_FX,price:1452,unit:"원/$",chg:-0.3},
+{id:"005930",name:"삼성전자",cat:"국내주식",src:SRC_KR,price:182400,unit:"원",chg:1.96,live:1},{id:"000660",name:"SK하이닉스",cat:"국내주식",src:SRC_KR,price:1187000,unit:"원",chg:0.42,live:1},
+{id:"035420",name:"NAVER",cat:"국내주식",src:SRC_KR,price:157300,unit:"원",chg:0.96,live:1},{id:"035720",name:"카카오",cat:"국내주식",src:SRC_KR,price:30700,unit:"원",chg:0.99,live:1},
+{id:"005380",name:"현대차",cat:"국내주식",src:SRC_KR,price:317500,unit:"원",chg:0.47,live:1},{id:"373220",name:"LG에너지솔루션",cat:"국내주식",src:SRC_KR,price:349500,unit:"원",chg:-0.29,live:1},
+{id:"207940",name:"삼성바이오로직스",cat:"국내주식",src:SRC_KR,price:1437000,unit:"원",chg:2.28,live:1},{id:"068270",name:"셀트리온",cat:"국내주식",src:SRC_KR,price:215500,unit:"원",chg:0.94,live:1},
+{id:"105560",name:"KB금융",cat:"국내주식",src:SRC_KR,price:143000,unit:"원",chg:2.07,live:1},{id:"005490",name:"POSCO홀딩스",cat:"국내주식",src:SRC_KR,price:279500,unit:"원",chg:2.19,live:1},
+{id:"000270",name:"기아",cat:"국내주식",src:SRC_KR,price:109900,unit:"원",chg:2.71,live:1},{id:"012330",name:"현대모비스",cat:"국내주식",src:SRC_KR,price:445500,unit:"원",chg:-1.11,live:1},
+{id:"051910",name:"LG화학",cat:"국내주식",src:SRC_KR,price:265500,unit:"원",chg:-0.38,live:1},{id:"006400",name:"삼성SDI",cat:"국내주식",src:SRC_KR,price:435000,unit:"원",chg:-1.36,live:1},
+{id:"028260",name:"삼성물산",cat:"국내주식",src:SRC_KR,price:321000,unit:"원",chg:2.39,live:1},{id:"055550",name:"신한지주",cat:"국내주식",src:SRC_KR,price:85900,unit:"원",chg:2.38,live:1},
+{id:"086790",name:"하나금융지주",cat:"국내주식",src:SRC_KR,price:112900,unit:"원",chg:1.71,live:1},{id:"329180",name:"HD현대중공업",cat:"국내주식",tag:"테마·조선",src:SRC_KR,price:284500,unit:"원",chg:1.61,live:1},
+{id:"012450",name:"한화에어로스페이스",cat:"국내주식",tag:"테마·방산",src:SRC_KR,price:747000,unit:"원",chg:2.89,live:1},{id:"034020",name:"두산에너빌리티",cat:"국내주식",tag:"테마·원전",src:SRC_KR,price:57200,unit:"원",chg:10.21,live:1},
+{id:"196170",name:"알테오젠",cat:"국내주식",tag:"테마·바이오",src:SRC_KR,price:181400,unit:"원",chg:0.5,live:1},{id:"086520",name:"에코프로",cat:"국내주식",tag:"테마·2차전지",src:SRC_KR,price:70800,unit:"원",chg:-0.98,live:1},
+{id:"042700",name:"한미반도체",cat:"국내주식",tag:"테마·반도체",src:SRC_KR,price:168700,unit:"원",chg:0.36,live:1},{id:"277810",name:"레인보우로보틱스",cat:"국내주식",tag:"테마·로봇",src:SRC_KR,price:526000,unit:"원",chg:0.77,live:1},
+{id:"141080",name:"리가켐바이오",cat:"국내주식",tag:"테마·바이오",src:SRC_KR,price:65900,unit:"원",chg:-1.05,live:1},{id:"003670",name:"포스코퓨처엠",cat:"국내주식",tag:"테마·2차전지",src:SRC_KR,price:173400,unit:"원",chg:-0.23,live:1},
+{id:"298380",name:"에이비엘바이오",cat:"국내주식",tag:"테마·바이오",src:SRC_KR,price:51900,unit:"원",chg:-2.08,live:1},{id:"000250",name:"삼천당제약",cat:"국내주식",tag:"테마·바이오",src:SRC_KR,price:190200,unit:"원",chg:-0.11,live:1},
+{id:"278470",name:"에이피알",cat:"국내주식",tag:"테마·뷰티",src:SRC_KR,price:297500,unit:"원",chg:5.12,live:1},{id:"257720",name:"실리콘투",cat:"국내주식",tag:"테마·뷰티",src:SRC_KR,price:28850,unit:"원",chg:1.58,live:1},
+{id:"145020",name:"휴젤",cat:"국내주식",tag:"테마·바이오",src:SRC_KR,price:202500,unit:"원",chg:1,live:1},{id:"108490",name:"로보티즈",cat:"국내주식",tag:"테마·로봇",src:SRC_KR,price:262000,unit:"원",chg:-0.57,live:1},
+{id:"NVDA",name:"엔비디아",cat:"미국주식",src:SRC_US,price:135.75,unit:"$",chg:-4.02,live:1},{id:"AAPL",name:"애플",cat:"미국주식",src:SRC_US,price:341.85,unit:"$",chg:-0.05,live:1},
+{id:"MSFT",name:"마이크로소프트",cat:"미국주식",src:SRC_US,price:458.71,unit:"$",chg:-0.01,live:1},{id:"TSLA",name:"테슬라",cat:"미국주식",src:SRC_US,price:391,unit:"$",chg:-0.14,live:1},
+{id:"AMZN",name:"아마존",cat:"미국주식",src:SRC_US,price:273.56,unit:"$",chg:1.46,live:1},{id:"META",name:"메타",cat:"미국주식",src:SRC_US,price:732,unit:"$",chg:1.32,live:1},
+{id:"GOOGL",name:"알파벳",cat:"미국주식",src:SRC_US,price:291.324,unit:"$",chg:0.4,live:1},{id:"AVGO",name:"브로드컴",cat:"미국주식",src:SRC_US,price:388.17,unit:"$",chg:-2.91,live:1},
+{id:"PLTR",name:"팔란티어",cat:"미국주식",tag:"테마·AI",src:SRC_US,price:204.8,unit:"$",chg:-1.08,live:1},{id:"COIN",name:"코인베이스",cat:"미국주식",tag:"테마·코인",src:SRC_US,price:98.26,unit:"$",chg:1.48,live:1},
+{id:"MSTR",name:"마이크로스트래티지",cat:"미국주식",tag:"테마·코인",src:SRC_US,price:62.06,unit:"$",chg:7.04,live:1},{id:"IONQ",name:"아이온큐",cat:"미국주식",tag:"테마·양자",src:SRC_US,price:32.85,unit:"$",chg:-9.33,live:1},
+{id:"NFLX",name:"넷플릭스",cat:"미국주식",src:SRC_US,price:63.24,unit:"$",chg:0.27,live:1},{id:"AMD",name:"AMD",cat:"미국주식",tag:"테마·반도체",src:SRC_US,price:473.0625,unit:"$",chg:-6.31,live:1},
+{id:"INTC",name:"인텔",cat:"미국주식",src:SRC_US,price:56.55,unit:"$",chg:-4.48,live:1},{id:"MU",name:"마이크론",cat:"미국주식",tag:"테마·반도체",src:SRC_US,price:776.43,unit:"$",chg:-2.95,live:1},
+{id:"ORCL",name:"오라클",cat:"미국주식",src:SRC_US,price:118.35,unit:"$",chg:-2.17,live:1},{id:"CRM",name:"세일즈포스",cat:"미국주식",src:SRC_US,price:154.89,unit:"$",chg:-0.3,live:1},
+{id:"UBER",name:"우버",cat:"미국주식",src:SRC_US,price:61.44,unit:"$",chg:1.69,live:1},{id:"ABNB",name:"에어비앤비",cat:"미국주식",src:SRC_US,price:183.96,unit:"$",chg:-0.66,live:1},
+{id:"HOOD",name:"로빈후드",cat:"미국주식",tag:"테마·코인",src:SRC_US,price:76.5,unit:"$",chg:1.93,live:1},{id:"SMCI",name:"슈퍼마이크로컴퓨터",cat:"미국주식",tag:"테마·AI",src:SRC_US,price:26.08,unit:"$",chg:-1.4,live:1},
+{id:"ARM",name:"ARM 홀딩스",cat:"미국주식",tag:"테마·반도체",src:SRC_US,price:187.32,unit:"$",chg:-5.01,live:1},{id:"DELL",name:"델 테크놀로지스",cat:"미국주식",src:SRC_US,price:348.47,unit:"$",chg:-2.03,live:1},
+{id:"069500",name:"KODEX 200",cat:"ETF",src:SRC_KR,price:80785,unit:"원",chg:0.78,live:1},{id:"360750",name:"TIGER 미국S&P500",cat:"ETF",src:SRC_KR,price:24255,unit:"원",chg:-0.59,live:1},
+{id:"133690",name:"TIGER 미국나스닥100",cat:"ETF",src:SRC_KR,price:162260,unit:"원",chg:-1.3,live:1},{id:"091160",name:"KODEX 반도체",cat:"ETF",src:SRC_KR,price:88700,unit:"원",chg:-0.68,live:1},
+{id:"161510",name:"PLUS 고배당주",cat:"ETF",src:SRC_KR,price:21955,unit:"원",chg:2.57,live:1},{id:"SPY",name:"SPDR S&P 500 (SPY)",cat:"ETF",src:SRC_US,price:729.48,unit:"$",chg:-0.27,live:1},
+{id:"QQQ",name:"Invesco QQQ",cat:"ETF",src:SRC_US,price:669.73,unit:"$",chg:-1.22,live:1},{id:"VOO",name:"Vanguard S&P 500 (VOO)",cat:"ETF",src:SRC_US,price:670.8,unit:"$",chg:-0.25,live:1},
+{id:"SCHD",name:"Schwab 배당 (SCHD)",cat:"ETF",src:SRC_US,price:34.34,unit:"$",chg:0.44,live:1},{id:"DIA",name:"SPDR 다우존스 (DIA)",cat:"ETF",src:SRC_US,price:498.72,unit:"$",chg:0.27,live:1},
+{id:"379810",name:"KODEX 미국나스닥100",cat:"ETF",src:SRC_KR,price:24275,unit:"원",chg:-1.28,live:1},{id:"458730",name:"TIGER 미국배당다우존스",cat:"ETF",src:SRC_KR,price:14630,unit:"원",chg:0.03,live:1},
+{id:"305720",name:"KODEX 2차전지산업",cat:"ETF",src:SRC_KR,price:12815,unit:"원",chg:-0.58,live:1},{id:"091230",name:"TIGER 반도체",cat:"ETF",src:SRC_KR,price:93600,unit:"원",chg:-0.53,live:1},
+{id:"449450",name:"PLUS K방산",cat:"ETF",tag:"테마·방산",src:SRC_KR,price:36530,unit:"원",chg:1.51,live:1},{id:"IWM",name:"iShares 러셀2000 (IWM)",cat:"ETF",src:SRC_US,price:266.25,unit:"$",chg:-0.5,live:1},
+{id:"XLK",name:"기술 섹터 (XLK)",cat:"ETF",src:SRC_US,price:164.9,unit:"$",chg:-2.19,live:1},{id:"XLF",name:"금융 섹터 (XLF)",cat:"ETF",src:SRC_US,price:55.43,unit:"$",chg:0.87,live:1},
+{id:"GLD",name:"SPDR 금 (GLD)",cat:"ETF",src:SRC_US,price:330.05,unit:"$",chg:-0.37,live:1},{id:"TLT",name:"미국 장기국채 (TLT)",cat:"ETF",src:SRC_US,price:79.83,unit:"$",chg:-0.19,live:1},
+{id:"BTC",name:"비트코인 BTC",cat:"코인",src:SRC_COIN,price:63985000,unit:"원",chg:-1.25,live:1},{id:"ETH",name:"이더리움 ETH",cat:"코인",src:SRC_COIN,price:2056000,unit:"원",chg:-1.49,live:1},
+{id:"XRP",name:"리플 XRP",cat:"코인",src:SRC_COIN,price:1038,unit:"원",chg:-1.24,live:1},{id:"SOL",name:"솔라나 SOL",cat:"코인",src:SRC_COIN,price:79850,unit:"원",chg:-2.02,live:1},
+{id:"DOGE",name:"도지코인 DOGE",cat:"코인",src:SRC_COIN,price:67,unit:"원",chg:-3.18,live:1},{id:"ADA",name:"에이다 ADA",cat:"코인",src:SRC_COIN,price:172,unit:"원",chg:-1.71,live:1},
+{id:"AVAX",name:"아발란체 AVAX",cat:"코인",src:SRC_COIN,price:7680,unit:"원",chg:-2.17,live:1},{id:"LINK",name:"체인링크 LINK",cat:"코인",src:SRC_COIN,price:10400,unit:"원",chg:-2.07,live:1},
+{id:"DOT",name:"폴카닷 DOT",cat:"코인",src:SRC_COIN,price:742,unit:"원",chg:-1.85,live:1},{id:"NEAR",name:"니어프로토콜 NEAR",cat:"코인",src:SRC_COIN,price:2934,unit:"원",chg:-2.91,live:1},
+{id:"SUI",name:"수이 SUI",cat:"코인",src:SRC_COIN,price:763,unit:"원",chg:-1.93,live:1},{id:"PEPE",name:"페페 PEPE",cat:"코인",tag:"밈코인",src:SRC_COIN,price:0.0052,unit:"원",chg:-3.32,live:1},
+{id:"HBAR",name:"헤데라 HBAR",cat:"코인",src:SRC_COIN,price:61.2,unit:"원",chg:-2.39,live:1},{id:"XLM",name:"스텔라루멘 XLM",cat:"코인",src:SRC_COIN,price:155,unit:"원",chg:-0.64,live:1},
+{id:"GOLD",name:"금 (국제 금선물 GC=F)",cat:"금·달러·현금",src:SRC_US,price:3622.3,unit:"$/oz",chg:0.42,live:1},{id:"USD",name:"달러 (원/달러 환율)",cat:"금·달러·현금",src:SRC_FX,price:1338.73,unit:"원/$",chg:-0.3,live:1},
 {id:"CASH",name:"현금",cat:"금·달러·현금",src:"수익률 0% 고정",price:1,unit:"원",chg:0}];
+const SNAPSHOT_AT="2026-12-23 20:25 KST"; /* 참고가 기준 시각 (갱신 스크립트가 기록) */
 const TODAY_KST=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul"}).format(new Date());
 const BETA_START="2026-12-23",BETA_END="2026-12-29"; /* 베타테스트: 12/23 제출, 12/29 판정 */
 const IN_BETA=TODAY_KST<=BETA_END; /* 베타 종료 후 본 대회 시작(1/4) 전까지도 베타 결과 유지 */
@@ -214,13 +205,27 @@ const BETA_DATES=PRICES.dates.filter(d=>d>=BETA_START&&d<=BETA_END);
 const DATES=(IN_BETA||TODAY_KST<"2027-01-04")?BETA_DATES:PRICES.dates.filter(d=>d>="2027-01-04");
 const BASE_DATE=DATES[0]||BETA_START;
 const LATEST=DATES[DATES.length-1]||BETA_START,PREV=DATES[Math.max(0,DATES.length-2)]||LATEST;
+const PREV_DATE=DATES.length>1?DATES[DATES.length-2]:null;
+/* 종목 고르기 참고가: 보유 종목은 PRICES 최신 실제 가격으로 동적 표시 (단위 변환 포함) */
+PRICE_SNAPSHOT.forEach(a=>{
+ const fxNow=PRICES.fx[LATEST],fxPrev=PREV_DATE?PRICES.fx[PREV_DATE]:null;
+ let now=null,prev=null;
+ if(a.id==="USD"){now=fxNow;prev=fxPrev;}
+ else if(PRICES.close[a.id]&&PRICES.close[a.id][LATEST]!=null){
+  now=PRICES.close[a.id][LATEST];prev=PREV_DATE?PRICES.close[a.id][PREV_DATE]:null;
+  if(a.cat==="코인"){now*=fxNow;if(prev!=null&&fxPrev)prev*=fxPrev;} /* PRICES 코인은 달러, 목록은 원화 */
+  if(a.id==="GOLD"){now=now*31.1034768/fxNow;if(prev!=null&&fxPrev)prev=prev*31.1034768/fxPrev;} /* 원/g → $/oz */
+ }
+ if(now!=null){a.price=Math.round(now*10000)/10000;a.live=1;
+  if(prev!=null&&prev>0)a.chg=Math.round((now/prev-1)*1000)/10;}
+});
 if(TODAY_KST<=BETA_END){const tb=document.getElementById("testBanner");if(tb)tb.style.display="block";}
 const SEG=["#7c6cff","#00c7be","#ffc94d","#ff5c6c","#4d8dff","#8a94a6"];
 function assetReturn(code,date){const a=ASSETS[code];if(!a||a.currency==="CASH")return 0;
  if(a.currency==="FX")return PRICES.fx[date]/PRICES.fx[BASE_DATE]-1;
  const now=PRICES.close[code][date],base=PRICES.close[code][BASE_DATE];if(now==null||base==null)return 0;
  if(a.currency==="USD")return(now*PRICES.fx[date])/(base*PRICES.fx[BASE_DATE])-1;return now/base-1;}
-const PREV_DATE=DATES.length>1?DATES[DATES.length-2]:null;
+
 function priceOf(code,date){const a=ASSETS[code];if(!a||a.currency==="CASH")return null;
  if(a.currency==="FX")return PRICES.fx[date];
  return PRICES.close[code]?PRICES.close[code][date]:null;}
@@ -393,10 +398,10 @@ function cashDirectWeight(){return +picker.sel.CASH||0;}
 function cashTotalWeight(){return cashDirectWeight()+cashAutoWeight();}
 function effectiveCount(){const nonCash=selList().filter(x=>x.a.id!=="CASH"&&+x.w>0).length;
  return nonCash+(cashTotalWeight()>0?1:0);}
-function fmtPrice(a){if(a.price==null)return "기준가는 12/23 시작 기준가로 확정";return a.unit==="$"?"$"+a.price.toLocaleString("en-US"):a.price.toLocaleString("ko-KR")+a.unit;}
+function fmtSnapPrice(a){if(a.price==null)return "기준가는 12/23 시작 기준가로 확정";return a.unit==="$"?"$"+a.price.toLocaleString("en-US"):a.price.toLocaleString("ko-KR")+a.unit;}
 function pickerHTML(){return `<div class="card"><h2>🎯 내 포트폴리오 짜기</h2>
 <p class="small">종목을 눌러 최대 <b>6개(현금 포함)</b>까지 고르세요. 비중 합이 100%가 안 되면 <b>나머지는 자동으로 현금</b>이 돼요. 💵<br>
-가격은 <b>예시 참고가</b>예요(실제 시세가 아니에요). 목록은 <b>API로 시세를 당겨올 수 있는 종목만</b> 모아뒀어요. 🧪 베타 기준: 시작 기준가는 국내주식 <b>오늘 12/23 20:00</b> 가격, 해외/코인/금/달러는 <b>오늘 자정</b> 가격, 판정은 <b>12/29 20:00</b> 가격 통일(국내 ETF만 15:30 종가 예외). 제출은 <b>오늘 20:00~23:00, 밤 11시 마감</b>! (본 대회는 1/4 제출 · 1/22 판정)</p>
+가격은 <b>실제 참고가</b>예요${SNAPSHOT_AT?` (<b>${SNAPSHOT_AT}</b> 기준)`:""}. 매일 06:00·12:00·20:00 갱신되고, 조회에 실패한 종목만 <b>예시</b>로 표시돼요. 목록은 <b>API로 시세를 당겨올 수 있는 종목만</b> 모아뒀어요. 🧪 베타 기준: 시작 기준가는 국내주식 <b>오늘 12/23 20:00</b> 가격, 해외/코인/금/달러는 <b>오늘 자정</b> 가격, 판정은 <b>12/29 20:00</b> 가격 통일(국내 ETF만 15:30 종가 예외). 제출은 <b>오늘 20:00~23:00, 밤 11시 마감</b>! (본 대회는 1/4 제출 · 1/22 판정)</p>
 <div class="chips">${CATS.map(c=>`<button class="chip ${picker.cat===c?"on":""}" data-cat="${c}">${c}</button>`).join("")}</div>
 <input type="search" id="pickerSearch" autocomplete="off" placeholder="🔍 종목 검색 (예: 삼성전자, BTC)" value="${esc(picker.q)}">
 <div id="assetList"></div>
@@ -415,7 +420,7 @@ function renderAssets(){const el=document.getElementById("assetList");if(!el)ret
  el.innerHTML=list.length?list.map(a=>`<div class="asset ${picker.sel[a.id]!=null?"sel":""}" data-id="${a.id}" role="button" tabindex="0" aria-pressed="${picker.sel[a.id]!=null}" aria-label="${a.name} ${picker.sel[a.id]!=null?"선택 해제":"선택"}">
  <div class="pick">${picker.sel[a.id]!=null?"✓":"+"}</div>
  <div class="nm"><b>${a.name}</b>${a.tag?` <span class="small" style="color:var(--gold)">🔥${a.tag}</span>`:""}<div class="small">${a.cat} · ${a.id} · 시세: ${a.src}</div></div>
- <div class="pr">${fmtPrice(a)}${a.price==null?"":`<small class="${cls(a.chg/100)}">${a.chg>0?"+":a.chg<0?"−":""}${Math.abs(a.chg).toFixed(1)}%</small>`}</div></div>`).join("")
+ <div class="pr">${fmtSnapPrice(a)}${a.live||a.id==="CASH"?"":` <span class="small" style="color:var(--gold)">예시</span>`}${a.price==null||a.chg==null?"":`<small class="${cls(a.chg/100)}">${a.chg>0?"+":a.chg<0?"−":""}${Math.abs(a.chg).toFixed(1)}%</small>`}</div></div>`).join("")
  :`<p class="small" style="padding:14px 0">검색 결과가 없어요. 목록에 있는 종목만 고를 수 있어요.</p>`;
  el.querySelectorAll(".asset").forEach(row=>{const toggle=()=>{const id=row.dataset.id;
   if(picker.sel[id]!=null)delete picker.sel[id];
@@ -431,7 +436,7 @@ function renderSel(){const el=document.getElementById("selList");if(!el)return;c
  <b>${auto}%</b></div>
  ${direct>0?`<div class="small">현금 직접 ${direct}% + 자동 ${auto}% = 총 현금 ${cashTot}%</div>`:""}</div>`:"";
  el.innerHTML=(list.length?list.map(({a,w})=>`<div class="sel-row">
- <div class="sel-top"><b>${a.name}</b><span class="small">${fmtPrice(a)} · 약 ${fmtWon(CAPITAL*w/100)}</span>
+ <div class="sel-top"><b>${a.name}</b><span class="small">${fmtSnapPrice(a)} · 약 ${fmtWon(CAPITAL*w/100)}</span>
  <button class="rm" data-rm="${a.id}" aria-label="${a.name} 빼기">✕</button></div>
  <div class="slider-row"><input type="range" min="0" max="100" step="1" value="${w}" data-range="${a.id}">
  <input type="number" class="wnum" min="0" max="100" value="${w}" data-num="${a.id}"><span class="small">%</span></div></div>`).join("")
