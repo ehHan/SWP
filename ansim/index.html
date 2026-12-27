@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="ko" data-font="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <title>안심연습장 PRO v5.1 — 부모님 디지털·AI 실전 연습장</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & 3-STEP SENIOR FONT SCALE
+       ========================================================================= */
+    :root {
+      --bg-outer: #E5E8EB;
+      --bg-app: #F4F6F9;
+      --bg-card: #FFFFFF;
+      --border: #E5E8EB;
+      --ink: #191F28;
+      --sub: #4E5968;
+      --muted: #8B95A1;
+      --toss: #3182F6;
+      --green: #059669;
+      --amber: #D97706;
+      --rose: #E11D48;
+      --radius: 18px;
+
+      --fs-xs: 12px;
+      --fs-sm: 13.5px;
+      --fs-base: 15px;
+      --fs-lg: 17.5px;
+      --fs-xl: 20px;
+    }
+    html[data-font="lg"] {
+      --fs-xs: 13.5px;
+      --fs-sm: 15px;
+      --fs-base: 17px;
+      --fs-lg: 19.5px;
+      --fs-xl: 22.5px;
+    }
+    html[data-font="xl"] {
+      --fs-xs: 15px;
+      --fs-sm: 16.5px;
+      --fs-base: 19px;
+      --fs-lg: 21.5px;
+      --fs-xl: 25px;
+    }
+
+    /* =========================================================================
+       2. STRICT FLEXBOX APP SHELL (ZERO position:fixed!)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-outer);
+      display: flex;
+      justify-content: center;
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    #app-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Top Safety Banner (Always visible, 28px) */
+    #safety-bar {
+      flex-shrink: 0;
+      background: #064E3B;
+      color: #ECFDF5;
+      font-size: clamp(11px, 2.7vw, 12px);
+      font-weight: 800;
+      text-align: center;
+      padding: 6px 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 25;
+    }
+
+    /* Global Header (54px, hidden in sim mode) */
+    #global-header {
+      height: 54px;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .logo-badge {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, #3182F6, #10B981);
+      color: #fff; font-weight: 900; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .logo-title {
+      font-weight: 900;
+      font-size: clamp(14.5px, 3.8vw, 16.5px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .font-seg {
+      display: flex; background: #F1F5F9; padding: 3px; border-radius: 11px; gap: 2px; flex-shrink: 0;
+    }
+    .font-seg button {
+      border: none; background: transparent; color: var(--sub);
+      font-family: inherit; font-weight: 800;
+      font-size: clamp(11px, 2.7vw, 12.5px);
+      padding: 5px 8px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    }
+    .font-seg button.active {
+      background: #FFFFFF; color: var(--toss); box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* Main Scroll Area */
+    #main-content {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+    #main-content.sim-mode {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Bottom 5-Tab Bar (60px, hidden in sim mode) */
+    #bottom-nav {
+      height: 60px;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      z-index: 20;
+    }
+    .nav-btn {
+      flex: 1; min-width: 0; border: none; background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer; color: #8B95A1; font-family: inherit; font-weight: 800;
+      font-size: clamp(10px, 2.5vw, 11.5px);
+      white-space: nowrap; padding: 4px 2px;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--toss); }
+
+    /* =========================================================================
+       3. SIMULATOR SHELL (SLIM CONTROLS + 78%+ APP VIEWPORT)
+       ========================================================================= */
+    .sim-ctrl-bar {
+      height: 44px; flex-shrink: 0; background: #1E293B; color: #FFFFFF;
+      padding: 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .sim-ctrl-btn {
+      border: none; background: rgba(255,255,255,0.14); color: #FFFFFF;
+      font-family: inherit; font-weight: 800; font-size: clamp(11px, 2.7vw, 12px);
+      padding: 5px 8px; border-radius: 9px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .sim-ctrl-btn.active { background: #10B981; color: #052E16; }
+    .coach-bar {
+      flex-shrink: 0; background: #EFF6FF; border-bottom: 1px solid #BFDBFE;
+      padding: 7px 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .coach-text {
+      font-size: var(--fs-sm); font-weight: 800; color: #1E3A8A; line-height: 1.35; flex: 1; min-width: 0;
+    }
+    .coach-bar.collapsed .coach-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sim-viewport {
+      flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; background: #FFFFFF;
+    }
+    .sim-scroll {
+      flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 13px;
+    }
+    .sim-footer {
+      flex-shrink: 0; padding: 10px 13px; background: #FFFFFF; border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       4. SHARED COMPONENTS & TYPOGRAPHY
+       ========================================================================= */
+    .flex-col { display: flex; flex-direction: column; min-width: 0; }
+    .flex-row { display: flex; flex-direction: row; align-items: center; min-width: 0; }
+    .min-w-0 { min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+    .page-pad { padding: 13px; display: flex; flex-direction: column; gap: 11px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+    }
+    .btn {
+      width: 100%; min-height: 46px; border: none; border-radius: 13px;
+      font-family: inherit; font-weight: 800; font-size: var(--fs-base);
+      padding: 9px 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.08s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--toss); color: #FFFFFF; }
+    .btn-green { background: var(--green); color: #FFFFFF; }
+    .btn-dark { background: #191F28; color: #FFFFFF; }
+    .btn-soft { background: #F2F4F6; color: var(--ink); }
+    .btn-outline { background: #FFFFFF; color: var(--ink); border: 1.5px solid #D1D6DB; }
+    .btn-sm { min-height: 36px; padding: 6px 11px; font-size: var(--fs-sm); border-radius: 10px; width: auto; }
+
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; white-space: nowrap; border: 1px solid var(--border);
+      background: #FFFFFF; color: var(--sub); font-family: inherit; font-weight: 800;
+      font-size: var(--fs-sm); padding: 7px 13px; border-radius: 999px; cursor: pointer;
+    }
+    .chip.active { background: #191F28; color: #FFFFFF; border-color: #191F28; }
+
+    .t-xs { font-size: var(--fs-xs); }
+    .t-sm { font-size: var(--fs-sm); }
+    .t-base { font-size: var(--fs-base); }
+    .t-lg { font-size: var(--fs-lg); }
+    .t-xl { font-size: var(--fs-xl); }
+    .fw-700 { font-weight: 700; }
+    .fw-800 { font-weight: 800; }
+    .fw-900 { font-weight: 900; }
+    .c-sub { color: var(--sub); }
+    .c-muted { color: var(--muted); }
+    .c-toss { color: var(--toss); }
+    .c-green { color: var(--green); }
+    .c-rose { color: var(--rose); }
+
+    .input-box {
+      width: 100%; min-height: 44px; border: 1.5px solid #D1D6DB; border-radius: 12px;
+      padding: 9px 12px; font-family: inherit; font-size: var(--fs-base); font-weight: 700;
+      color: var(--ink); background: #FFFFFF; outline: none;
+    }
+    .input-box:focus { border-color: var(--toss); }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+    }
+    .hl { outline: 2.5px solid #10B981 !important; outline-offset: 2px; animation: pulseRing 1.5s infinite; }
+
+    /* =========================================================================
+       5. CONTAINED OVERLAYS, SHEETS & TOAST (position:absolute inside #app-shell)
+       ========================================================================= */
+    #overlay-layer {
+      position: absolute; inset: 0; z-index: 60; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    #overlay-layer.open { pointer-events: auto; background: rgba(15, 23, 42, 0.56); }
+    .sheet {
+      background: #FFFFFF; border-radius: 22px 22px 0 0; max-height: 88%;
+      display: flex; flex-direction: column; overflow: hidden; animation: slideUp 0.2s ease-out;
+    }
+    .sheet-head {
+      padding: 15px 16px 11px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    .sheet-body {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .sheet-foot {
+      padding: 11px 16px 14px; border-top: 1px solid var(--border);
+      background: #FFFFFF; flex-shrink: 0; display: flex; gap: 8px;
+    }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+
+    #toast-box {
+      position: absolute; top: 38px; left: 50%; transform: translateX(-50%);
+      z-index: 90; pointer-events: none; width: calc(100% - 24px); display: flex; justify-content: center;
+    }
+    .toast-pill {
+      background: #191F28; color: #FFFFFF; font-weight: 800; font-size: var(--fs-sm);
+      padding: 9px 15px; border-radius: 999px; box-shadow: 0 8px 20px rgba(0,0,0,0.22); text-align: center;
+    }
+    .toast-pill.ok { background: #059669; }
+    .toast-pill.warn { background: #D97706; }
+
+    /* Motion Graphics & Interactive Widgets */
+    @keyframes scanLine { 0%, 100% { top: 6%; } 50% { top: 88%; } }
+    .scan-line {
+      position: absolute; left: 0; right: 0; height: 3px; background: #10B981;
+      box-shadow: 0 0 10px #10B981; animation: scanLine 1.5s ease-in-out infinite;
+    }
+    @keyframes floatCloud { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .float-anim { animation: floatCloud 2s ease-in-out infinite; }
+    @keyframes pulseNode { 0%, 100% { opacity: 0.45; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.08); } }
+    .node-anim { animation: pulseNode 1.2s ease-in-out infinite; }
+
+    /* Drag Map */
+    .drag-map {
+      position: relative; width: 100%; height: 185px; border-radius: 15px; overflow: hidden;
+      border: 1px solid var(--border); touch-action: none; user-select: none; cursor: grab; flex-shrink: 0;
+    }
+    .drag-map:active { cursor: grabbing; }
+    .drag-map-inner { position: absolute; width: 520px; height: 340px; left: -60px; top: -70px; }
+    .map-center-pin {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%);
+      pointer-events: none; z-index: 5; display: flex; flex-direction: column; align-items: center;
+    }
+
+    /* Switch */
+    .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #CBD5E1; border-radius: 999px; cursor: pointer; transition: 0.2s; }
+    .slider::before {
+      content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px;
+      background: #FFFFFF; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: #10B981; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* App Grid */
+    .app-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .app-card {
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 7px; font-family: inherit;
+    }
+    .app-card.done { border-color: #10B981; background: #F0FDF4; }
+    .app-ico {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- 1. ALWAYS-ON SAFETY BANNER -->
+    <div id="safety-bar">🛡️ 안전 연습장 · 실제 결제/전화가 절대 되지 않아요</div>
+
+    <!-- 2. GLOBAL HEADER (Hidden in Sim Mode) -->
+    <header id="global-header">
+      <div class="logo-wrap">
+        <div class="logo-badge">안</div>
+        <div class="logo-title">안심연습장 PRO</div>
+      </div>
+      <div class="font-seg" role="group" aria-label="글자 크기">
+        <button type="button" id="fs-md" onclick="setFont('md')">보통</button>
+        <button type="button" id="fs-lg" onclick="setFont('lg')">크게</button>
+        <button type="button" id="fs-xl" onclick="setFont('xl')">최대</button>
+      </div>
+    </header>
+
+    <!-- 3. MAIN SCROLLABLE / SIMULATOR CONTENT -->
+    <main id="main-content"></main>
+
+    <!-- 4. BOTTOM 5-TAB NAV (Hidden in Sim Mode) -->
+    <nav id="bottom-nav" aria-label="하단 메뉴">
+      <button type="button" class="nav-btn" data-tab="apps" onclick="switchTab('apps')"><span class="ico">🏠</span><span>앱 연습</span></button>
+      <button type="button" class="nav-btn" data-tab="concepts" onclick="switchTab('concepts')"><span class="ico">💡</span><span>쉬운 개념</span></button>
+      <button type="button" class="nav-btn" data-tab="basics" onclick="switchTab('basics')"><span class="ico">🧩</span><span>기본기</span></button>
+      <button type="button" class="nav-btn" data-tab="quests" onclick="switchTab('quests')"><span class="ico">🌟</span><span>실전 퀘스트</span></button>
+      <button type="button" class="nav-btn" data-tab="child" onclick="switchTab('child')"><span class="ico">🛠️</span><span>관리·지침</span></button>
+    </nav>
+
+    <!-- 5. CONTAINED OVERLAY & TOAST -->
+    <div id="overlay-layer" onclick="if(event.target===this) closeOverlay()"></div>
+    <div id="toast-box"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SAFE STORAGE & GLOBAL STATE
+       ========================================================================= */
+    const STORE_KEY = 'ansim_pro_stable_v1';
+    const state = {
+      tab: 'apps',
+      inSim: false,
+      appId: 'kiosk',
+      appCat: 'all',
+      conceptCat: 'all',
+      mode: 'tutorial',
+      font: 'md',
+      voiceOn: true,
+      coachCollapsed: false,
+      beginnerMode: true,
+      linkedAccount: null,
+      linkedCard: null,
+      doneApps: {},
+      doneConcepts: [],
+      doneBasics: [],
+      questStamps: {},
+      reports: [],
+      childDraft: { appId: 'pickle', msg: '엄마, 아빠! 천천히 눌러보시고 끝나면 카톡으로 알려주세요 ❤️' },
+      receivedMission: null,
+      parsedReport: null,
+      adminSubTab: 'family',
+      devGuideOpen: { s1: true, s2: false, s3: false, s4: false, s5: false, s6: false, s7: false, s8: false },
+      qaChecks: {},
+      sim: {},
+      simStart: 0,
+      pendingAuthNext: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d.font) state.font = d.font;
+          if (typeof d.beginnerMode === 'boolean') state.beginnerMode = d.beginnerMode;
+          if (d.doneApps) state.doneApps = d.doneApps;
+          if (Array.isArray(d.doneConcepts)) state.doneConcepts = d.doneConcepts;
+          if (Array.isArray(d.questStamps) === false && d.questStamps) state.questStamps = d.questStamps;
+          if (Array.isArray(d.reports)) state.reports = d.reports;
+          if (d.qaChecks) state.qaChecks = d.qaChecks;
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute('data-font', state.font);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          font: state.font, beginnerMode: state.beginnerMode,
+          doneApps: state.doneApps, doneConcepts: state.doneConcepts,
+          doneBasics: state.doneBasics, questStamps: state.questStamps,
+          reports: state.reports.slice(0, 30), qaChecks: state.qaChecks
+        }));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       2. SAFE UTILS (TOAST, TTS, CLIPBOARD, KOREAN NUMBER)
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg, type = 'default') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.innerHTML = `<div class="toast-pill ${type === 'ok' ? 'ok' : type === 'warn' ? 'warn' : ''}">${msg}</div>`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { if (box) box.innerHTML = ''; }, 2400);
+    }
+
+    function speak(text) {
+      if (!state.voiceOn) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ko-KR';
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+    function stopSpeak() {
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'absolute';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('복사 완료! 카톡방에 붙여넣기 하세요 📋', 'ok');
+      } catch (e) {
+        showToast('복사가 지원되지 않는 환경이에요.', 'warn');
+      }
+    }
+
+    function setFont(f) {
+      state.font = f;
+      document.documentElement.setAttribute('data-font', f);
+      saveState();
+      updateChrome();
+    }
+    function cycleFont() {
+      const order = ['md', 'lg', 'xl'];
+      setFont(order[(order.indexOf(state.font) + 1) % 3]);
+      showToast(`글자 크기: ${state.font === 'md' ? '보통' : state.font === 'lg' ? '크게' : '최대'}`, 'ok');
+    }
+    function hl(cond) { return (state.mode === 'tutorial' && cond) ? 'hl' : ''; }
+
+    function numToKor(n) {
+      if (!n || n <= 0) return '0원';
+      const units = ['', '만', '억'], nums = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], small = ['', '십', '백', '천'];
+      let str = '', uIdx = 0, tmp = Math.floor(n);
+      while (tmp > 0) {
+        let chunk = tmp % 10000;
+        if (chunk > 0) {
+          let cStr = '';
+          for (let i = 0; i < 4; i++) {
+            const d = chunk % 10;
+            if (d > 0) cStr = (d === 1 && i > 0 ? '' : nums[d]) + small[i] + cStr;
+            chunk = Math.floor(chunk / 10);
+          }
+          str = cStr + units[uIdx] + ' ' + str;
+        }
+        tmp = Math.floor(tmp / 10000);
+        uIdx++;
+      }
+      return str.trim() + ' 원';
+    }
+
+    /* =========================================================================
+       3. DATA: 17 APPS, 6 CONCEPTS, 7 BASICS, 12 QUESTS
+       ========================================================================= */
+    const APP_CATS = [
+      { id: 'all', label: '전체 (17)' },
+      { id: 'life', label: '생활·이동' },
+      { id: 'fin', label: '금융·쇼핑' },
+      { id: 'travel', label: '여행·예약' },
+      { id: 'ai', label: 'AI·번역' }
+    ];
+
+    const APPS = [
+      {
+        id: 'kiosk', cat: 'life', name: '카페 키오스크', icon: '☕', bg: '#FFF7ED',
+        desc: '매장/포장 · 온도·얼음 · 기프티콘 · IC카드 투입',
+        analogy: '화면을 눌러 주문하는 무인 카페 점원이에요.',
+        flows: ['1. 매장/포장 선택', '2. 메뉴·옵션 담기', '3. 기프티콘·적립', '4. IC카드 투입'],
+        terms: [
+          { t: '매장 vs 포장', d: '매장은 머그컵에, 포장은 들고 갈 수 있게 일회용 컵에 담아줘요.' },
+          { t: '기프티콘 스캔', d: '결제 직전 [모바일 쿠폰]을 눌러 바코드를 대면 할인돼요.' }
+        ],
+        qa: '잘못 눌러도 괜찮아요! 카드를 꽂기 전까지는 절대 돈이 나가지 않습니다.',
+        model: ['포장 선택 → 아메리카노(ICE) 옵션 선택 후 담기', '기프티콘 할인 적용 후 IC카드 결제 완료'],
+        installNote: '카페 키오스크는 매장 현장 기계라 별도 설치가 필요 없어요. 대신 줄 안 서고 폰으로 미리 주문하는 대표 앱을 연결해 드려요.',
+        androidLinks: [
+          { name: '메가MGC커피', url: 'https://play.google.com/store/apps/details?id=co.kr.waldlust.megacoffee&hl=ko', badge: 'Google Play' },
+          { name: '패스오더 (카페 미리주문)', url: 'https://play.google.com/store/apps/details?id=com.paytalab.mkseo.passorder&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'kakaot', cat: 'life', name: '카카오T 택시', icon: '🚕', bg: '#FEFCE8',
+        desc: '드래그 지도 핀 · 5종 택시 · 직접결제 변경',
+        analogy: '길에서 손 흔드는 대신 내 위치로 택시를 부르는 앱이에요.',
+        flows: ['1. 지도 핀 맞추기', '2. 도착지 검색', '3. 일반/블루 선택', '4. 직접결제 호출'],
+        terms: [
+          { t: '일반/블루/벤티/모범/블랙', d: '일반은 호출료 0원! 블루는 빠른 배차(유료), 벤티는 큰 승합차예요.' },
+          { t: '직접결제 vs 자동결제', d: '내릴 때 카드나 현금으로 내시려면 꼭 [직접결제]로 바꿔주세요.' }
+        ],
+        qa: '기사님이 날 못 찾으면 어쩌죠? 지도를 끌어 건물 출구(예: 2번 출구)에 핀을 맞추면 정확해요.',
+        model: ['지도에서 출발지 핀 맞추고 도착지 선택', '일반호출(무료) + 직접결제로 호출 완료'],
+        androidLinks: [
+          { name: '카카오 T', url: 'https://play.google.com/store/apps/details?id=com.kakao.taxi&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'daeri', cat: 'life', name: '카카오T 대리운전', icon: '🚗', bg: '#F1F5F9',
+        desc: '야간 지도 · 경유지 · 변속기 · ±1천원 요금 조절',
+        analogy: '모임 후 내 차를 안전하게 집까지 운전해 줄 기사님을 불러요.',
+        flows: ['1. 야간 출발지', '2. 경유지·변속기', '3. ±1천원 요금', '4. 결제 후 배정'],
+        terms: [
+          { t: '이코노미/스탠다드/추천', d: '스탠다드가 가장 무난하고, 안 잡힐 땐 +1,000원 올리면 빨라져요.' },
+          { t: '오토 vs 수동', d: '기사님이 내 차를 운전하시므로 변속기를 정확히 알려드려야 해요.' }
+        ],
+        qa: '현금으로도 낼 수 있나요? 네! 결제 방식에서 [현금]을 고르시면 도착 후 직접 드리면 돼요.',
+        model: ['오토 변속기 확인 및 요금 확인', '현금 또는 카드 결제로 기사님 배정 완료'],
+        installNote: "카카오 T 앱 안의 '대리' 메뉴에서 바로 쓸 수 있어요.",
+        androidLinks: [
+          { name: '카카오 T (대리 포함)', url: 'https://play.google.com/store/apps/details?id=com.kakao.taxi&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'modu', cat: 'life', name: '모두의주차장', icon: '🅿️', bg: '#F0FDF4',
+        desc: '가격 말풍선 지도 · 자주식/기계식 · 모바일 주차권',
+        analogy: '주차비를 최대 반값으로 아껴주는 주차장 할인권 앱이에요.',
+        flows: ['1. 지도 말풍선 선택', '2. 자주식 확인', '3. 차량번호 수정', '4. 바코드 발급'],
+        terms: [
+          { t: '자주식 vs 기계식', d: '자주식은 직접 운전해 대는 넓은 곳, 기계식은 SUV가 못 들어가는 경우가 많아요.' },
+          { t: '차량번호 입력', d: '차단기가 번호판을 자동으로 읽고 열어주니 정확히 적으세요.' }
+        ],
+        qa: '미리 사두면 진짜 싸나요? 네! 당일권이나 시간권을 미리 결제하면 현장보다 훨씬 저렴해요.',
+        model: ['자주식 주차장 선택 → 당일권 선택', '내 차량번호 확인 후 모바일 주차권 발급'],
+        androidLinks: [
+          { name: '모두의주차장', url: 'https://play.google.com/store/apps/details?id=com.parkingshare.mobile&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'toss', cat: 'fin', name: '토스 간편송금', icon: '💸', bg: '#EFF6FF',
+        desc: '1원 계좌연결 · 연락처/계좌 · 한글 금액 확인',
+        analogy: '은행에 가지 않고 전화번호만으로도 10초 만에 돈을 보내요.',
+        flows: ['1. 1원 계좌 연결', '2. 받는 분 선택', '3. 한글 금액 확인', '4. 비밀번호 완료'],
+        terms: [
+          { t: '1원 계좌 인증', d: '내 통장에 1원을 보내 입금자명 숫자 4자리로 본인임을 확인해요.' },
+          { t: '한글 금액 확인', d: '0을 잘못 누르지 않도록 숫자 밑에 뜨는 한글(예: 오만 원)을 꼭 보세요!' }
+        ],
+        qa: '계좌번호를 몰라도 되나요? 네! [연락처] 탭에서 전화번호만 골라 보내실 수 있어요.',
+        model: ['처음 쓰는 상태면 1원 인증으로 계좌 연결', '금액 입력 후 한글 금액 확인 → 비밀번호 완료'],
+        androidLinks: [
+          { name: '토스 (Toss)', url: 'https://play.google.com/store/apps/details?id=viva.republica.toss&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'pickle', cat: 'ai', name: '피클 AI (전화 비서)', icon: '🥒', bg: '#ECFDF5',
+        desc: '식당 예약 전화 · 병원 ARS 자동 통과 · 가족 약속',
+        analogy: '귀찮은 전화 대기와 예약 문의를 나 대신 해주는 AI 비서예요.',
+        flows: ['1. 할 일 말하기', '2. 작업 승인 확인', '3. ARS 통과·통화', '4. 3줄 요약 확정'],
+        terms: [
+          { t: '피클 AI vs 피클플러스', d: 'OTT 공유(피클플러스)가 아니라 나만의 AI 전화·예약 비서 [피클]이에요.' },
+          { t: 'ARS 자동 통과', d: '"예약은 2번" 같은 안내 멘트를 AI가 듣고 대신 버튼을 눌러줘요.' }
+        ],
+        qa: '내 마음대로 결제하면 어쩌죠? 결제 전엔 반드시 멈춰서 승인 화면을 띄워주니 안심하세요!',
+        model: ['안전 토글 유지한 채 식당/병원 요청', '작업 승인 후 실시간 자막·3줄 요약 확정'],
+        installNote: 'OTT 공유 앱(피클플러스)과 헷갈리지 마세요! [피클: 나만의 AI 에이전트]입니다.',
+        androidLinks: [
+          { name: '피클: 나만의 AI 에이전트', url: 'https://play.google.com/store/apps/details?id=com.pickle.client&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'aichat', cat: 'ai', name: '챗GPT · 제미나이', icon: '✨', bg: '#EEF2FF',
+        desc: '대화 · 작업(Task) · 에이전트 3모드 비교 체험',
+        analogy: '궁금한 걸 물어보고 일정표·예약까지 도와주는 만능 AI예요.',
+        flows: ['1. GPT/제미나이 전환', '2. 대화 모드 체험', '3. 작업(표) 체험', '4. 에이전트 승인'],
+        terms: [
+          { t: '대화 / 작업 / 에이전트', d: '대화는 말로 답변, 작업은 표·체크리스트 정리, 에이전트는 직접 검색·예약 직전 승인!' }
+        ],
+        qa: '같은 질문을 해도 모드가 다르면 결과가 다른가요? 네! 아래에서 온천 여행으로 직접 비교해 보세요.',
+        model: ['대화·작업·에이전트 3가지 모드 비교하기', '에이전트 모드에서 [사람 최종 승인] 클릭'],
+        androidLinks: [
+          { name: 'ChatGPT', url: 'https://play.google.com/store/apps/details?id=com.openai.chatgpt&hl=ko', badge: 'Google Play' },
+          { name: 'Google Gemini', url: 'https://play.google.com/store/apps/details?id=com.google.android.apps.bard&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'papago', cat: 'ai', name: '파파고 · 번역기', icon: '🌐', bg: '#ECFDF5',
+        desc: '텍스트 · 음성 듀얼 통역 · 일본어 메뉴판 AR 번역',
+        analogy: '해외여행 갈 때 주머니 속에 넣고 다니는 통역사예요.',
+        flows: ['1. 언어 방향 선택', '2. 텍스트·발음', '3. 음성 대화 통역', '4. 사진 AR 번역'],
+        terms: [
+          { t: '📷 사진(AR) 번역', d: '외국어 메뉴판을 찍으면 글자 위로 한국어 뜻과 가격이 바로 덮여요.' }
+        ],
+        qa: '외국어를 못 읽어도 되나요? 한글 발음 표기와 스피커 읽어주기 버튼이 함께 나와요!',
+        model: ['음성 대화 탭에서 마이크 통역 체험', '사진(AR) 탭에서 일본어 메뉴판 스캔 번역'],
+        androidLinks: [
+          { name: '네이버 파파고', url: 'https://play.google.com/store/apps/details?id=com.naver.labs.translator&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'korail', cat: 'travel', name: '코레일톡 기차 예매', icon: '🚄', bg: '#EFF6FF',
+        desc: '출발/도착역 · 경로 30% 할인 · 좌석 배치도',
+        analogy: '기차역 매표소에 줄 서지 않고 스마트폰으로 표를 사요.',
+        flows: ['1. 역·경로 할인', '2. KTX 시간 선택', '3. 좌석도 클릭', '4. QR 승차권'],
+        terms: [
+          { t: '경로 할인 (만 65세 이상)', d: '평일 KTX·새마을·무궁화호를 30% 할인된 가격으로 탈 수 있어요!' }
+        ],
+        qa: '종이 표를 뽑아야 하나요? 아니요! 앱에 뜬 모바일 승차권만 가지고 바로 타시면 돼요.',
+        model: ['경로 할인 체크 후 KTX 선택', '좌석 배치도에서 원하는 자리 클릭 후 발권'],
+        androidLinks: [
+          { name: '코레일+ (구 코레일톡)', url: 'https://play.google.com/store/apps/details?id=com.korail.talk&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'flight', cat: 'travel', name: '네이버 항공권', icon: '✈️', bg: '#F0F9FF',
+        desc: '직항·수하물 필터 · 최저가 비교 · 여권 영문명',
+        analogy: '여러 항공사 비행기 표 가격을 한눈에 비교해 주는 앱이에요.',
+        flows: ['1. 직항·수하물 필터', '2. 항공사 비교', '3. 여권 영문 확인', '4. 예약 완료'],
+        terms: [
+          { t: '무료 위탁수하물', d: '초특가 표는 캐리어 부치는 돈이 별도인 경우가 있어 꼭 확인하세요.' }
+        ],
+        qa: '영문 이름이 틀리면 어쩌죠? 여권 철자와 한 글자라도 다르면 탑승이 불가하니 꼭 대조하세요!',
+        model: ['직항·수하물 포함 필터 확인', '여권 영문 성/이름 확인 후 예약 완료'],
+        androidLinks: [
+          { name: '네이버 앱 (항공권 포함)', url: 'https://play.google.com/store/apps/details?id=com.nhn.android.search&hl=ko', badge: 'Google Play' },
+          { name: '네이버 항공권 웹 열기', url: 'https://flight.naver.com/', badge: '웹사이트' }
+        ]
+      },
+      {
+        id: 'stay', cat: 'travel', name: '아고다 · 에어비앤비', icon: '🏨', bg: '#FFF1F2',
+        desc: '무료 취소 기한 배지 · 세금 포함 최종 결제액',
+        analogy: '국내외 호텔과 펜션을 미리 비교하고 예약하는 앱이에요.',
+        flows: ['1. 숙소 고르기', '2. 무료 취소 확인', '3. 세금 포함가 확인', '4. 예약 완료'],
+        terms: [
+          { t: '세금·청소비 포함 최종가', d: '처음 보이는 가격에 세금이 붙어 마지막에 오를 수 있으니 최종 금액을 보세요.' }
+        ],
+        qa: '일정이 바뀔 수도 있어요! 초록색 [무료 취소] 배지가 붙은 방을 고르시면 안심이에요.',
+        model: ['무료 취소 기한 배지 확인', '세금 포함 최종 결제액 확인 후 예약 완료'],
+        androidLinks: [
+          { name: '아고다 (Agoda)', url: 'https://play.google.com/store/apps/details?id=com.agoda.mobile.consumer&hl=ko', badge: 'Google Play' },
+          { name: '에어비앤비 (Airbnb)', url: 'https://play.google.com/store/apps/details?id=com.airbnb.android&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'rentcar', cat: 'travel', name: '제주 렌트카', icon: '🚙', bg: '#ECFEFF',
+        desc: '일반 vs 완전자차(0원) · 인수 전 4면 사진 촬영',
+        analogy: '여행지에서 탈 차를 빌리고 보험까지 안전하게 챙겨요.',
+        flows: ['1. 차종 선택', '2. 완전자차 선택', '3. 카드 결제', '4. 4면 사진 체크'],
+        terms: [
+          { t: '완전자차 (면책금 0원)', d: '조금 더 내더라도 사고 시 내 부담금이 0원인 완전자차가 훨씬 안전해요.' }
+        ],
+        qa: '인수 전 사진은 왜 찍나요? 미리 긁힌 곳을 찍어둬야 반납 시 억울한 수리비를 막아줘요!',
+        model: ['완전자차 보험 선택 후 카드 결제', '인수 전 4면 사진 촬영 체크 완료'],
+        androidLinks: [
+          { name: '카모아 (렌트카 비교)', url: 'https://play.google.com/store/apps/details?id=com.gogocarhome.gogocar&hl=ko', badge: 'Google Play' },
+          { name: '쏘카 (SOCAR)', url: 'https://play.google.com/store/apps/details?id=socar.Socar&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'realestate', cat: 'fin', name: '네이버 부동산 · 호갱노노', icon: '🏘️', bg: '#F0FDF4',
+        desc: '매매/전세 · 평형 · 클릭하는 SVG 실거래가 그래프',
+        analogy: '복덕방에 가지 않고 우리 동네 아파트 실제 거래 가격을 봐요.',
+        flows: ['1. 단지·매매/전세', '2. 평형 선택', '3. 그래프 점 클릭', '4. 층수·관리비'],
+        terms: [
+          { t: '실거래가 vs 호가', d: '실거래가는 실제로 팔린 가격, 호가는 집주인이 부른 가격이에요.' }
+        ],
+        qa: '84㎡가 몇 평인가요? 흔히 말하는 32~34평(국민평형)을 뜻해요!',
+        model: ['매매/전세 및 평형 전환해 보기', '실거래가 그래프 점 클릭해 가격 확인'],
+        androidLinks: [
+          { name: '호갱노노', url: 'https://play.google.com/store/apps/details?id=com.hogangnono.hogangnono&hl=ko', badge: 'Google Play' },
+          { name: '네이버 앱 (부동산 포함)', url: 'https://play.google.com/store/apps/details?id=com.nhn.android.search&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'soomgo', cat: 'fin', name: '숨고 (용달·집수리)', icon: '🛠️', bg: '#F5F3FF',
+        desc: '간단 요청서 → 고수 3명 견적·리뷰 비교 → 선택',
+        analogy: '용달, 에어컨 청소, 수전 교체 전문가를 비교해 찾는 앱이에요.',
+        flows: ['1. 서비스 선택', '2. 간단 요청서', '3. 3명 견적 비교', '4. 채팅·확정'],
+        terms: [
+          { t: '고수 견적 비교', d: '여러 전문가의 가격과 실제 후기를 무료로 비교하고 고를 수 있어요.' }
+        ],
+        qa: '견적만 받아도 돈이 드나요? 아니요! 견적 확인과 채팅 상담은 100% 무료예요.',
+        model: ['필요한 일 선택 후 고수 3명 견적 비교', '후기 좋은 고수 선택 후 확정'],
+        androidLinks: [
+          { name: '숨고', url: 'https://play.google.com/store/apps/details?id=com.soomgo&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'baemin', cat: 'fin', name: '배달의민족', icon: '🛵', bg: '#ECFEFF',
+        desc: '배달 vs 포장(0원) · 일회용 수저 · 문 앞 요청',
+        analogy: '전단지 대신 스마트폰으로 음식을 배달·포장 주문해요.',
+        flows: ['1. 배달/포장 전환', '2. 메뉴 담기', '3. 수저·문 앞 요청', '4. 결제·현황'],
+        terms: [
+          { t: '배달 vs 포장', d: '집 근처 가게는 [포장]으로 직접 찾아오면 배달비 0원!' }
+        ],
+        qa: '수저가 안 왔어요! 환경 보호 때문에 기본이 안 받기이니 필요하면 꼭 체크하세요.',
+        model: ['포장(0원) 또는 배달 선택 후 메뉴 담기', '요청사항 확인 후 결제 완료'],
+        androidLinks: [
+          { name: '배달의민족', url: 'https://play.google.com/store/apps/details?id=com.sampleapp&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'mrt', cat: 'travel', name: '마이리얼트립 · 클룩', icon: '🎟️', bg: '#EFF6FF',
+        desc: '여행 투어·입장권 · 포함사항 확인 · QR 바우처',
+        analogy: '여행지 입장권과 가이드 투어를 미리 할인받아 예매해요.',
+        flows: ['1. 투어·티켓 선택', '2. 날짜·인원', '3. 포함·미팅 확인', '4. QR 바우처'],
+        terms: [
+          { t: '모바일 QR 바우처', d: '현장 매표소에서 줄 설 필요 없이 스마트폰 QR만 보여주고 입장해요.' }
+        ],
+        qa: '해외에서 데이터가 안 터지면요? 바우처 화면을 미리 캡처해 두시면 안심이에요!',
+        model: ['날짜·인원 선택 및 포함사항 체크', 'QR 바우처 발급 완료'],
+        androidLinks: [
+          { name: '마이리얼트립', url: 'https://play.google.com/store/apps/details?id=com.mrt.ducati&hl=ko', badge: 'Google Play' },
+          { name: '클룩 (KLOOK)', url: 'https://play.google.com/store/apps/details?id=com.klook&hl=ko', badge: 'Google Play' }
+        ]
+      },
+      {
+        id: 'aiphoto', cat: 'ai', name: 'AI 사진 질문', icon: '📸', bg: '#FDF4FF',
+        desc: '약 봉투 · 병원 진단서 · 영문 영양제 찍어 묻기',
+        analogy: '글씨 치기 귀찮을 때 카메라로 찍기만 하면 AI가 읽어줘요.',
+        flows: ['1. 대상 선택', '2. 카메라 촬영', '3. 추천 질문 클릭', '4. 큰 글씨·음성'],
+        terms: [
+          { t: '사진으로 묻기', d: '작은 글씨 약 봉투나 영어 통을 찍으면 큰 글씨와 목소리로 쉽게 설명해 줘요.' }
+        ],
+        qa: '의사 선생님 대신 써도 되나요? 이해를 돕는 용도로 쓰고, 약 조절은 꼭 의사·약사님과 상의하세요!',
+        model: ['약 봉투·진단서·영양제 중 하나 촬영', 'AI 답변 확인 및 소리 듣기 체험'],
+        androidLinks: [
+          { name: 'Google Gemini', url: 'https://play.google.com/store/apps/details?id=com.google.android.apps.bard&hl=ko', badge: 'Google Play' },
+          { name: 'ChatGPT', url: 'https://play.google.com/store/apps/details?id=com.openai.chatgpt&hl=ko', badge: 'Google Play' }
+        ]
+      }
+    ];
+
+    const CONCEPT_CATS = [
+      { id: 'all', label: '전체 (6)' },
+      { id: 'ai', label: 'AI 이해' },
+      { id: 'life', label: '생활 디지털' },
+      { id: 'sec', label: '보안' }
+    ];
+
+    const CONCEPT_POSTS = [
+      {
+        id: 'c1', cat: 'ai', icon: '🤖', title: 'AI(인공지능)란 무엇인가요?',
+        analogy: '📚 수만 권 책을 읽은 똑똑한 동네 조수',
+        summary: '어려운 기계가 아니라, 말로 편하게 물으면 가장 알맞은 답을 찾아주는 친절한 조수예요.',
+        desc: '질문을 입력하면 AI의 뇌(신경망)가 수많은 지식 중 관련 단어를 연결해 순식간에 답을 만들어 줍니다.'
+      },
+      {
+        id: 'c2', cat: 'ai', icon: '🧭', title: '대화 vs 작업(Task) vs 에이전트 차이',
+        analogy: '💬 상담원 → 📋 비서 → 🤖 매니저',
+        summary: '말로만 답하면 [대화], 표로 정리하면 [작업], 직접 검색·예약까지 실행하면 [에이전트]예요.',
+        desc: '아래 3단계 버튼을 눌러 캐릭터가 어떻게 변신하고 일이 달라지는지 직접 비교해 보세요.'
+      },
+      {
+        id: 'c3', cat: 'ai', icon: '📞', title: '피클 같은 AI 비서가 나 대신 전화·예약한다고?',
+        analogy: '🧑‍💼 전화 대기는 AI에게, 지갑 열쇠는 꼭 내가!',
+        summary: '단순 문의·ARS 대기는 맡겨도 안전하지만, 비밀번호·OTP·결제는 절대 맡기면 안 돼요.',
+        desc: '나 → AI 비서 → 가게 ARS 자동 통과 흐름을 보고, 아래 4문항 안전/위험 분류 퀴즈를 풀어보세요.'
+      },
+      {
+        id: 'c4', cat: 'life', icon: '☁️', title: '클라우드(구름 저장소)란?',
+        analogy: '🏦 내 주머니 수첩 vs 은행 안전금고',
+        summary: '사진을 구름 금고에 올려두면 폰을 잃어버려도 새 폰에서 그대로 복구할 수 있어요.',
+        desc: '아래 버튼을 눌러 휴대폰 속 소중한 손주 사진이 구름을 거쳐 새 폰으로 날아오는 과정을 체험해 보세요.'
+      },
+      {
+        id: 'c5', cat: 'life', icon: '📶', title: '와이파이(Wi-Fi) vs 모바일 데이터',
+        analogy: '🚰 집 무료 수도꼭지 vs 🧴 마트 생수 사 마시기',
+        summary: '집·카페 와이파이는 무료! 밖에서 와이파이 없이 유튜브를 오래 보면 요금이 많이 나와요.',
+        desc: '아래 스위치를 켜고 끄며 유튜브 1시간 시청 시 데이터 게이지가 어떻게 변하는지 확인해 보세요.'
+      },
+      {
+        id: 'c6', cat: 'sec', icon: '🛡️', title: '딥페이크 · AI 사기 구별법',
+        analogy: '🎭 유명인·가족 가면을 쓴 가짜 영상과 목소리',
+        summary: '유명 의사 완치 광고나 급한 송금 요청은 100% 의심! 반드시 원래 번호로 직접 전화하세요.',
+        desc: 'AI 합성 영상의 3가지 특징(부자연스러운 입모양·과장 문구·급한 송금)을 알고 OX 퀴즈를 풀어보세요.'
+      }
+    ];
+
+    const BASICS = [
+      { id: 'pass', icon: '📱', title: 'PASS · 문자 본인인증', sub: '통신사(알뜰폰 포함) 선택 → 6자리 문자 입력' },
+      { id: 'onewon', icon: '🪙', title: '1원 계좌 인증', sub: '1원 입금 알림 확인 → 입금자명 4자리 입력' },
+      { id: 'email', icon: '📧', title: '이메일 인증', sub: '가상 받은편지함(스팸함 포함)에서 6자리 확인' },
+      { id: 'sns', icon: '💬', title: '카카오·네이버 간편가입', sub: '전체 동의 함정! [필수]만 남기고 광고 체크 빼기' },
+      { id: 'captcha', icon: '🤖', title: '캡차(CAPTCHA) 4종 세트', sub: '체크박스 · 신호등 타일 · 영문 읽기 · 퍼즐' },
+      { id: 'qr', icon: '📷', title: 'QR 스캔 & 기프티콘 밝기', sub: 'QR 프레임 맞추기 + 계산대 밝기 슬라이더' },
+      { id: 'smishing', icon: '🚨', title: '스미싱 방어 & AI 질문 공식', sub: '사기 문자 3라운드 구별 + AI 3단 공식 조합기' }
+    ];
+
+    const REAL_QUESTS = [
+      { id: 'q1', icon: '☕', title: '카페 키오스크로 직접 음료 1잔 주문하기', tip: '한산한 오후 시간에 천천히 눌러보세요.', checks: ['매장/포장 구분', '뜨겁게/차갑게 확인', 'IC칩 방향 맞춰 꽂기'] },
+      { id: 'q2', icon: '🚕', title: '카카오T 일반호출 + 직접결제로 택시 부르기', tip: '호출료 0원 일반호출이 가장 경제적이에요.', checks: ['출발지 핀 맞추기', '일반호출 선택', '직접결제 확인'] },
+      { id: 'q3', icon: '💸', title: '토스로 가족에게 1,000원 연습 송금하기', tip: '한글 금액(일천 원)을 꼭 소리 내어 읽어보세요.', checks: ['받는 분 이름 확인', '한글 금액 확인', '완료 후 카톡 알리기'] },
+      { id: 'q4', icon: '🅿️', title: '외출 전 모두의주차장으로 저렴한 주차장 찾기', tip: '자주식 주차장이 주차하기 훨씬 편해요.', checks: ['자주식 여부 확인', '차량번호 확인', '이용 시간 확인'] },
+      { id: 'q5', icon: '🌐', title: '영문 제품·메뉴판 파파고 사진 번역해 보기', tip: '밝은 곳에서 흔들리지 않게 찍으세요.', checks: ['이미지 탭 선택', '글자 맞춰 촬영', '한국어 뜻 확인'] },
+      { id: 'q6', icon: '🥒', title: '피클 AI로 동네 식당 영업시간·주차 물어보기', tip: '피클플러스가 아닌 [피클] 앱을 확인하세요.', checks: ['결제 없는 단순 문의', '작업 승인 내용 확인', '3줄 요약 확인'] },
+      { id: 'q7', icon: '🚄', title: '코레일톡에서 경로 30% 할인 KTX 조회하기', tip: '평일 경로 할인이 아주 쏠쏠해요.', checks: ['출발·도착역 설정', '인원 [경로] 선택', '창측/통로측 확인'] },
+      { id: 'q8', icon: '🛵', title: '배달의민족 [포장]으로 배달비 0원 주문하기', tip: '집 근처 가게는 포장이 훨씬 저렴해요.', checks: ['포장 탭 선택', '수저 필요 여부 체크', '완료 알림 확인'] },
+      { id: 'q9', icon: '💬', title: '새 앱 가입 시 광고 동의 빼고 가입하기', tip: '전체 동의 대신 [필수]만 골라 체크하세요.', checks: ['간편가입 활용', '[선택] 광고 해제', '스팸 차단 습관'] },
+      { id: 'q10', icon: '📸', title: 'AI에게 약 봉투나 꽃 사진 찍어 물어보기', tip: '타자 치지 말고 카메라로 찰칵 찍어보세요.', checks: ['카메라 버튼 클릭', '궁금한 점 질문', '답변 가족 공유'] },
+      { id: 'q11', icon: '🚗', title: '저녁 모임 후 카카오T 대리로 안전 귀가하기', tip: '큰길에서 출발지 핀을 맞추면 빨라요.', checks: ['오토/수동 확인', '요금 확인', '안전 귀가 완료'] },
+      { id: 'q12', icon: '🚨', title: '의심스러운 택배·부고장 문자 바로 삭제하기', tip: '출처 불명 인터넷 주소는 절대 누르지 마세요.', checks: ['링크 클릭 금지', '가족 사칭 전화 확인', '즉시 차단·삭제'] }
+    ];
+
+    /* =========================================================================
+       4. NAVIGATION & RENDER CONTROLLER
+       ========================================================================= */
+    let pickleTimer = null;
+    function stopPickleTimer() { if (pickleTimer) { clearInterval(pickleTimer); pickleTimer = null; } }
+
+    function switchTab(t) {
+      stopSpeak();
+      stopPickleTimer();
+      state.inSim = false;
+      state.tab = t;
+      closeOverlay();
+      render();
+    }
+
+    function updateChrome() {
+      const hdr = document.getElementById('global-header');
+      const nav = document.getElementById('bottom-nav');
+      const main = document.getElementById('main-content');
+      if (hdr) hdr.style.display = state.inSim ? 'none' : 'flex';
+      if (nav) nav.style.display = state.inSim ? 'none' : 'flex';
+      if (main) main.className = state.inSim ? 'sim-mode' : '';
+
+      ['md', 'lg', 'xl'].forEach(f => {
+        const b = document.getElementById('fs-' + f);
+        if (b) b.className = state.font === f ? 'active' : '';
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.tab);
+      });
+    }
+
+    function render() {
+      updateChrome();
+      const main = document.getElementById('main-content');
+      if (!main) return;
+      if (state.inSim) {
+        main.innerHTML = renderSimShell();
+        bindDragMap();
+        return;
+      }
+      if (state.tab === 'apps') main.innerHTML = renderAppsTab();
+      else if (state.tab === 'concepts') main.innerHTML = renderConceptsTab();
+      else if (state.tab === 'basics') main.innerHTML = renderBasicsTab();
+      else if (state.tab === 'quests') main.innerHTML = renderQuestsTab();
+      else if (state.tab === 'child') main.innerHTML = renderChildTab();
+    }
+
+    function openOverlay(html) {
+      const ov = document.getElementById('overlay-layer');
+      if (!ov) return;
+      ov.innerHTML = html;
+      ov.classList.add('open');
+    }
+    function closeOverlay() {
+      const ov = document.getElementById('overlay-layer');
+      if (!ov) return;
+      ov.classList.remove('open');
+      ov.innerHTML = '';
+    }
+
+    /* =========================================================================
+       5. TAB 1: 🏠 APPS TAB & GUIDE SHEET
+       ========================================================================= */
+    function renderAppsTab() {
+      const list = state.appCat === 'all' ? APPS : APPS.filter(a => a.cat === state.appCat);
+      const doneCnt = Object.keys(state.doneApps).length;
+      return `
+        <div class="page-pad">
+          ${state.receivedMission ? `
+            <div class="card" style="background:linear-gradient(135deg,#EFF6FF,#ECFDF5);border:2px solid #3182F6;">
+              <div class="t-xs fw-900 c-toss">💌 자녀가 보낸 미션이 도착했어요!</div>
+              <div class="t-base fw-900" style="margin:6px 0;">"${state.receivedMission.msg}"</div>
+              <button type="button" class="btn btn-primary" onclick="startSim('${state.receivedMission.appId}','mission')">🎯 바로 미션 도전하기</button>
+            </div>
+          ` : ''}
+
+          <div class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:${state.beginnerMode?'#FFFBEB':'#FFFFFF'};border-color:${state.beginnerMode?'#FCD34D':'var(--border)'};">
+            <div class="min-w-0">
+              <div class="t-sm fw-900">🔰 처음 쓰는 상태 (계좌·카드 미연결)</div>
+              <div class="t-xs c-sub fw-700" style="margin-top:2px;">${state.beginnerMode ? '송금·결제 시 1원 인증 / 카드 등록부터 체험' : '이미 연결된 상태로 바로 연습'}</div>
+            </div>
+            <label class="switch" aria-label="처음 쓰는 상태">
+              <input type="checkbox" ${state.beginnerMode?'checked':''} onchange="state.beginnerMode=this.checked; if(this.checked){state.linkedAccount=null;state.linkedCard=null;} saveState(); render();" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="flex-row" style="justify-content:space-between;padding:0 2px;">
+            <div class="t-lg fw-900">실제 앱처럼 연습해 보세요</div>
+            <span class="t-xs fw-900 c-green" style="background:#ECFDF5;padding:4px 9px;border-radius:99px;">완료 ${doneCnt}/${APPS.length}</span>
+          </div>
+
+          <div class="chip-row">
+            ${APP_CATS.map(c => `<button type="button" class="chip ${state.appCat===c.id?'active':''}" onclick="state.appCat='${c.id}'; render();">${c.label}</button>`).join('')}
+          </div>
+
+          <div class="app-grid">
+            ${list.map(a => {
+              const done = !!state.doneApps[a.id];
+              return `
+                <button type="button" class="app-card ${done?'done':''}" onclick="openAppGuide('${a.id}')">
+                  <div class="flex-row" style="justify-content:space-between;width:100%;">
+                    <div class="app-ico" style="background:${a.bg};">${a.icon}</div>
+                    ${done ? '<span class="t-xs fw-900 c-green" style="background:#DCFCE7;padding:2px 7px;border-radius:99px;">완료 ✓</span>' : ''}
+                  </div>
+                  <div class="t-base fw-900" style="line-height:1.25;">${a.name}</div>
+                  <div class="t-xs c-sub fw-700" style="line-height:1.35;">${a.desc}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openAppGuide(appId) {
+      const app = APPS.find(a => a.id === appId);
+      if (!app) return;
+      openOverlay(`
+        <div class="sheet">
+          <div class="sheet-head">
+            <div class="flex-row" style="gap:10px;">
+              <div class="app-ico" style="background:${app.bg};">${app.icon}</div>
+              <div class="min-w-0">
+                <div class="t-xs fw-900 c-toss">📖 앱 미리 알기</div>
+                <div class="t-lg fw-900">${app.name}</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeOverlay()">닫기</button>
+          </div>
+          <div class="sheet-body">
+            <div class="flex-row" style="justify-content:space-between;background:#F8FAFC;padding:11px;border-radius:13px;border:1px solid var(--border);gap:8px;">
+              <div class="t-sm fw-800" style="flex:1;">💡 ${app.analogy}</div>
+              <button type="button" class="btn btn-soft btn-sm" style="background:#EFF6FF;color:#3182F6;" onclick="speak('${app.name}. ${app.analogy}. ${app.qa}')">🔊 듣기</button>
+            </div>
+            <div>
+              <div class="t-sm fw-900" style="margin-bottom:6px;">📍 4단계 한눈에 흐름도</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                ${app.flows.map(f => `<div class="t-xs fw-800" style="background:#F2F4F6;padding:8px 10px;border-radius:10px;">${f}</div>`).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="t-sm fw-900" style="margin-bottom:6px;">📚 헷갈리는 용어·옵션 사전</div>
+              <div class="flex-col" style="gap:6px;">
+                ${app.terms.map(tm => `
+                  <div style="border:1px solid var(--border);border-radius:11px;padding:9px 11px;">
+                    <div class="t-sm fw-900 c-toss">${tm.t}</div>
+                    <div class="t-xs c-sub fw-700" style="margin-top:2px;line-height:1.4;">${tm.d}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:11px;padding:10px 12px;">
+              <div class="t-xs fw-900 c-green">🛡️ 안심 Q&A</div>
+              <div class="t-xs fw-700" style="margin-top:3px;color:#065F46;line-height:1.45;">${app.qa}</div>
+            </div>
+            ${renderAndroidLinksBlock(app)}
+          </div>
+          <div class="sheet-foot">
+            <button type="button" class="btn btn-primary" onclick="startSim('${app.id}','tutorial')">📘 따라하기</button>
+            <button type="button" class="btn btn-dark" onclick="startSim('${app.id}','mission')">🎯 미션 도전</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderAndroidLinksBlock(app) {
+      if (!app || !app.androidLinks || !app.androidLinks.length) return '';
+      return `
+        <div style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:13px;padding:11px 12px;display:flex;flex-direction:column;gap:7px;">
+          <div class="t-xs fw-900 c-green">📲 실제 안드로이드 앱 설치 (Google Play)</div>
+          ${app.installNote ? `<div class="t-xs fw-700" style="color:#166534;line-height:1.4;">💡 ${app.installNote}</div>` : ''}
+          <div class="flex-col" style="gap:6px;">
+            ${app.androidLinks.map(l => `
+              <a href="${l.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;background:#059669;color:#FFFFFF;border-radius:11px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:var(--fs-sm);">
+                <span>▶ ${l.name} 설치하기</span>
+                <span style="font-size:11px;background:rgba(255,255,255,0.2);padding:2px 7px;border-radius:99px;flex-shrink:0;">${l.badge || 'Play'} ↗</span>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openInstallSheet(appId) {
+      const app = APPS.find(a => a.id === appId);
+      if (!app) return;
+      openOverlay(`
+        <div class="sheet">
+          <div class="sheet-head">
+            <div class="t-base fw-900">📲 ${app.name} 실제 앱 설치</div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeOverlay()">닫기</button>
+          </div>
+          <div class="sheet-body">
+            <div class="t-sm fw-700 c-sub">연습이 익숙해지셨다면 아래 공식 스토어 링크에서 실제 앱을 설치해 보세요!</div>
+            ${renderAndroidLinksBlock(app)}
+          </div>
+        </div>
+      `);
+    }
+
+    /* =========================================================================
+       6. BEGINNER AUTH POPUPS (1-WON & 16-DIGIT CARD)
+       ========================================================================= */
+    function requireAccount(onSuccess) {
+      if (!state.beginnerMode || state.linkedAccount) { onSuccess(); return; }
+      state.pendingAuthNext = onSuccess;
+      openOverlay(`
+        <div class="sheet">
+          <div class="sheet-head">
+            <div><div class="t-xs fw-900 c-toss">🔰 처음 쓰는 상태</div><div class="t-lg fw-900">🪙 1원 계좌 인증 체험</div></div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeOverlay()">취소</button>
+          </div>
+          <div class="sheet-body">
+            <div class="t-sm fw-700 c-sub">내 통장이 맞는지 확인하려고 1원을 보냈어요!</div>
+            <div style="background:#191F28;color:#fff;border-radius:13px;padding:12px;">
+              <div class="t-xs" style="color:#93C5FD;font-weight:800;">🔔 [가상 은행 입금 알림]</div>
+              <div class="t-base fw-900" style="margin-top:3px;">농협은행 1원 입금 · 입금자명: <span style="color:#FDE047;">안심4821</span></div>
+            </div>
+            <input id="ow-inp" type="tel" maxlength="4" class="input-box" style="text-align:center;letter-spacing:6px;font-size:20px;" placeholder="4821" />
+            <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('ow-inp').value='4821'">⚡ 4821 자동 입력</button>
+          </div>
+          <div class="sheet-foot">
+            <button type="button" class="btn btn-primary" onclick="if((document.getElementById('ow-inp').value||'').trim()!=='4821'){showToast('4821을 입력해 주세요!','warn');return;} state.linkedAccount='농협 302-****-8821'; closeOverlay(); showToast('🎉 계좌 연결 완료!','ok'); if(state.pendingAuthNext){const f=state.pendingAuthNext;state.pendingAuthNext=null;f();}">✅ 1원 인증 완료</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function requireCard(onSuccess) {
+      if (!state.beginnerMode || state.linkedCard) { onSuccess(); return; }
+      state.pendingAuthNext = onSuccess;
+      openOverlay(`
+        <div class="sheet">
+          <div class="sheet-head">
+            <div><div class="t-xs fw-900 c-toss">🔰 처음 쓰는 상태</div><div class="t-lg fw-900">💳 결제 카드 등록 체험</div></div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeOverlay()">취소</button>
+          </div>
+          <div class="sheet-body">
+            <div style="background:linear-gradient(135deg,#1E293B,#334155);color:#fff;border-radius:14px;padding:15px;position:relative;overflow:hidden;">
+              <div id="cscan-fx"></div>
+              <div class="t-xs" style="color:#94A3B8;font-weight:800;">연습용 가상 카드 (결제 안 됨)</div>
+              <div id="cscan-num" class="t-lg fw-900" style="margin:12px 0 6px;letter-spacing:1.5px;">0000 - 0000 - 0000 - 0000</div>
+              <div class="t-xs" style="color:#CBD5E1;">유효기간 08/29 · CVC 123</div>
+            </div>
+            <button type="button" class="btn btn-outline" onclick="const fx=document.getElementById('cscan-fx');if(fx)fx.innerHTML='<div class=scan-line></div>';setTimeout(()=>{if(fx)fx.innerHTML='';document.getElementById('cscan-num').textContent='5409-2611-8820-1234';document.getElementById('cscan-inp').value='5409-2611-8820-1234';showToast('📷 카드 번호 자동 스캔 완료!','ok');},700);">📷 카메라로 카드 자동 스캔</button>
+            <input id="cscan-inp" class="input-box" placeholder="5409-2611-8820-1234" />
+          </div>
+          <div class="sheet-foot">
+            <button type="button" class="btn btn-primary" onclick="if((document.getElementById('cscan-inp').value||'').length<10){showToast('카메라 스캔을 눌러주세요!','warn');return;} state.linkedCard='국민카드(1234)'; closeOverlay(); showToast('💳 카드 등록 완료!','ok'); if(state.pendingAuthNext){const f=state.pendingAuthNext;state.pendingAuthNext=null;f();}">✅ 카드 등록 완료</button>
+          </div>
+        </div>
+      `);
+    }
+
+    /* =========================================================================
+       7. SIMULATOR ENGINE (17 APPS, 100% FREE SANDBOX)
+       ========================================================================= */
+    function startSim(appId, mode) {
+      closeOverlay();
+      stopSpeak();
+      stopPickleTimer();
+      state.inSim = true;
+      state.appId = appId;
+      state.mode = mode || 'tutorial';
+      state.coachCollapsed = false;
+      state.simStart = Date.now();
+      initSimState(appId);
+      render();
+      const app = APPS.find(a => a.id === appId);
+      if (app) speak(`${app.name} 연습을 시작합니다.`);
+    }
+
+    function exitSim() {
+      stopSpeak();
+      stopPickleTimer();
+      state.inSim = false;
+      render();
+    }
+
+    function initSimState(id) {
+      const init = {
+        kiosk: { step: 0, place: '', cat: 'coffee', cart: [], opt: null, giftUsed: false, stamp: false, paying: false },
+        kakaot: { step: 1, mx: 0, my: 0, pickup: '강남역 2번 출구 앞', dest: '', taxi: '일반호출', pay: '자동결제', calling: false },
+        daeri: { mx: 0, my: 0, pickup: '강남역 먹자골목', stopover: false, gear: '오토', tier: '스탠다드', price: 22000, pay: '현금' },
+        modu: { mx: 0, my: 0, filter: 'all', lot: '강남 공영주차장 (자주식)', ticket: '당일권 6,000원', carNo: '12가 3456' },
+        toss: { step: 1, tab: 'contact', bank: '국민은행', target: '', amount: 0, memo: '용돈', pin: 0 },
+        pickle: { step: 1, sc: 'rest', quota: 4, askPay: true, custom: '', approved: false, sec: 0, ars: false, lineIdx: 0, takenOver: false, stopped: false, completed: false },
+        aichat: { brand: 'gpt', aiMode: 'chat', tried: ['chat'], approved: false },
+        papago: { tab: 'text', src: '한국어', tgt: '일본어', textRes: null, voiceLogs: [], scanning: false, arDone: false, showOrig: false },
+        korail: { from: '서울', to: '부산', senior: true, train: 'KTX 015 (10:00)', seat: '' },
+        flight: { trip: '왕복', direct: true, bag: true, airline: '대한항공 (348,000원)', last: 'HONG', first: 'GILDONG' },
+        stay: { hotel: '경주 한옥 스테이', base: 120000, tax: 18000 },
+        rentcar: { car: '현대 아반떼', ins: '완전자차', photos: [false, false, false, false] },
+        realestate: { deal: '매매', size: '84㎡ (34평)', selPt: 4 },
+        soomgo: { job: '소형 용달 이사', pro: '' },
+        baemin: { delType: '포장', spoon: true, req: '문 앞에 두고 벨 눌러주세요' },
+        mrt: { item: '오사카 주유패스 1일권', pax: 2, checked: false },
+        aiphoto: { target: '💊 약 봉투', asked: false }
+      };
+      state.sim = JSON.parse(JSON.stringify(init[id] || {}));
+    }
+
+    function getCoachHint() {
+      const id = state.appId, s = state.sim;
+      if (state.mode === 'mission') return '🎯 미션 도전 중! 원하시는 대로 편하게 끝까지 진행해 보세요.';
+      if (id === 'kiosk') return s.step === 0 ? '화면을 눌러 주문을 시작하세요!' : s.step === 1 ? '[매장] 또는 [포장]을 편하게 골라보세요.' : s.step === 2 ? '메뉴를 눌러 담고 [결제하기]를 누르세요.' : '기프티콘 할인이나 [IC카드 결제]를 눌러 완료하세요!';
+      if (id === 'kakaot') return s.step === 1 ? '지도를 끌어 출발지를 맞추고 [출발지 설정]을 누르세요.' : s.step === 2 ? '도착지를 골라주세요.' : '택시 종류와 [직접결제]를 확인하고 호출하세요!';
+      if (id === 'pickle') return s.step === 1 ? '시나리오를 고르고 [피클에게 요청하기]를 누르세요.' : s.step === 2 ? '작업 내용을 확인하고 [✅ 승인]을 누르세요.' : s.step === 3 ? '실시간 ARS 통과와 자막을 보거나 [빨리 보기]를 누르세요.' : '3줄 요약 보고서를 확인하고 확정하세요!';
+      if (id === 'aichat') return '대화·작업·에이전트 3가지 모드를 번갈아 눌러 차이를 비교해 보세요!';
+      if (id === 'papago') return '📝 텍스트 · 🎙️ 음성 · 📷 사진(AR) 탭을 모두 눌러보세요!';
+      return '초록색으로 반짝이는 버튼을 따라가거나 자유롭게 눌러 끝까지 체험해 보세요!';
+    }
+
+    function renderSimShell() {
+      const app = APPS.find(a => a.id === state.appId);
+      const map = {
+        kiosk: simKiosk, kakaot: simKakaoT, daeri: simDaeri, modu: simModu,
+        toss: simToss, pickle: simPickle, aichat: simAiChat, papago: simPapago,
+        korail: simKorail, flight: simFlight, stay: simStay, rentcar: simRentcar,
+        realestate: simRealEstate, soomgo: simSoomgo, baemin: simBaemin, mrt: simMrt, aiphoto: simAiPhoto
+      };
+      return `
+        <div class="sim-ctrl-bar">
+          <button type="button" class="sim-ctrl-btn" onclick="exitSim()">← 나가기</button>
+          <button type="button" class="sim-ctrl-btn ${state.mode==='tutorial'?'active':''}" onclick="state.mode=state.mode==='tutorial'?'mission':'tutorial'; render();">
+            ${state.mode==='tutorial' ? '📘 따라하기' : '🎯 미션중'}
+          </button>
+          <div class="flex-row" style="gap:4px;">
+            <button type="button" class="sim-ctrl-btn" onclick="openInstallSheet('${app.id}')" title="실제 앱 설치">📲</button>
+            <button type="button" class="sim-ctrl-btn" onclick="cycleFont()">가+</button>
+            <button type="button" class="sim-ctrl-btn ${state.voiceOn?'active':''}" onclick="state.voiceOn=!state.voiceOn; if(!state.voiceOn) stopSpeak(); render();">${state.voiceOn?'🔊':'🔇'}</button>
+          </div>
+        </div>
+        <div class="coach-bar ${state.coachCollapsed?'collapsed':''}" onclick="state.coachCollapsed=!state.coachCollapsed; render();">
+          <div class="coach-text">💡 ${getCoachHint()}</div>
+          <span class="t-xs fw-900 c-toss shrink-0">${state.coachCollapsed?'펼치기▼':'접기▲'}</span>
+        </div>
+        <div class="sim-viewport">${(map[app.id] || simKiosk)()}</div>
+      `;
+    }
+
+    /* ---------------- 1) ☕ CAFE KIOSK ---------------- */
+    function simKiosk() {
+      const s = state.sim;
+      const items = [
+        { n: '아메리카노', p: 3000, ico: '☕', cat: 'coffee' },
+        { n: '카페라떼', p: 4000, ico: '🥛', cat: 'coffee' },
+        { n: '유자차', p: 4200, ico: '🍋', cat: 'tea' },
+        { n: '치즈케이크', p: 5500, ico: '🍰', cat: 'tea' }
+      ];
+      const total = Math.max(0, s.cart.reduce((a, b) => a + b.p, 0) - (s.giftUsed ? 1500 : 0));
+      if (s.step === 0) {
+        return `
+          <div class="sim-scroll flex-col" style="justify-content:center;align-items:center;text-align:center;gap:14px;background:linear-gradient(180deg,#FFF7ED,#FFEDD5);">
+            <div style="font-size:64px;">☕</div>
+            <div class="t-xl fw-900">안심 카페 키오스크</div>
+            <div class="t-sm c-sub fw-700">화면을 눌러 주문을 시작해 주세요!</div>
+            <button type="button" class="btn btn-primary ${hl(true)}" style="background:#EA580C;max-width:240px;" onclick="state.sim.step=1; render();">터치하여 주문 시작 👉</button>
+          </div>
+        `;
+      }
+      if (s.step === 1) {
+        return `
+          <div class="sim-scroll flex-col" style="justify-content:center;gap:14px;background:#FFF7ED;text-align:center;">
+            <div class="t-xl fw-900">어디서 드시겠어요?</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <button type="button" class="btn btn-outline" style="height:105px;flex-direction:column;" onclick="state.sim.place='매장';state.sim.step=2;render();"><span style="font-size:30px;">🍽️</span><span>매장 식사</span></button>
+              <button type="button" class="btn btn-primary ${hl(true)}" style="height:105px;flex-direction:column;background:#EA580C;" onclick="state.sim.place='포장';state.sim.step=2;render();"><span style="font-size:30px;">🛍️</span><span>포장(가져가기)</span></button>
+            </div>
+          </div>
+        `;
+      }
+      if (s.step === 2) {
+        return `
+          <div class="shrink-0" style="background:#EA580C;color:#fff;padding:9px 13px;display:flex;justify-content:space-between;font-weight:900;">
+            <span>☕ 메뉴 (${s.place})</span><span>담김 ${s.cart.length}개</span>
+          </div>
+          <div class="sim-scroll flex-col" style="gap:10px;">
+            <div class="app-grid">
+              ${items.map((m, i) => `
+                <button type="button" class="app-card ${hl(i===0 && s.cart.length===0)}" onclick="state.sim.opt={n:'${m.n}',p:${m.p},temp:'ICE',shot:false}; render();">
+                  <div style="font-size:28px;">${m.ico}</div>
+                  <div class="t-sm fw-900">${m.n}</div>
+                  <div class="t-sm fw-900" style="color:#EA580C;">${m.p.toLocaleString()}원</div>
+                </button>
+              `).join('')}
+            </div>
+            ${s.opt ? `
+              <div class="card" style="border:2px solid #EA580C;background:#FFF7ED;">
+                <div class="t-base fw-900">${s.opt.n} 옵션 선택</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;">
+                  <button type="button" class="btn btn-sm ${s.opt.temp==='ICE'?'btn-primary':'btn-outline'}" style="width:100%;" onclick="state.sim.opt.temp='ICE'; render();">❄️ 차갑게(ICE)</button>
+                  <button type="button" class="btn btn-sm ${s.opt.temp==='HOT'?'btn-dark':'btn-outline'}" style="width:100%;" onclick="state.sim.opt.temp='HOT'; render();">🔥 뜨겁게(HOT)</button>
+                </div>
+                <label class="flex-row" style="gap:7px;font-size:var(--fs-xs);font-weight:800;margin-bottom:8px;">
+                  <input type="checkbox" ${s.opt.shot?'checked':''} onchange="state.sim.opt.shot=this.checked; render();" /> 샷 추가 (+500원)
+                </label>
+                <button type="button" class="btn btn-primary btn-sm ${hl(true)}" style="width:100%;background:#EA580C;" onclick="state.sim.cart.push({n:state.sim.opt.n+'('+state.sim.opt.temp+')',p:state.sim.opt.p+(state.sim.opt.shot?500:0)}); state.sim.opt=null; showToast('장바구니에 담겼어요!','ok'); render();">장바구니 담기</button>
+              </div>
+            ` : ''}
+            ${s.cart.length ? `
+              <div class="card" style="padding:10px;">
+                ${s.cart.map((c, idx) => `<div class="flex-row" style="justify-content:space-between;padding:4px 0;"><span class="t-sm fw-800">${c.n}</span><button type="button" class="btn btn-soft btn-sm" onclick="state.sim.cart.splice(${idx},1); render();">삭제</button></div>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+          <div class="sim-footer"><button type="button" class="btn btn-primary ${hl(s.cart.length>0)}" style="background:#EA580C;" onclick="if(!state.sim.cart.length){showToast('음료를 먼저 담아주세요!','warn');return;} state.sim.step=3; render();">결제하기 (${total.toLocaleString()}원)</button></div>
+        `;
+      }
+      return `
+        <div class="sim-scroll flex-col" style="gap:10px;">
+          <div class="card flex-col" style="gap:8px;">
+            <div class="t-base fw-900">할인 & 적립 (선택)</div>
+            <button type="button" class="btn ${s.giftUsed?'btn-green':'btn-outline'} ${hl(!s.giftUsed)}" onclick="state.sim.giftUsed=true; showToast('🎟️ 기프티콘 1,500원 할인!','ok'); render();">${s.giftUsed?'✅ 기프티콘 할인 적용됨':'🎟️ 기프티콘 바코드 스캔 (-1,500원)'}</button>
+            <button type="button" class="btn ${s.stamp?'btn-green':'btn-soft'}" onclick="state.sim.stamp=true; showToast('⭐ 스탬프 적립 완료!','ok'); render();">${s.stamp?'✅ 스탬프 적립 완료':'⭐ 전화번호 스탬프 적립'}</button>
+          </div>
+          <div class="card" style="text-align:center;background:#F8FAFC;">
+            <div class="t-xs fw-800 c-sub">최종 결제 금액</div>
+            <div class="t-xl fw-900" style="color:#EA580C;margin:4px 0;">${total.toLocaleString()}원</div>
+            ${s.paying ? '<div style="background:#1E293B;color:#fff;padding:12px;border-radius:12px;margin-top:8px;" class="t-sm fw-900">💳 IC칩 카드 인식 중... 대기번호 142번 출력!</div>' : ''}
+          </div>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-primary ${hl(s.giftUsed)}" style="background:#EA580C;" onclick="state.sim.paying=true; render(); setTimeout(()=>finishSim(),900);">💳 IC카드 투입하고 결제 완료</button></div>
+      `;
+    }
+
+    /* ---------------- DRAG MAP HELPER ---------------- */
+    function renderDragMap(dark, label, extra) {
+      const s = state.sim;
+      return `
+        <div class="drag-map" id="drag-map-vp" style="background:${dark?'#0F172A':'#E2E8F0'};">
+          <div class="drag-map-inner" id="drag-map-in" style="transform:translate(${s.mx||0}px,${s.my||0}px);">
+            <svg viewBox="0 0 520 340" width="520" height="340">
+              <rect width="520" height="340" fill="${dark?'#1E293B':'#EDF2F7'}"/>
+              <path d="M0 170 H520 M260 0 V340" stroke="${dark?'#334155':'#FFFFFF'}" stroke-width="24"/>
+              <path d="M0 85 H520 M0 255 H520 M130 0 V340 M390 0 V340" stroke="${dark?'#263348':'#FFFFFF'}" stroke-width="10"/>
+              <text x="275" y="165" fill="${dark?'#94A3B8':'#64748B'}" font-size="12" font-weight="bold">테헤란로</text>
+              <circle cx="260" cy="170" r="13" fill="#22C55E"/><text x="260" y="175" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">2</text>
+            </svg>
+            ${extra || ''}
+          </div>
+          <div class="map-center-pin">
+            <div style="background:#191F28;color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px;white-space:nowrap;">${label}</div>
+            <div style="font-size:24px;line-height:1;">📍</div>
+          </div>
+        </div>
+      `;
+    }
+    function bindDragMap() {
+      const vp = document.getElementById('drag-map-vp'), inn = document.getElementById('drag-map-in');
+      if (!vp || !inn) return;
+      let drag = false, sx = 0, sy = 0, ox = state.sim.mx || 0, oy = state.sim.my || 0;
+      const pts = ['강남역 2번 출구 앞', '강남역 11번 출구', '역삼역 3번 출구 정문', '신논현역 교보타워 앞'];
+      const st = (x, y) => { drag = true; sx = x; sy = y; ox = state.sim.mx || 0; oy = state.sim.my || 0; };
+      const mv = (x, y) => {
+        if (!drag) return;
+        const nx = Math.max(-90, Math.min(90, ox + (x - sx))), ny = Math.max(-60, Math.min(60, oy + (y - sy)));
+        state.sim.mx = nx; state.sim.my = ny;
+        inn.style.transform = `translate(${nx}px,${ny}px)`;
+      };
+      const en = () => {
+        if (!drag) return; drag = false;
+        if (state.sim.pickup !== undefined) {
+          state.sim.pickup = pts[Math.abs(Math.round((state.sim.mx + state.sim.my) / 22)) % pts.length];
+          render();
+        }
+      };
+      vp.onmousedown = e => st(e.clientX, e.clientY);
+      window.onmousemove = e => mv(e.clientX, e.clientY);
+      window.onmouseup = en;
+      vp.ontouchstart = e => st(e.touches[0].clientX, e.touches[0].clientY);
+      vp.ontouchmove = e => { e.preventDefault(); mv(e.touches[0].clientX, e.touches[0].clientY); };
+      vp.ontouchend = en;
+    }
+
+    /* ---------------- 2) 🚕 KAKAOT TAXI ---------------- */
+    function simKakaoT() {
+      const s = state.sim;
+      if (s.step === 1) return `
+        <div class="sim-scroll flex-col" style="gap:10px;">
+          <div class="t-base fw-900">🚕 출발지 핀을 맞춰주세요 (지도 드래그)</div>
+          ${renderDragMap(false, s.pickup)}
+          <div class="card" style="background:#FEFCE8;border-color:#FDE047;"><div class="t-sm fw-900">📍 ${s.pickup}</div></div>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-dark ${hl(true)}" onclick="state.sim.step=2; render();">출발지로 설정하기</button></div>
+      `;
+      if (s.step === 2) return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="t-base fw-900">어디로 가실까요?</div>
+          ${['서울아산병원 정문', '우리 집 (수지구)', '수서역 SRT'].map((d, i) => `
+            <button type="button" class="btn btn-outline ${hl(i===0)}" style="justify-content:flex-start;" onclick="state.sim.dest='${d}';state.sim.step=3;render();">📍 ${d}</button>
+          `).join('')}
+        </div>
+      `;
+      const taxis = [['일반호출','호출료 0원 · 예상 9,800원'],['블루','빠른 배차 · +1,000원'],['벤티','큰 승합차 · 14,500원'],['모범','고급 친절 · 18,000원'],['블랙','의전 고급 · 25,000원']];
+      return `
+        <div class="sim-scroll flex-col" style="gap:8px;">
+          <div class="t-xs fw-800 c-sub">${s.pickup} → <b style="color:var(--ink);">${s.dest}</b></div>
+          ${taxis.map(([n, d]) => `
+            <button type="button" onclick="state.sim.taxi='${n}'; render();" style="text-align:left;padding:10px 12px;border-radius:13px;border:2px solid ${s.taxi===n?'#191F28':'var(--border)'};background:${s.taxi===n?'#FEFCE8':'#fff'};cursor:pointer;font-family:inherit;">
+              <div class="t-sm fw-900">🚕 ${n} <span class="t-xs c-sub fw-700">· ${d}</span></div>
+            </button>
+          `).join('')}
+          <div class="card flex-row" style="justify-content:space-between;padding:11px;">
+            <div><div class="t-xs c-sub fw-800">결제 수단</div><div class="t-sm fw-900">${s.pay==='직접결제'?'💵 기사님께 직접결제':'💳 자동결제 '+(state.linkedCard||'(미등록)')}</div></div>
+            <button type="button" class="btn btn-soft btn-sm ${hl(s.pay!=='직접결제')}" onclick="state.sim.pay=state.sim.pay==='직접결제'?'자동결제':'직접결제'; render();">변경</button>
+          </div>
+          ${s.calling ? `<div class="card" style="background:#FEF08A;text-align:center;"><div class="t-base fw-900">🚕 배차 완료! [서울 32바 4812]</div><div class="t-xs fw-800">3분 뒤 도착 예정</div></div>` : ''}
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-dark ${hl(s.pay==='직접결제')}" onclick="const go=()=>{state.sim.calling=true;render();setTimeout(()=>finishSim(),900);}; if(state.sim.pay==='자동결제'){requireCard(go);}else{go();}">🚕 ${s.taxi} 호출하기</button></div>
+      `;
+    }
+
+    /* ---------------- 3) 🚗 KAKAOT DAERI ---------------- */
+    function simDaeri() {
+      const s = state.sim;
+      return `
+        <div class="sim-scroll flex-col" style="gap:9px;background:#0F172A;color:#fff;">
+          <div class="t-base fw-900">🌙 카카오T 대리운전</div>
+          ${renderDragMap(true, s.pickup)}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" class="btn btn-sm ${s.gear==='오토'?'btn-primary':'btn-soft'}" style="width:100%;" onclick="state.sim.gear='오토';render();">오토(자동)</button>
+            <button type="button" class="btn btn-sm ${s.gear==='수동'?'btn-primary':'btn-soft'}" style="width:100%;" onclick="state.sim.gear='수동';render();">수동</button>
+          </div>
+          <label class="flex-row" style="gap:7px;font-size:var(--fs-xs);font-weight:800;"><input type="checkbox" ${s.stopover?'checked':''} onchange="state.sim.stopover=this.checked;render();" /> 경유지 추가 (+3,000원)</label>
+          <div style="background:#1E293B;padding:11px;border-radius:13px;display:flex;align-items:center;justify-content:space-between;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="state.sim.price=Math.max(15000,state.sim.price-1000);render();">-1천원</button>
+            <div style="text-align:center;"><div class="t-xs" style="color:#94A3B8;">배차속도: ${s.price>=24000?'⚡ 매우 빠름':'보통'}</div><div class="t-lg fw-900" style="color:#FDE047;">${(s.price+(s.stopover?3000:0)).toLocaleString()}원</div></div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="state.sim.price+=1000;render();">+1천원</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" class="btn btn-sm ${s.pay==='현금'?'btn-green':'btn-soft'}" style="width:100%;" onclick="state.sim.pay='현금';render();">💵 현금</button>
+            <button type="button" class="btn btn-sm ${s.pay==='자동결제'?'btn-green':'btn-soft'}" style="width:100%;" onclick="state.sim.pay='자동결제';render();">💳 카드</button>
+          </div>
+        </div>
+        <div class="sim-footer" style="background:#0F172A;border-top-color:#1E293B;">
+          <button type="button" class="btn btn-primary ${hl(true)}" onclick="if(state.sim.pay==='자동결제'){requireCard(()=>finishSim());}else{finishSim();}">🚗 대리 기사님 부르기</button>
+        </div>
+      `;
+    }
+
+    /* ---------------- 4) 🅿️ MODU PARKING ---------------- */
+    function simModu() {
+      const s = state.sim;
+      return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="t-base fw-900">🅿️ 모두의주차장</div>
+          ${renderDragMap(false, '내 주변 주차장', '<div style="position:absolute;left:210px;top:115px;background:#16A34A;color:#fff;font-size:11px;font-weight:900;padding:3px 8px;border-radius:99px;">6,000원</div>')}
+          ${[['강남 공영주차장 (자주식)','당일권 6,000원'],['테헤란 타워 (기계식·SUV불가)','3시간 4,500원']].map(([n,p]) => `
+            <button type="button" onclick="state.sim.lot='${n}';state.sim.ticket='${p}';render();" style="text-align:left;padding:11px;border-radius:13px;border:2px solid ${s.lot===n?'#16A34A':'var(--border)'};background:${s.lot===n?'#F0FDF4':'#fff'};cursor:pointer;font-family:inherit;">
+              <div class="t-sm fw-900">${n}</div><div class="t-xs c-green fw-800">${p}</div>
+            </button>
+          `).join('')}
+          <div class="card" style="padding:11px;">
+            <div class="t-xs c-sub fw-800">내 차량 번호판 (차단기 자동 인식)</div>
+            <input class="input-box" style="margin-top:5px;text-align:center;border:2px solid #191F28;" value="${s.carNo}" oninput="state.sim.carNo=this.value" />
+          </div>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-green ${hl(true)}" onclick="finishSim()">🎫 모바일 주차권 발급</button></div>
+      `;
+    }
+
+    /* ---------------- 5) 💸 TOSS ---------------- */
+    function simToss() {
+      const s = state.sim;
+      if (s.step === 1) return `
+        <div class="sim-scroll flex-col" style="gap:11px;background:#F2F4F6;">
+          <div class="t-lg fw-900 c-toss">toss</div>
+          <div class="card">
+            <div class="t-xs c-sub fw-800">내 대표 통장</div>
+            <div class="t-xl fw-900" style="margin:5px 0;">${state.linkedAccount ? '1,250,000원' : '계좌 미연결'}</div>
+            <div class="t-xs c-sub fw-700">${state.linkedAccount || '🔰 송금 누르면 1원 계좌 인증부터 체험해요'}</div>
+            <button type="button" class="btn btn-primary ${hl(true)}" style="margin-top:11px;" onclick="requireAccount(()=>{state.sim.step=2;render();})">💸 송금하기</button>
+          </div>
+        </div>
+      `;
+      if (s.step === 2) return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="t-lg fw-900">어디로 보낼까요?</div>
+          ${['우리 딸 (010-1234-5678)', '우리 아들 (010-9876-5432)', '국민은행 110-222-3333'].map((t, i) => `
+            <button type="button" class="btn btn-outline ${hl(i===0)}" style="justify-content:flex-start;" onclick="state.sim.target='${t}';state.sim.step=3;render();">👤 ${t}</button>
+          `).join('')}
+        </div>
+      `;
+      if (s.step === 3) {
+        const keys = ['1','2','3','4','5','6','7','8','9','00','0','⌫'];
+        return `
+          <div class="sim-scroll flex-col" style="gap:9px;">
+            <div class="t-sm c-sub fw-800">받는 분: <b style="color:var(--ink);">${s.target}</b></div>
+            <div class="t-xl fw-900 c-toss" style="font-size:26px;">${s.amount.toLocaleString()}원</div>
+            <div class="t-base fw-900 c-green" style="background:#ECFDF5;padding:7px 10px;border-radius:10px;">한글 확인: ${numToKor(s.amount)}</div>
+            ${s.amount >= 500000 ? '<div class="t-xs fw-900 c-rose" style="background:#FFF1F2;padding:6px 10px;border-radius:9px;">⚠️ 50만 원 이상 고액 송금! 받는 분을 꼭 확인하세요.</div>' : ''}
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+              ${keys.map(k => `<button type="button" class="btn btn-soft" style="min-height:44px;font-size:17px;" onclick="tossKey('${k}')">${k}</button>`).join('')}
+            </div>
+          </div>
+          <div class="sim-footer"><button type="button" class="btn btn-primary ${hl(s.amount>0)}" onclick="if(state.sim.amount<=0){showToast('금액을 눌러주세요!','warn');return;} state.sim.step=4; render();">다음 (${s.amount.toLocaleString()}원)</button></div>
+        `;
+      }
+      return `
+        <div class="sim-scroll flex-col" style="gap:11px;text-align:center;justify-content:center;">
+          <div class="t-lg fw-900">${s.target}님께<br/><span class="c-toss">${s.amount.toLocaleString()}원</span> (${numToKor(s.amount)})</div>
+          <input class="input-box" value="${s.memo}" oninput="state.sim.memo=this.value" placeholder="받는 분 통장 표시 문구" />
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-primary ${hl(true)}" onclick="finishSim()">🔒 가상 비밀번호 6자리 확인 후 송금</button></div>
+      `;
+    }
+    function tossKey(k) {
+      if (k === '⌫') state.sim.amount = Math.floor(state.sim.amount / 10);
+      else if (k === '00') state.sim.amount = Math.min(9999999, state.sim.amount * 100);
+      else state.sim.amount = Math.min(9999999, state.sim.amount * 10 + Number(k));
+      render();
+    }
+
+    /* ---------------- 6) 🥒 PICKLE AI ---------------- */
+    const PICKLE_SC = {
+      rest: { ico: '📞', title: '동네 식당 전화 예약 문의', target: '수지 한정식 본점', prompt: '토요일 6시 4명 룸 예약과 주차 가능한지 물어봐 줘', ars: 'ARS 자동 통과: "룸 예약 2번" → 피클이 [2]번 자동 입력!', lines: [['ai','안녕하세요, AI 비서 피클입니다. 토요일 6시 4명 룸 가능할까요?'],['other','네, 4인 룸 비어있고 지하주차장 2시간 무료입니다!']], sum: ['1. 토요일 6시 4명 룸 예약 가능','2. 예약금 없음 (현장 결제)','3. 지하주차장 2시간 무료'] },
+      hosp: { ico: '🏥', title: '병원 ARS 대기 & 진료 문의', target: '튼튼 정형외과', prompt: 'ARS 대기 넘기고 오늘 오후 접수 마감 시간 물어봐 줘', ars: 'ARS 자동 통과: "상담원 연결 0번" → 대기 통과 완료!', lines: [['ai','안녕하세요, 오늘 오후 진료 접수 마감 시간이 몇 시인가요?'],['other','오후 5시 30분까지 접수하시면 됩니다.']], sum: ['1. 오후 접수 마감: 5시 30분','2. 신분증 지참 필수','3. 병원 주차 1시간 30분 무료'] },
+      fam: { ico: '🤝', title: '가족 약속 시간 조율', target: '자녀의 피클 AI', prompt: '이번 주말 점심 식사 가능한 시간 맞춰줘', ars: '내 피클(ㅍㅋ) ↔ 자녀 피클(ㅈㄴ) 일정 비교 완료!', lines: [['ai','주말 점심 언제 괜찮아?'],['other','일요일 낮 12시 30분이 가장 좋아요!']], sum: ['1. 추천 시간: 일요일 낮 12시 30분','2. 장소: 집 근처 한식당','3. 가족 일정 자동 공유 준비'] }
+    };
+    function simPickle() {
+      const s = state.sim, sc = PICKLE_SC[s.sc];
+      const hdr = `<div class="shrink-0" style="background:linear-gradient(135deg,#059669,#10B981);color:#fff;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;"><div class="flex-row" style="gap:9px;"><div style="width:34px;height:34px;border-radius:10px;background:#fff;color:#059669;font-weight:900;display:flex;align-items:center;justify-content:center;">ㅍㅋ</div><div><div class="t-sm fw-900">피클 AI 비서</div><div class="t-xs" style="opacity:0.9;">무료 ${s.quota}/5회 (새벽 4시 초기화)</div></div></div></div>`;
+      if (s.step === 1) return `
+        ${hdr}
+        <div class="sim-scroll flex-col" style="gap:9px;background:#F0FDF4;">
+          ${Object.entries(PICKLE_SC).map(([k, v]) => `
+            <button type="button" onclick="state.sim.sc='${k}';render();" style="text-align:left;padding:11px;border-radius:13px;border:2px solid ${s.sc===k?'#059669':'#E2E8F0'};background:${s.sc===k?'#ECFDF5':'#fff'};cursor:pointer;font-family:inherit;">
+              <div class="t-sm fw-900">${v.ico} ${v.title}</div><div class="t-xs c-sub fw-700">"${v.prompt}"</div>
+            </button>
+          `).join('')}
+          <label class="card flex-row" style="justify-content:space-between;padding:10px;"><span class="t-xs fw-900 c-green">🛡️ 결제·확정 전 반드시 물어보기</span><input type="checkbox" ${s.askPay?'checked':''} onchange="state.sim.askPay=this.checked;render();" /></label>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-green ${hl(true)}" onclick="state.sim.step=2;render();">🥒 피클에게 요청하기</button></div>
+      `;
+      if (s.step === 2) return `
+        ${hdr}
+        <div class="sim-scroll flex-col" style="justify-content:center;">
+          <div class="card" style="border:2px solid #059669;">
+            <span class="t-xs fw-900" style="background:#FEF3C7;color:#92400E;padding:3px 8px;border-radius:99px;">🛡️ 실행 전 작업 승인</span>
+            <div class="t-base fw-900" style="margin:8px 0;">${sc.target}에 대신 연락할까요?</div>
+            <div class="t-xs c-sub fw-700">${sc.prompt}</div>
+          </div>
+        </div>
+        <div class="sim-footer" style="display:flex;gap:8px;"><button type="button" class="btn btn-soft" style="flex:1;" onclick="state.sim.step=1;render();">수정</button><button type="button" class="btn btn-green ${hl(true)}" style="flex:2;" onclick="startPickleCall()">✅ 승인하고 전화 걸기</button></div>
+      `;
+      if (s.step === 3) {
+        const done = s.lineIdx >= sc.lines.length;
+        return `
+          <div class="shrink-0" style="background:#064E3B;color:#fff;padding:11px 13px;display:flex;justify-content:space-between;">
+            <div><div class="t-sm fw-900">${sc.target}</div><div class="t-xs" style="color:#6EE7B7;">${s.takenOver?'✋ 직접 통화 중':s.stopped?'🛑 중단됨':done?'✅ 통화 완료':'🟢 AI 통화 중 00:'+String(s.sec).padStart(2,'0')}</div></div>
+          </div>
+          <div class="sim-scroll flex-col" style="gap:9px;background:#022C22;color:#fff;">
+            ${s.ars ? `<div class="t-xs fw-900" style="background:rgba(251,191,36,0.2);border:1px solid #FBBF24;color:#FDE68A;padding:8px;border-radius:10px;">🤖 ${sc.ars}</div>` : '<div class="t-xs" style="color:#A7F3D0;">⏳ 연결 중...</div>'}
+            ${sc.lines.slice(0, s.lineIdx).map(([w, t]) => `<div style="align-self:${w==='ai'?'flex-end':'flex-start'};max-width:86%;background:${w==='ai'?'#059669':'rgba(255,255,255,0.14)'};padding:9px 11px;border-radius:12px;" class="t-sm fw-700">${t}</div>`).join('')}
+          </div>
+          <div class="sim-footer" style="background:#064E3B;border-top-color:#065F46;">
+            ${done || s.takenOver || s.stopped ? `<button type="button" class="btn btn-green ${hl(true)}" onclick="stopPickleTimer();state.sim.completed=true;state.sim.step=4;render();">📋 3줄 요약 보기</button>`
+            : `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;"><button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="stopPickleTimer();state.sim.takenOver=true;render();">✋ 넘겨받기</button><button type="button" class="btn btn-green btn-sm ${hl(true)}" style="width:100%;" onclick="stopPickleTimer();state.sim.ars=true;state.sim.lineIdx=${sc.lines.length};render();">⏭️ 빨리 보기</button><button type="button" class="btn btn-sm" style="width:100%;background:#E11D48;color:#fff;" onclick="stopPickleTimer();state.sim.stopped=true;render();">🛑 중단</button></div>`}
+          </div>
+        `;
+      }
+      return `
+        ${hdr}
+        <div class="sim-scroll flex-col" style="gap:9px;background:#F0FDF4;">
+          <div class="card" style="border:2px solid #10B981;">
+            <div class="t-sm fw-900 c-green" style="margin-bottom:8px;">✨ 피클 3줄 요약 보고서</div>
+            ${sc.sum.map(x => `<div class="t-sm fw-800" style="background:#ECFDF5;padding:8px;border-radius:9px;margin-bottom:5px;">${x}</div>`).join('')}
+          </div>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-green ${hl(true)}" onclick="finishSim()">✅ 이 내용으로 최종 확정하기</button></div>
+      `;
+    }
+    function startPickleCall() {
+      stopPickleTimer();
+      const s = state.sim, sc = PICKLE_SC[s.sc];
+      s.approved = true; s.quota = Math.max(0, s.quota - 1); s.step = 3; s.sec = 0; s.ars = false; s.lineIdx = 0;
+      render();
+      pickleTimer = setInterval(() => {
+        if (!state.inSim || state.appId !== 'pickle' || s.step !== 3) { stopPickleTimer(); return; }
+        s.sec++;
+        if (s.sec === 1) s.ars = true;
+        if (s.sec >= 2 && s.lineIdx < sc.lines.length) s.lineIdx++;
+        if (s.lineIdx >= sc.lines.length) stopPickleTimer();
+        render();
+      }, 1000);
+    }
+
+    /* ---------------- 7) ✨ CHATGPT · GEMINI ---------------- */
+    function simAiChat() {
+      const s = state.sim, gpt = s.brand === 'gpt';
+      return `
+        <div class="shrink-0" style="background:${gpt?'#111827':'#312E81'};color:#fff;padding:9px 13px;display:flex;justify-content:space-between;align-items:center;">
+          <span class="t-sm fw-900">${gpt?'🤖 ChatGPT':'✨ Google Gemini'}</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="sim-ctrl-btn ${gpt?'active':''}" onclick="state.sim.brand='gpt';render();">GPT</button>
+            <button type="button" class="sim-ctrl-btn ${!gpt?'active':''}" onclick="state.sim.brand='gemini';render();">Gemini</button>
+          </div>
+        </div>
+        <div class="shrink-0" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;padding:7px 11px;background:#F8FAFC;border-bottom:1px solid var(--border);">
+          ${[['chat','💬 대화'],['task','📋 작업'],['agent','🤖 에이전트']].map(([m,l]) => `
+            <button type="button" class="btn btn-sm ${s.aiMode===m?'btn-primary':'btn-outline'} ${hl(m==='agent'&&!s.tried.includes('agent'))}" style="width:100%;" onclick="state.sim.aiMode='${m}'; if(!state.sim.tried.includes('${m}'))state.sim.tried.push('${m}'); render();">${l}</button>
+          `).join('')}
+        </div>
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="t-xs fw-900 c-toss" style="background:#EFF6FF;padding:8px 10px;border-radius:10px;">같은 요청: "주말 부모님 온천 여행 계획해 줘"</div>
+          ${s.aiMode === 'chat' ? `<div class="card"><div class="t-sm fw-900">💬 대화 모드 (단순 답변)</div><div class="t-sm fw-700 c-sub" style="margin-top:6px;">충주 수안보 온천이나 아산 온양 온천이 물이 좋고 가깝습니다! 따뜻한 물에 피로를 풀어보세요.</div></div>`
+          : s.aiMode === 'task' ? `<div class="card" style="background:#EEF2FF;"><div class="t-sm fw-900">📋 작업(Task) 모드 (표·체크리스트 정리)</div><div class="t-xs fw-800" style="margin-top:6px;line-height:1.6;">• 10:00 출발 → 12:00 점심(한정식)<br/>• 14:00 온천욕 & 휴식<br/>• 준비물 체크: 여벌 옷, 혈압약, 수건</div></div>`
+          : `<div class="card" style="border:2px solid #10B981;"><div class="t-sm fw-900 c-green">🤖 에이전트 모드 (직접 검색·승인 요청)</div><div class="t-xs fw-800" style="margin-top:6px;line-height:1.6;">1️⃣ 온양온천 무료취소 숙소 11만원 검색 완료 ✓<br/>2️⃣ KTX 경로할인 열차 시간표 확인 완료 ✓<br/>🛡️ 예약 결제 직전! 부모님 최종 승인이 필요해요.</div><button type="button" class="btn btn-green btn-sm ${hl(!s.approved)}" style="width:100%;margin-top:9px;" onclick="state.sim.approved=true;showToast('🛡️ 사람 최종 승인 완료!','ok');render();">${s.approved?'✅ 최종 승인 완료':'🛡️ 사람 최종 승인하기'}</button></div>`}
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-dark ${hl(s.approved)}" onclick="finishSim()">🎉 AI 3모드 연습 완료</button></div>
+      `;
+    }
+
+    /* ---------------- 8) 🌐 PAPAGO ---------------- */
+    function simPapago() {
+      const s = state.sim;
+      return `
+        <div class="shrink-0" style="background:#00C73C;color:#fff;padding:9px 13px;display:flex;justify-content:space-between;align-items:center;font-weight:900;">
+          <span>${s.src}</span><button type="button" class="sim-ctrl-btn" onclick="const t=state.sim.src;state.sim.src=state.sim.tgt;state.sim.tgt=t;render();">↔</button><span>${s.tgt}</span>
+        </div>
+        <div class="shrink-0" style="display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--border);">
+          ${[['text','📝 텍스트'],['voice','🎙️ 음성'],['photo','📷 사진(AR)']].map(([t,l]) => `<button type="button" onclick="state.sim.tab='${t}';render();" style="border:none;background:#fff;padding:10px 4px;font-family:inherit;font-weight:900;font-size:var(--fs-sm);cursor:pointer;border-bottom:3px solid ${s.tab===t?'#00C73C':'transparent'};color:${s.tab===t?'#00C73C':'#8B95A1'};">${l}</button>`).join('')}
+        </div>
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          ${s.tab === 'text' ? `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${[['덜 짜게 해주세요','塩を少なめにしてください','시오 오스쿠나메니'],['화장실 어디예요?','トイレはどこですか？','토이레와 도코데스카?']].map(([k,j,p]) => `<button type="button" class="chip" onclick="state.sim.textRes={j:'${j}',p:'${p}'};render();">${k}</button>`).join('')}
+            </div>
+            ${s.textRes ? `<div class="card" style="background:#ECFDF5;"><div class="t-lg fw-900">${s.textRes.j}</div><div class="t-sm fw-800 c-green" style="margin-top:4px;">발음: ${s.textRes.p}</div><button type="button" class="btn btn-green btn-sm" style="margin-top:7px;" onclick="speak('${s.textRes.p}')">🔊 듣기</button></div>` : '<div class="t-sm c-sub fw-700">위 문장을 눌러 번역해 보세요!</div>'}
+          ` : s.tab === 'voice' ? `
+            <div class="card" style="min-height:100px;background:#F8FAFC;">${s.voiceLogs.length ? s.voiceLogs.map(x => `<div class="t-xs fw-800" style="margin-bottom:6px;">${x}</div>`).join('') : '<div class="t-sm c-muted" style="text-align:center;padding:20px 0;">아래 마이크를 눌러 통역해 보세요</div>'}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button type="button" class="btn btn-green" onclick="state.sim.voiceLogs.push('나: 이거 주세요 → これください');speak('코레 쿠다사이');render();">🎙️ 나 (한국어)</button>
+              <button type="button" class="btn btn-primary" onclick="state.sim.voiceLogs.push('점원: はい！ → 네, 알겠습니다!');render();">🎙️ 점원 (일본어)</button>
+            </div>
+          ` : `
+            <div class="card" style="position:relative;overflow:hidden;background:#FFFBEB;border:2px solid #F59E0B;">
+              ${s.scanning ? '<div class="scan-line"></div>' : ''}
+              <div class="t-sm fw-900" style="text-align:center;margin-bottom:6px;">🍜 일본 라멘·돈카츠 메뉴판</div>
+              ${[['ラーメン ¥950','라멘 950엔 (약 8,800원)'],['とんかつ ¥1,200','돈카츠 1,200엔 (약 11,000원)']].map(([o,k]) => `<div class="t-sm fw-900" style="padding:6px 0;border-bottom:1px dashed #FCD34D;">${(s.arDone&&!s.showOrig)?`<span style="background:#059669;color:#fff;padding:2px 7px;border-radius:7px;">${k}</span>`:o}</div>`).join('')}
+            </div>
+            ${!s.arDone ? `<button type="button" class="btn btn-green ${hl(true)}" onclick="state.sim.scanning=true;render();setTimeout(()=>{state.sim.scanning=false;state.sim.arDone=true;render();},800);">📸 메뉴판 스캔 번역 (AR)</button>`
+            : `<button type="button" class="btn btn-soft" onclick="state.sim.showOrig=!state.sim.showOrig;render();">${s.showOrig?'🇰🇷 한국어 보기':'🇯🇵 원본 비교'}</button>`}
+          `}
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-dark" onclick="finishSim()">🎉 번역기 연습 완료</button></div>
+      `;
+    }
+
+    /* ---------------- 9~17) REMAINING 9 APPS ---------------- */
+    function simKorail() {
+      const s = state.sim;
+      return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="card flex-row" style="justify-content:space-between;">
+            <span class="t-lg fw-900">${s.from}</span>
+            <button type="button" class="btn btn-soft btn-sm" onclick="const t=state.sim.from;state.sim.from=state.sim.to;state.sim.to=t;render();">↔ 바꾸기</button>
+            <span class="t-lg fw-900">${s.to}</span>
+          </div>
+          <label class="card flex-row" style="justify-content:space-between;padding:11px;"><span class="t-sm fw-900">👴 경로 할인 (30%)</span><input type="checkbox" ${s.senior?'checked':''} onchange="state.sim.senior=this.checked;render();" /></label>
+          <div class="t-sm fw-900">좌석 배치도 선택</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            ${['1A(창측)','1B(통로)','2A(창측)','2B(통로)'].map((st,i) => `<button type="button" class="btn btn-sm ${s.seat===st?'btn-primary':'btn-outline'} ${hl(i===0&&!s.seat)}" style="width:100%;" onclick="state.sim.seat='${st}';render();">${st}</button>`).join('')}
+          </div>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-primary ${hl(!!s.seat)}" onclick="if(!state.sim.seat){showToast('좌석을 선택해 주세요!','warn');return;} finishSim();">🎫 QR 승차권 발권 (${s.senior?'41,800원':'59,800원'})</button></div>
+      `;
+    }
+    function simFlight() {
+      const s = state.sim;
+      return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="t-base fw-900">✈️ 네이버 항공권 (인천 ↔ 오사카)</div>
+          <div class="flex-row" style="gap:8px;">
+            <label class="card flex-row" style="flex:1;gap:6px;padding:10px;"><input type="checkbox" ${s.direct?'checked':''} onchange="state.sim.direct=this.checked;render();" /><span class="t-xs fw-900">직항만</span></label>
+            <label class="card flex-row" style="flex:1;gap:6px;padding:10px;"><input type="checkbox" ${s.bag?'checked':''} onchange="state.sim.bag=this.checked;render();" /><span class="t-xs fw-900">수하물 포함</span></label>
+          </div>
+          <div class="card" style="border:2px solid #0369A1;background:#F0F9FF;"><div class="t-sm fw-900">✈️ ${s.airline}</div><div class="t-xs c-green fw-800">✅ 무료 위탁수하물 23kg 포함</div></div>
+          <div class="card flex-col" style="gap:6px;"><div class="t-xs fw-900 c-sub">여권 영문 성 / 이름 (철자 주의!)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><input class="input-box" value="${s.last}" oninput="state.sim.last=this.value" /><input class="input-box" value="${s.first}" oninput="state.sim.first=this.value" /></div></div>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-primary ${hl(true)}" onclick="finishSim()">✈️ 항공권 예약 완료</button></div>
+      `;
+    }
+    function simStay() {
+      const s = state.sim;
+      return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="card" style="border:2px solid #E11D48;">
+            <span class="t-xs fw-900 c-green" style="background:#DCFCE7;padding:3px 8px;border-radius:99px;">✅ 체크인 3일 전까지 무료 취소</span>
+            <div class="t-lg fw-900" style="margin-top:8px;">🏨 ${s.hotel}</div>
+            <div class="t-xs c-sub fw-700" style="margin-top:5px;">기본 ${s.base.toLocaleString()}원 + 세금·청소비 ${s.tax.toLocaleString()}원</div>
+            <div class="t-lg fw-900 c-rose" style="margin-top:4px;">최종 결제액: ${(s.base+s.tax).toLocaleString()}원</div>
+          </div>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-primary ${hl(true)}" style="background:#E11D48;" onclick="finishSim()">🏨 숙소 예약 완료</button></div>
+      `;
+    }
+    function simRentcar() {
+      const s = state.sim, sides = ['앞면','뒷면','왼쪽','오른쪽'];
+      return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="t-base fw-900">🚙 제주 렌트카 (${s.car})</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <button type="button" class="btn btn-sm ${s.ins==='일반자차'?'btn-dark':'btn-outline'}" style="width:100%;" onclick="state.sim.ins='일반자차';render();">일반자차</button>
+            <button type="button" class="btn btn-sm ${s.ins==='완전자차'?'btn-green':'btn-outline'}" style="width:100%;" onclick="state.sim.ins='완전자차';render();">🛡️ 완전자차(0원)</button>
+          </div>
+          <div class="card"><div class="t-sm fw-900" style="margin-bottom:7px;">📸 인수 전 4면 사진 촬영 체크</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              ${sides.map((sd,i) => `<button type="button" class="btn btn-sm ${s.photos[i]?'btn-green':'btn-soft'} ${hl(!s.photos[i])}" style="width:100%;" onclick="state.sim.photos[${i}]=true;render();">${s.photos[i]?'✅ '+sd:'📷 '+sd}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-primary ${hl(s.photos.every(Boolean))}" onclick="requireCard(()=>finishSim())">🚙 렌트카 대여 완료</button></div>
+      `;
+    }
+    function simRealEstate() {
+      const s = state.sim;
+      const pts = s.deal === '매매' ? [[20,85,'2022년 7.2억'],[95,72,'2023년 7.6억'],[170,60,'2024년 8.0억'],[245,48,'2025년 8.2억'],[300,34,'2026년 8.5억']] : [[20,90,'2022년 4.5억'],[95,82,'2023년 4.7억'],[170,74,'2024년 4.9억'],[245,68,'2025년 5.1억'],[300,60,'2026년 5.3억']];
+      return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="t-base fw-900">🏘️ 래미안 수지파크 (${s.size})</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" class="btn btn-sm ${s.deal==='매매'?'btn-green':'btn-soft'}" style="width:100%;" onclick="state.sim.deal='매매';render();">매매</button>
+            <button type="button" class="btn btn-sm ${s.deal==='전세'?'btn-green':'btn-soft'}" style="width:100%;" onclick="state.sim.deal='전세';render();">전세</button>
+          </div>
+          <div class="card">
+            <div class="t-sm fw-900 c-green" style="margin-bottom:6px;">선택한 시점: ${pts[s.selPt][2]} (점을 눌러보세요!)</div>
+            <svg viewBox="0 0 320 110" style="width:100%;height:105px;background:#F8FAFC;border-radius:10px;">
+              <polyline fill="none" stroke="#059669" stroke-width="3.5" points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" />
+              ${pts.map((p,i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${s.selPt===i?8:5}" fill="${s.selPt===i?'#3182F6':'#059669'}" style="cursor:pointer;" onclick="state.sim.selPt=${i};render();" />`).join('')}
+            </svg>
+            <div class="t-xs c-sub fw-700" style="margin-top:6px;">매물 상세: 12층 · 남향 · 월 관리비 약 24만 원</div>
+          </div>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-green ${hl(true)}" onclick="finishSim()">🏘️ 시세 확인 완료</button></div>
+      `;
+    }
+    function simSoomgo() {
+      const s = state.sim;
+      const pros = [['김철수 용달 고수','★4.9 (후기 214개)','85,000원'],['박영희 이사','★4.8 (후기 92개)','90,000원'],['신규 용달','★4.2 (후기 3개)','75,000원']];
+      return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="t-base fw-900">🛠️ 숨고 견적 3곳 비교 (${s.job})</div>
+          ${pros.map(([n,r,p],i) => `
+            <button type="button" onclick="state.sim.pro='${n}';render();" class="card ${hl(i===0&&!s.pro)}" style="text-align:left;cursor:pointer;border:2px solid ${s.pro===n?'#7C3AED':'var(--border)'};background:${s.pro===n?'#F5F3FF':'#fff'};">
+              <div class="flex-row" style="justify-content:space-between;"><span class="t-sm fw-900">${n}</span><span class="t-sm fw-900" style="color:#7C3AED;">${p}</span></div>
+              <div class="t-xs c-sub fw-700">${r}</div>
+            </button>
+          `).join('')}
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-primary ${hl(!!s.pro)}" style="background:#7C3AED;" onclick="if(!state.sim.pro){showToast('고수님을 선택해 주세요!','warn');return;} finishSim();">💬 채팅으로 고수 선택 완료</button></div>
+      `;
+    }
+    function simBaemin() {
+      const s = state.sim, fee = s.delType === '포장' ? 0 : 3500;
+      return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="t-base fw-900" style="color:#0D9488;">🛵 배달의민족</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <button type="button" class="btn btn-sm ${s.delType==='배달'?'btn-dark':'btn-outline'}" style="width:100%;" onclick="state.sim.delType='배달';render();">🛵 배달 (+3,500원)</button>
+            <button type="button" class="btn btn-sm ${s.delType==='포장'?'btn-green':'btn-outline'}" style="width:100%;" onclick="state.sim.delType='포장';render();">🛍️ 포장 (0원)</button>
+          </div>
+          <div class="card flex-col" style="gap:8px;">
+            <div class="t-sm fw-900">🍲 엄마손 김치찌개 — 10,000원</div>
+            <label class="flex-row" style="gap:7px;font-size:var(--fs-xs);font-weight:800;"><input type="checkbox" ${s.spoon?'checked':''} onchange="state.sim.spoon=this.checked;render();" /> 일회용 수저·포크 받기</label>
+            <input class="input-box" value="${s.req}" oninput="state.sim.req=this.value" />
+          </div>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-green ${hl(true)}" style="background:#0D9488;" onclick="requireCard(()=>finishSim())">🛵 ${(10000+fee).toLocaleString()}원 결제</button></div>
+      `;
+    }
+    function simMrt() {
+      const s = state.sim;
+      return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div class="card flex-col" style="gap:9px;">
+            <div class="t-lg fw-900">🎟️ ${s.item}</div>
+            <div class="flex-row" style="justify-content:space-between;"><span class="t-sm fw-800">인원</span><div class="flex-row" style="gap:8px;"><button type="button" class="btn btn-soft btn-sm" onclick="state.sim.pax=Math.max(1,state.sim.pax-1);render();">-</button><b>${s.pax}명</b><button type="button" class="btn btn-soft btn-sm" onclick="state.sim.pax++;render();">+</button></div></div>
+            <label class="flex-row" style="gap:7px;font-size:var(--fs-xs);font-weight:800;"><input type="checkbox" ${s.checked?'checked':''} onchange="state.sim.checked=this.checked;render();" /> 포함사항 및 미팅 장소 확인 완료</label>
+          </div>
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-primary ${hl(s.checked)}" onclick="finishSim()">🎫 QR 바우처 발급</button></div>
+      `;
+    }
+    function simAiPhoto() {
+      const s = state.sim;
+      const ans = { '💊 약 봉투': '식후 30분에 하루 2번 드시는 혈압약이에요. 자몽주스는 피하세요!', '📄 병원 진단서': '가벼운 무릎 관절염 소견입니다. 무리한 등산은 피하고 평지 걷기가 좋아요.', '🧴 영문 영양제': '비타민D 2000IU — 하루 1알 식사 직후 물과 함께 드세요!' };
+      return `
+        <div class="sim-scroll flex-col" style="gap:9px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${Object.keys(ans).map(k => `<button type="button" class="chip ${s.target===k?'active':''}" onclick="state.sim.target='${k}';state.sim.asked=false;render();">${k}</button>`).join('')}</div>
+          <div class="card" style="background:#1E293B;color:#fff;text-align:center;padding:20px;">
+            <div style="font-size:36px;">📷</div>
+            <div class="t-base fw-900" style="margin:6px 0;">[ ${s.target} ] 촬영 준비</div>
+            <button type="button" class="btn btn-primary ${hl(!s.asked)}" style="background:#9333EA;" onclick="state.sim.asked=true;speak('${ans[s.target]}');render();">📸 찰칵! AI에게 물어보기</button>
+          </div>
+          ${s.asked ? `<div class="card" style="background:#FDF4FF;border:2px solid #C084FC;"><div class="t-sm fw-900" style="color:#6B21A8;">✨ AI 큰 글씨 정리</div><div class="t-base fw-800" style="margin-top:6px;">${ans[s.target]}</div></div>` : ''}
+        </div>
+        <div class="sim-footer"><button type="button" class="btn btn-dark ${hl(s.asked)}" onclick="finishSim()">🎉 사진 질문 연습 완료</button></div>
+      `;
+    }
+
+    /* =========================================================================
+       8. COMPLETION REPORT, CERTIFICATE PNG & KAKAO LINK
+       ========================================================================= */
+    function finishSim() {
+      stopPickleTimer();
+      const app = APPS.find(a => a.id === state.appId), s = state.sim;
+      const sec = Math.max(1, Math.round((Date.now() - state.simStart) / 1000));
+      const rows = [];
+      if (app.id === 'kiosk') {
+        rows.push(['식사 방식', '포장', s.place || '선택함', s.place === '포장']);
+        rows.push(['기프티콘 할인', '적용', s.giftUsed ? '적용함' : '건너뜀', s.giftUsed]);
+      } else if (app.id === 'kakaot') {
+        rows.push(['택시 종류', '일반호출', s.taxi, s.taxi === '일반호출']);
+        rows.push(['결제 방식', '직접결제', s.pay, s.pay === '직접결제']);
+      } else if (app.id === 'pickle') {
+        rows.push(['안전 토글', 'ON', s.askPay ? 'ON' : 'OFF', s.askPay]);
+        rows.push(['작업 승인·요약', '완료', s.completed ? '완료' : '중단', s.completed]);
+      } else {
+        rows.push(['자유 샌드박스', '완주', '성공!', true]);
+      }
+      const matched = rows.filter(r => r[3]).length;
+      const rep = { appId: app.id, appName: app.name, sec, matched, total: rows.length, date: new Date().toLocaleDateString('ko-KR') };
+      state.doneApps[app.id] = { date: rep.date };
+      state.reports.unshift(rep);
+      saveState();
+
+      let repUrl = '';
+      try { repUrl = `${location.href.split('#')[0]}#report=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(rep)))))}`; } catch (e) {}
+      speak(`축하합니다! ${app.name} 연습을 완료했습니다.`);
+
+      openOverlay(`
+        <div class="sheet">
+          <div class="sheet-head">
+            <div><div class="t-xs fw-900 c-green">🎉 연습 완료! (${sec}초)</div><div class="t-lg fw-900">${app.icon} ${app.name}</div></div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeOverlay(); exitSim();">홈으로</button>
+          </div>
+          <div class="sheet-body">
+            <div class="card" style="background:#F8FAFC;">
+              <div class="t-sm fw-900" style="margin-bottom:6px;">📊 미션 목표 vs 내가 한 선택</div>
+              ${rows.map(([l, t, m, ok]) => `<div class="flex-row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span class="t-xs fw-800 c-sub">${l}</span><span class="t-xs fw-900 ${ok?'c-green':'c-toss'}">${ok?'✅':'💡'} ${m} (목표:${t})</span></div>`).join('')}
+            </div>
+            <details class="card" style="padding:11px;">
+              <summary class="t-sm fw-900 c-toss" style="cursor:pointer;">📖 모범 정답 순서 보기</summary>
+              <ol class="t-xs fw-700 c-sub" style="margin:6px 0 0;padding-left:18px;">${app.model.map(m => `<li>${m}</li>`).join('')}</ol>
+            </details>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button type="button" class="btn btn-outline" onclick="downloadCert('${app.name}','${rep.date}')">🏆 상장 PNG</button>
+              <button type="button" class="btn btn-primary" onclick="copyText('🎉 [안심연습장] ${app.name} 완료! 성적표: ${repUrl}')">💬 카톡 인증</button>
+            </div>
+            ${renderAndroidLinksBlock(app)}
+          </div>
+          <div class="sheet-foot">
+            <button type="button" class="btn btn-soft" style="flex:1;" onclick="startSim('${app.id}','${state.mode}')">🔄 다시 도전</button>
+            <button type="button" class="btn btn-dark" style="flex:1;" onclick="closeOverlay(); exitSim();">🏠 다른 앱</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function downloadCert(appName, dateStr) {
+      try {
+        const c = document.createElement('canvas'); c.width = 720; c.height = 960;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFDF7'; ctx.fillRect(0, 0, 720, 960);
+        ctx.strokeStyle = '#D97706'; ctx.lineWidth = 16; ctx.strokeRect(28, 28, 664, 904);
+        ctx.fillStyle = '#191F28'; ctx.textAlign = 'center';
+        ctx.font = 'bold 52px sans-serif'; ctx.fillText('디지털 박사 상장', 360, 200);
+        ctx.fillStyle = '#059669'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(appName, 360, 330);
+        ctx.fillStyle = '#4E5968'; ctx.font = '28px sans-serif';
+        ctx.fillText('안심연습장에서 멋지게 완주하셨기에', 360, 470);
+        ctx.fillText('이 상장을 드립니다.', 360, 525);
+        ctx.fillStyle = '#191F28'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(dateStr, 360, 710);
+        const a = document.createElement('a'); a.download = `상장_${appName}.png`; a.href = c.toDataURL('image/png'); a.click();
+        showToast('🏆 상장 PNG 저장 완료!', 'ok');
+      } catch (e) { showToast('이미지 저장을 지원하지 않는 환경이에요.', 'warn'); }
+    }
+
+    /* =========================================================================
+       9. TAB 2: 💡 CONCEPTS TAB (6 MOTION LESSONS + CATEGORY FILTER)
+       ========================================================================= */
+    function renderConceptsTab() {
+      const list = state.conceptCat === 'all' ? CONCEPT_POSTS : CONCEPT_POSTS.filter(p => p.cat === state.conceptCat);
+      return `
+        <div class="page-pad">
+          <div class="card" style="background:linear-gradient(135deg,#FFFBEB,#EFF6FF);">
+            <div class="t-lg fw-900">💡 어르신 쉬운 개념 도서관</div>
+            <div class="t-xs c-sub fw-700" style="margin-top:3px;">비유와 움직이는 체험으로 쉽게 이해해요! (${state.doneConcepts.length}/${CONCEPT_POSTS.length})</div>
+          </div>
+          <div class="chip-row">
+            ${CONCEPT_CATS.map(c => `<button type="button" class="chip ${state.conceptCat===c.id?'active':''}" onclick="state.conceptCat='${c.id}';render();">${c.label}</button>`).join('')}
+          </div>
+          ${list.map(p => {
+            const done = state.doneConcepts.includes(p.id);
+            return `
+              <button type="button" class="card" style="text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;border-color:${done?'#10B981':'var(--border)'};" onclick="openConceptModal('${p.id}')">
+                <div class="flex-row" style="justify-content:space-between;width:100%;"><span class="t-base fw-900">${p.icon} ${p.title}</span>${done?'<span class="t-xs fw-900 c-green">완료 ✓</span>':''}</div>
+                <span class="t-xs fw-900 c-toss" style="background:#EFF6FF;padding:3px 8px;border-radius:7px;align-self:flex-start;">${p.analogy}</span>
+                <div class="t-xs c-sub fw-700">${p.summary}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    const cw = { brain: false, mode: 'chat', q3: {}, cloud: false, wifi: true, q6: null };
+    function openConceptModal(id) {
+      const p = CONCEPT_POSTS.find(x => x.id === id);
+      let w = '';
+      if (id === 'c1') {
+        w = `<div class="card" style="text-align:center;background:#EEF2FF;"><div class="${cw.brain?'node-anim':''}" style="font-size:32px;">🧠 ── ✨ ── 💬</div><div class="t-xs fw-800" style="margin:6px 0;">${cw.brain?'단어 연결 완료: "무릎에 좋은 운동은 평지 걷기예요!"':'버튼을 눌러 AI 뇌가 답을 만드는 과정을 보세요'}</div><button type="button" class="btn btn-primary btn-sm" onclick="cw.brain=!cw.brain;openConceptModal('c1');">🚀 질문 보내보기</button></div>`;
+      } else if (id === 'c2') {
+        w = `<div class="card" style="background:#0F172A;color:#fff;text-align:center;"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px;">${[['chat','💬 대화'],['task','📋 작업'],['agent','🤖 에이전트']].map(([k,l])=>`<button type="button" class="btn btn-sm ${cw.mode===k?'btn-green':'btn-soft'}" style="width:100%;" onclick="cw.mode='${k}';openConceptModal('c2');">${l}</button>`).join('')}</div><div class="t-sm fw-800">${cw.mode==='chat'?'🧑‍💬 상담원: 말로만 알려줘요':cw.mode==='task'?'📋 비서: 일정표·문서로 정리해요':'🤖 매니저: 직접 예약·전화 실행 후 승인 받아요!'}</div></div>`;
+      } else if (id === 'c3') {
+        const qs = [['식당 주차 가능 여부 묻기',true],['은행 비밀번호·OTP 알려주기',false],['병원 ARS 대기 넘기기',true],['확인 없이 바로 결제 맡기기',false]];
+        w = `<div class="flex-col" style="gap:7px;"><div class="card" style="background:#064E3B;color:#fff;text-align:center;padding:10px;"><span class="t-xs fw-900" style="color:#6EE7B7;">🗣️ 나 ▶ 🤖 피클 AI ▶ 📞 가게 ARS 통과</span></div>${qs.map(([q,ok],i)=>`<div class="card" style="padding:10px;"><div class="t-xs fw-900">${i+1}. ${q}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px;"><button type="button" class="btn btn-sm ${cw.q3[i]===true?(ok?'btn-green':'btn-dark'):'btn-soft'}" style="width:100%;" onclick="cw.q3[${i}]=true;openConceptModal('c3');">⭕ 안전</button><button type="button" class="btn btn-sm ${cw.q3[i]===false?(!ok?'btn-green':'btn-dark'):'btn-soft'}" style="width:100%;" onclick="cw.q3[${i}]=false;openConceptModal('c3');">❌ 위험</button></div></div>`).join('')}</div>`;
+      } else if (id === 'c4') {
+        w = `<div class="card" style="text-align:center;background:#F0F9FF;"><div class="${cw.cloud?'float-anim':''}" style="font-size:34px;">📱 ──▶ ☁️ ──▶ 📱</div><div class="t-xs fw-900" style="margin:6px 0;">${cw.cloud?'✅ 구름 금고에서 새 폰으로 손주 사진 복구 완료!':'버튼을 눌러 구름 저장소를 체험해 보세요'}</div><button type="button" class="btn btn-primary btn-sm" onclick="cw.cloud=!cw.cloud;openConceptModal('c4');">☁️ 새 폰으로 사진 불러오기</button></div>`;
+      } else if (id === 'c5') {
+        w = `<div class="card" style="text-align:center;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;"><button type="button" class="btn btn-sm ${cw.wifi?'btn-green':'btn-soft'}" style="width:100%;" onclick="cw.wifi=true;openConceptModal('c5');">🚰 와이파이 ON</button><button type="button" class="btn btn-sm ${!cw.wifi?'btn-dark':'btn-soft'}" style="width:100%;" onclick="cw.wifi=false;openConceptModal('c5');">🧴 데이터 (OFF)</button></div><div class="t-sm fw-900 ${cw.wifi?'c-green':'c-rose'}">${cw.wifi?'유튜브 1시간 봐도 추가 요금 0원!':'⚠️ 데이터 1.5GB 소진! 요금 폭탄 주의'}</div></div>`;
+      } else {
+        w = `<div class="card" style="background:#FFF1F2;"><div class="t-sm fw-900 c-rose">OX 퀴즈: "유명 의사가 3일 만에 완치된다는 유튜브 광고는 진짜다?"</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;"><button type="button" class="btn btn-sm btn-soft" style="width:100%;" onclick="cw.q6='O';openConceptModal('c6');">⭕ 진짜</button><button type="button" class="btn btn-sm btn-green" style="width:100%;" onclick="cw.q6='X';openConceptModal('c6');">❌ 가짜(사기)</button></div>${cw.q6?`<div class="t-xs fw-900 ${cw.q6==='X'?'c-green':'c-rose'}" style="margin-top:6px;">${cw.q6==='X'?'정답! 100% 딥페이크 가짜 광고예요! 👏':'조심하세요! 유명인 AI 합성 사기예요!'}</div>`:''}</div>`;
+      }
+      openOverlay(`
+        <div class="sheet">
+          <div class="sheet-head"><div class="t-base fw-900">${p.icon} ${p.title}</div><button type="button" class="btn btn-soft btn-sm" onclick="closeOverlay()">닫기</button></div>
+          <div class="sheet-body">
+            <div class="t-sm fw-900 c-toss" style="background:#EFF6FF;padding:9px 11px;border-radius:11px;">${p.analogy}</div>
+            <div class="t-sm fw-700">${p.desc}</div>
+            ${w}
+            <div class="t-xs fw-800 c-green" style="background:#ECFDF5;padding:9px;border-radius:10px;">📌 한 줄 정리: ${p.summary}</div>
+          </div>
+          <div class="sheet-foot">
+            <button type="button" class="btn btn-soft" style="width:auto;" onclick="speak('${p.title}. ${p.summary}')">🔊 듣기</button>
+            <button type="button" class="btn btn-green" onclick="if(!state.doneConcepts.includes('${p.id}')){state.doneConcepts.push('${p.id}');saveState();} closeOverlay(); showToast('💮 이해했어요 완료!','ok'); render();">💮 이해했어요</button>
+          </div>
+        </div>
+      `);
+    }
+
+    /* =========================================================================
+       10. TAB 3: 🧩 BASICS TAB (7 DRILLS)
+       ========================================================================= */
+    function renderBasicsTab() {
+      return `
+        <div class="page-pad">
+          <div class="card"><div class="t-lg fw-900">🧩 디지털·AX 기본기 7종</div><div class="t-xs c-sub fw-700" style="margin-top:3px;">어떤 앱이든 꼭 나오는 본인인증·캡차·스미싱을 미리 연습하세요! (${state.doneBasics.length}/${BASICS.length})</div></div>
+          ${BASICS.map(b => {
+            const done = state.doneBasics.includes(b.id);
+            return `<button type="button" class="card" style="text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:${done?'#10B981':'var(--border)'};" onclick="openBasicModal('${b.id}')"><div class="flex-row" style="gap:11px;"><div class="app-ico" style="background:#F1F5F9;">${b.icon}</div><div class="min-w-0"><div class="t-base fw-900">${b.title}</div><div class="t-xs c-sub fw-700">${b.sub}</div></div></div><span class="t-xs fw-900 ${done?'c-green':'c-toss'} shrink-0">${done?'완료 ✓':'연습→'}</span></button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openBasicModal(id) {
+      const b = BASICS.find(x => x.id === id);
+      let body = '';
+      if (id === 'pass') body = `<div class="t-sm fw-700">통신사(알뜰폰 포함)를 고르고 가상 문자 인증번호 <b>[382910]</b>을 입력하세요.</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">${['SKT','KT','LGU+','알뜰폰'].map(c=>`<button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="showToast('${c} 선택됨! 문자 382910 도착','ok')">${c}</button>`).join('')}</div><input id="bi" class="input-box" placeholder="382910" /><button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('bi').value='382910'">⚡ 자동 입력</button>`;
+      else if (id === 'onewon') body = `<div class="card" style="background:#191F28;color:#fff;"><div class="t-xs" style="color:#93C5FD;">🔔 1원 입금 알림</div><div class="t-sm fw-900">입금자명: <span style="color:#FDE047;">토스4821</span></div></div><input id="bi" class="input-box" placeholder="4821" /><button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('bi').value='4821'">⚡ 자동 입력</button>`;
+      else if (id === 'email') body = `<div class="card" style="background:#EFF6FF;"><div class="t-xs fw-900 c-toss">📧 가상 받은편지함 (스팸함 확인 팁!)</div><div class="t-sm fw-900">인증코드: 519204</div></div><input id="bi" class="input-box" placeholder="519204" /><button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('bi').value='519204'">⚡ 자동 입력</button>`;
+      else if (id === 'sns') body = `<div class="t-sm fw-700">[필수]만 남기고 <b>[선택] 광고 동의</b> 체크를 꼭 빼보세요!</div><label class="flex-row" style="gap:7px;font-weight:800;"><input type="checkbox" checked /> [필수] 이용약관 동의</label><label class="flex-row" style="gap:7px;font-weight:800;color:#E11D48;"><input type="checkbox" checked onchange="if(!this.checked)showToast('👏 잘하셨어요! 광고 스팸 차단!','ok')" /> [선택] 광고·마케팅 문자 수신 (체크 빼기!)</label>`;
+      else if (id === 'captcha') body = `<div class="flex-col" style="gap:8px;"><label class="card flex-row" style="gap:9px;font-weight:900;padding:10px;"><input type="checkbox" style="width:20px;height:20px;" /> ① 로봇이 아닙니다</label><div class="t-xs fw-800">② 신호등(🚦) 타일 누르기: <button type="button" class="btn btn-outline btn-sm" onclick="showToast('🚦 신호등 정답!','ok')">🚦</button> <button type="button" class="btn btn-outline btn-sm">🌳</button></div><div class="t-xs fw-800">③ 영문 읽기: <b>K7M9</b></div><div class="t-xs fw-800">④ 퍼즐 슬라이더 끝까지 밀기:</div><input type="range" min="0" max="100" value="15" style="width:100%;" oninput="if(this.value>90)showToast('🧩 퍼즐 완료!','ok')" /></div>`;
+      else if (id === 'qr') body = `<div class="t-sm fw-700">계산대에서 바코드가 안 찍힐 땐 슬라이더로 밝기를 최대로 올리세요!</div><div id="qrc" class="card" style="text-align:center;opacity:0.4;"><div style="font-size:38px;">📱</div><div class="t-sm fw-900">||||| ||| |||| |||||</div></div><input type="range" min="30" max="100" value="40" style="width:100%;" oninput="document.getElementById('qrc').style.opacity=this.value/100" />`;
+      else body = `<div class="card" style="background:#FFF1F2;"><div class="t-xs fw-900 c-rose">🚨 사기 문자: "엄마 폰 고장났어 상품권 핀번호 보내줘"</div><div class="t-xs fw-800 c-green" style="margin-top:4px;">✅ 대처: 절대 보내지 말고 원래 번호로 직접 전화!</div></div><div class="card" style="background:#EEF2FF;"><div class="t-xs fw-900 c-toss">✨ AI 질문 3단 공식</div><div class="t-xs fw-800" style="margin-top:4px;">[상황] 70대 어르신 + [원하는 것] 무릎 운동 + [쉽게] 3줄 요약</div></div>`;
+
+      openOverlay(`
+        <div class="sheet">
+          <div class="sheet-head"><div class="t-base fw-900">${b.icon} ${b.title}</div><button type="button" class="btn btn-soft btn-sm" onclick="closeOverlay()">닫기</button></div>
+          <div class="sheet-body">${body}</div>
+          <div class="sheet-foot"><button type="button" class="btn btn-green" onclick="if(!state.doneBasics.includes('${b.id}')){state.doneBasics.push('${b.id}');saveState();} closeOverlay(); showToast('🎉 ${b.title} 완료!','ok'); render();">✅ 연습 완료</button></div>
+        </div>
+      `);
+    }
+
+    /* =========================================================================
+       11. TAB 4: 🌟 QUESTS TAB (12 QUESTS + REFLECTION)
+       ========================================================================= */
+    function renderQuestsTab() {
+      const cnt = Object.keys(state.questStamps).length;
+      return `
+        <div class="page-pad">
+          <div class="card" style="background:linear-gradient(135deg,#ECFDF5,#FEFCE8);">
+            <div class="t-lg fw-900">🌟 일상 실전 퀘스트 도장판</div>
+            <div class="t-xs c-sub fw-700" style="margin-top:3px;">밖에서 직접 성공하시고 도장을 찍어보세요! (${cnt}/${REAL_QUESTS.length})</div>
+            <div style="height:9px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-top:8px;"><div style="height:100%;width:${Math.round(cnt/REAL_QUESTS.length*100)}%;background:#10B981;"></div></div>
+          </div>
+          ${REAL_QUESTS.map(q => {
+            const st = state.questStamps[q.id];
+            return `
+              <div class="card" style="border-color:${st?'#10B981':'var(--border)'};background:${st?'#F0FDF4':'#fff'};">
+                <div class="flex-row" style="justify-content:space-between;gap:8px;"><div class="t-sm fw-900">${q.icon} ${q.title}</div>${st?'<span class="t-xs fw-900 c-green shrink-0">💮 성공!</span>':''}</div>
+                <div class="t-xs c-sub fw-700" style="margin:5px 0;">💡 ${q.tip}</div>
+                <div class="flex-col" style="gap:3px;margin-bottom:8px;">${q.checks.map(c=>`<div class="t-xs fw-700">☑️ ${c}</div>`).join('')}</div>
+                ${st && st.note ? `<div class="t-xs fw-800 c-green" style="margin-bottom:8px;">📝 소감: "${st.note}"</div>` : ''}
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-sm ${st?'btn-soft':'btn-green'}" style="flex:1;" onclick="openQuestStamp('${q.id}')">${st?'💮 도장 완료 ('+st.date+')':'🎉 실전 성공! 도장 찍기'}</button>
+                  <button type="button" class="btn btn-soft btn-sm" onclick="copyText('🌟 [안심연습장 실전 성공!] ${q.title} 직접 해냈어요! 👏')">💬 자랑</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openQuestStamp(qid) {
+      const q = REAL_QUESTS.find(x => x.id === qid);
+      openOverlay(`
+        <div class="sheet">
+          <div class="sheet-head"><div class="t-base fw-900">💮 실전 성공 도장 찍기</div><button type="button" class="btn btn-soft btn-sm" onclick="closeOverlay()">닫기</button></div>
+          <div class="sheet-body">
+            <div class="t-sm fw-900">${q.icon} ${q.title}</div>
+            <input id="q-note" class="input-box" placeholder="한 줄 소감 (예: 생각보다 쉬웠어요!)" />
+          </div>
+          <div class="sheet-foot"><button type="button" class="btn btn-green" onclick="state.questStamps['${qid}']={date:new Date().toLocaleDateString('ko-KR'),note:(document.getElementById('q-note').value||'').trim()}; saveState(); closeOverlay(); showToast('💮 도장 쾅! 정말 멋지세요!','ok'); render();">🎉 도장 찍기 완료</button></div>
+        </div>
+      `);
+    }
+
+    /* =========================================================================
+       12. TAB 5: 🛠️ ADMIN & DEV/AI GUIDE TAB (FAMILY + MASTER AI SPEC v5.1)
+       ========================================================================= */
+    const QA_ITEMS = [
+      '최대 글자 크기(xl) 모드에서 상단바·하단 5개 탭이 2줄로 깨지지 않는가?',
+      '시뮬레이터에서 미션 목표와 다른 버튼을 눌러도 막히지 않고 끝까지 완주되는가?',
+      '처음 쓰는 상태(beginnerMode) ON 시 1원 인증 / 16자리 카드 스캔이 정상 연동되는가?',
+      '완료 화면에 [목표 vs 내 선택 비교], [모범 정답], [상장 PNG], [#report= 복사]가 모두 작동하는가?',
+      '앱 미리 알기 · 시뮬레이터 상단(📲) · 완료 화면 3곳의 Play 스토어 링크가 새 창으로 열리는가?',
+      '화면 이동·나가기 시 setInterval 타이머(예: 피클 AI)와 speechSynthesis 음성이 즉시 정리되는가?',
+      'position: fixed 없이 모든 모달·바텀시트·토스트가 #app-shell 내부에 깔끔히 표시되는가?',
+      'window.alert / confirm / prompt가 코드 전체에서 단 한 번도 사용되지 않았는가?',
+      '외부 CDN(폰트·스크립트) 호출 없이 오프라인·프리뷰 환경에서 즉시 렌더링되는가?',
+      '새로 추가한 개념글에 비유 + 움직이는 SVG/CSS 모션 + 직접 누르는 인터랙티브 위젯이 포함되었는가?'
+    ];
+
+    const DEV_GUIDE_MD = `# 안심연습장 PRO v5.1 — 개발 및 AI 협업 마스터 지침서
+
+## 1. 서비스 철학 · 타겟 심리 · 톤앤매너
+- **타겟 페르소나**: 55~75세 부모님 세대 (스마트폰·키오스크·AI가 낯선 디지털 초보자).
+- **3대 두려움 해소 전략**:
+  1) 결제 실수 공포 → 상단 고정 안전 띠(\`실제 결제/전화가 절대 되지 않아요\`) 상시 노출.
+  2) 뒷사람 눈치 → 집에서 시간 제한 없이 무한 반복 연습.
+  3) 폰 고장 공포 → 틀려도 경고창 없이 부드럽게 안내.
+- **IT 외래어 → 생활어 치환표**:
+  - 테이크아웃 → 가져가기(포장) / 옵션 → 추가 선택 / 프롬프트 → AI에게 말 걸기 / 스캔 → 카메라로 비추기 / 인증 → 본인 확인 / 에이전트 → 대신 해주는 AI 비서
+- **금지 표현 vs 권장 표현**:
+  - ❌ 금지: "틀렸습니다", "오류 발생", "잘못 눌렀습니다", 빨간 경고창
+  - ✅ 권장: "여기도 좋아요! 끝까지 해보고 나중에 비교해 볼까요?", 따뜻한 해요체 코칭
+
+## 2. 서비스가 반드시 지켜야 할 6대 핵심 기둥 (Must-Have Pillars)
+1. **100% 자유 샌드박스**: 미션과 다른 버튼(예: 포장 대신 매장, 일반 대신 블루)을 눌러도 절대 막지 않고 끝까지 진행 → 완료 후 [미션 목표 vs 내 선택] 비교 + [모범 정답 보기] + [다시 도전].
+2. **처음 쓰는 상태(beginnerMode) 온보딩**: 계좌·카드 미연결 상태일 때 송금·결제 시 \`1원 계좌 인증(입금자명 4자리)\` 또는 \`16자리 카드 등록(가상 카메라 스캔)\` 바텀시트 선행.
+3. **듀얼 모드**: \`📘 따라하기\`(반짝이는 초록 링 \`.hl\` + 음성 코치) vs \`🎯 미션 도전\`(힌트 OFF 실전 타이머).
+4. **시니어 접근성**: 3단계 글자 크기(\`md/lg/xl\`), 터치 영역 46~52px 이상, Web Speech API(\`ko-KR\`, \`rate: 0.95\`) 음성 안내.
+5. **실전 연결**: 17개 전체 앱의 검증된 안드로이드 Google Play 링크를 ① 앱 미리 알기 ② 시뮬레이터 상단(📲) ③ 완료 화면 3곳에 배치.
+6. **가족 순환 루프**: 자녀 \`#mission=\` 링크 출제 → 부모님 연습 → Canvas 720×960 상장 PNG 저장 & \`#report=\` 카톡 성적표 공유.
+
+## 3. 신규 앱 시뮬레이터 제작 필수 7요소 & 품질 기준 (Bad vs Good)
+1. **할 일 중심 제목 + 앱명** (예: \`카카오T 택시\`, 설명에 핵심 기능 명시)
+2. **앱 미리 알기 5요소**: 한 줄 비유(\`analogy\`), 4단계 흐름(\`flows\`), 헷갈리는 용어/옵션(\`terms\`), 안심 Q&A(\`qa\`), 음성 읽기(\`🔊 듣기\`)
+3. **실제 앱 브랜드 컬러 & 현실적 UI 디테일**: 단순 버튼 나열 금지! 드래그 지도·좌석도·번호판·바코드 스캔·SVG 실거래가 그래프·ARS 자막 등 실제 화면 요소 구현.
+4. **최소 4~6단계 자유 분기**: 죽은 버튼(Dead-end) 절대 금지.
+5. **미션 목표·비교 로직·모범 정답**: \`finishSim()\`에 비교 행 등록.
+6. **beginnerMode 금융 훅**: 결제/송금 앱은 \`requireAccount()\` 또는 \`requireCard()\` 연동.
+7. **공식 Play 스토어 링크**: \`androidLinks\` 배열에 검증된 URL 등록.
+
+- **Bad (부실)**: 흰 화면에 [다음] 버튼만 3번 누르고 끝 / 목표 외 버튼 클릭 시 "틀렸습니다"로 막음.
+- **Good (실전)**: 실제 앱 테마 컬러 + 드래그/키패드/스캔 등 인터랙션 + 어떤 옵션을 골라도 완주 후 비교 리포트 제공.
+
+## 4. 개념 도서관 · 기본기 · 실전 퀘스트 제작 규격
+- **💡 쉬운 개념 도서관 필수 4요소**: ① 생활 질문형 제목 ② 초등학생도 아는 1문장 비유 ③ 움직이는 SVG/CSS 모션 + 사용자가 직접 누르는 인터랙티브 위젯(텍스트 나열 금지) ④ 한 줄 정리 + TTS.
+- **🧩 디지털 기본기**: 특정 앱에 종속되지 않는 범용 UX(본인인증·약관·캡차·보안)의 2분 반복 훈련.
+- **🌟 실전 퀘스트**: 일상 상황 미션 + 출발 전 체크리스트 3개 + 현장 안심 꿀팁 + 도장판/한 줄 소감/카톡 자랑.
+
+## 5. 시니어 UI/UX 디자인 시스템 & 레이아웃 절대 금기사항
+- **Flexbox App Shell**: \`#app-shell { width:100%; max-width:440px; height:100dvh; display:flex; flex-direction:column; position:relative; overflow:hidden; }\`
+- **\`position: fixed\` 전면 금지**: 모든 모달·바텀시트·토스트는 \`#app-shell\` 내부 \`position:absolute; inset:0;\` 사용.
+- **글자 크기 깨짐 방지**: 본문은 CSS 변수(\`--fs-xs~xl\`), 상단바·하단 5탭은 \`clamp()\`로 최대 크기 제한.
+- **금지 API**: \`window.alert()\`, \`confirm()\`, \`prompt()\` 절대 금지. 외부 CDN(폰트/라이브러리) 호출 금지.
+
+## 6. 코드 아키텍처 & 확장 데이터 스키마
+- \`localStorage\` 키: \`ansim_pro_stable_v1\` / Hash 프로토콜: \`#mission=\`, \`#report=\` (UTF-8 Base64 JSON)
+- **새 앱 추가 5단계**: ① \`APPS\` 배열 등록 → ② \`initSimState(id)\` 초기값 → ③ \`simNewApp()\` 자유 샌드박스 작성 → ④ \`renderSimShell()\` map 등록 → ⑤ \`finishSim()\` 비교 행 추가.
+- **타이머/TTS 클린업**: 화면 이동(\`switchTab\`, \`exitSim\`) 시 모든 \`setInterval\`과 \`speechSynthesis.cancel()\` 즉시 정리.
+
+## 7. 전체 17개 앱 검증 Play 스토어 링크 & 향후 확장 로드맵
+- 카페 키오스크: 메가MGC커피(co.kr.waldlust.megacoffee), 패스오더(com.paytalab.mkseo.passorder)
+- 카카오T 택시·대리: com.kakao.taxi / 모두의주차장: com.parkingshare.mobile / 토스: viva.republica.toss
+- 피클 AI(피클플러스 혼동 금지!): com.pickle.client / 챗GPT: com.openai.chatgpt / 제미나이: com.google.android.apps.bard
+- 파파고: com.naver.labs.translator / 코레일+: com.korail.talk / 네이버: com.nhn.android.search
+- 아고다: com.agoda.mobile.consumer / 에어비앤비: com.airbnb.android / 카모아: com.gogocarhome.gogocar / 쏘카: socar.Socar
+- 호갱노노: com.hogangnono.hogangnono / 숨고: com.soomgo / 배달의민족: com.sampleapp / 마이리얼트립: com.mrt.ducati / 클룩: com.klook
+- **우선 확장 추천 앱**: 병원 무인접수기, 무인민원발급기, 당근마켓, 경기지역화폐, 캐치테이블, 쿠팡 반품.
+- **우선 확장 개념글**: 보이스피싱 최신 수법, 자동이체 vs 정기결제, QR코드 안전 확인법.
+
+## 8. 작업 완료 전 필수 QA 자가검증 체크리스트 (10항목)
+${QA_ITEMS.map((q, i) => `- [ ] ${i + 1}. ${q}`).join('\n')}`;
+
+    const PROMPT_NEW_APP = `[안심연습장 PRO v5.1 신규 앱 추가 요청]
+위 마스터 지침서(단일 HTML, Flexbox App Shell, position:fixed 금지, alert/confirm 금지, 100% 자유 샌드박스)를 준수하여 아래 앱 시뮬레이터를 추가해 주세요.
+
+- 추가할 앱 이름: (예: 당근마켓 동네 거래)
+- 핵심 시나리오: (예: 동네 설정 → 물건 검색 → 채팅 약속 잡기 → 당근페이 송금)
+- 필수 포함 요소:
+  1) APPS 배열에 analogy, flows(4단계), terms, qa, model, 검증된 androidLinks 등록
+  2) 실제 앱 브랜드 컬러와 현실적 UI 인터랙션 (죽은 버튼 없이 자유 분기)
+  3) 결제/송금 시 beginnerMode(requireAccount / requireCard) 연동
+  4) finishSim()에 목표 vs 내 선택 비교 행 추가`;
+
+    const PROMPT_NEW_CONCEPT = `[안심연습장 PRO v5.1 쉬운 개념글 추가 요청]
+위 마스터 지침서를 준수하여 '💡 쉬운 개념 도서관'에 아래 주제의 개념글을 추가해 주세요.
+
+- 주제: (예: 자동이체 vs 정기결제, 나도 모르게 빠져나가는 돈 막기)
+- 카테고리: (ai / life / sec 중 선택)
+- 필수 포함 요소:
+  1) 생활 질문형 제목 + 초등학생도 아는 1문장 비유
+  2) 움직이는 SVG/CSS 모션그래픽 + 부모님이 직접 눌러보는 인터랙티브 위젯 (텍스트 나열 금지)
+  3) 한 줄 정리 + TTS 음성 읽기 연동`;
+
+    function toggleAllDevGuide(openAll) {
+      ['s1','s2','s3','s4','s5','s6','s7','s8'].forEach(k => { state.devGuideOpen[k] = openAll; });
+      render();
+    }
+
+    function openResetConfirm() {
+      openOverlay(`
+        <div class="sheet">
+          <div class="sheet-head"><div class="t-base fw-900 c-rose">⚠️ 연습 기록 초기화</div><button type="button" class="btn btn-soft btn-sm" onclick="closeOverlay()">취소</button></div>
+          <div class="sheet-body">
+            <div class="t-sm fw-700">이 기기에 저장된 완료 기록, 도장판, 최근 성적표를 모두 초기화할까요?</div>
+          </div>
+          <div class="sheet-foot">
+            <button type="button" class="btn btn-soft" style="flex:1;" onclick="closeOverlay()">취소</button>
+            <button type="button" class="btn" style="flex:1;background:#E11D48;color:#fff;" onclick="state.doneApps={};state.doneConcepts=[];state.doneBasics=[];state.questStamps={};state.reports=[];state.parsedReport=null;saveState();closeOverlay();showToast('기록을 초기화했어요.','ok');render();">초기화하기</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderChildTab() {
+      const sub = state.adminSubTab || 'family';
+      const seg = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#E2E8F0;padding:4px;border-radius:14px;">
+          <button type="button" class="btn btn-sm ${sub==='family'?'btn-primary':'btn-soft'}" style="width:100%;background:${sub==='family'?'#FFFFFF':'transparent'};color:${sub==='family'?'var(--toss)':'var(--sub)'};box-shadow:${sub==='family'?'0 1px 4px rgba(0,0,0,0.08)':'none'};" onclick="state.adminSubTab='family';render();">👨‍👩‍👧 가족 미션·성적표</button>
+          <button type="button" class="btn btn-sm ${sub==='dev'?'btn-primary':'btn-soft'}" style="width:100%;background:${sub==='dev'?'#FFFFFF':'transparent'};color:${sub==='dev'?'var(--toss)':'var(--sub)'};box-shadow:${sub==='dev'?'0 1px 4px rgba(0,0,0,0.08)':'none'};" onclick="state.adminSubTab='dev';render();">🤖 개발·AI 지침서</button>
+        </div>
+      `;
+
+      if (sub === 'dev') {
+        const qaDone = QA_ITEMS.filter((_, i) => state.qaChecks[i]).length;
+        const qaPct = Math.round((qaDone / QA_ITEMS.length) * 100);
+        const sections = [
+          ['s1', '1. 🎯 서비스 철학 · 타겟 심리 · 톤앤매너', `
+            <div class="flex-col" style="gap:8px;">
+              <div><b>타겟 페르소나:</b> 55~75세 부모님 세대. 3대 두려움(① 결제 실수 ② 뒷사람 눈치 ③ 폰 고장)을 상단 안전 띠와 무제한 연습으로 해소합니다.</div>
+              <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:8px;">
+                <div class="fw-900" style="color:var(--ink);margin-bottom:4px;">🗣️ IT 외래어 → 생활어 치환표</div>
+                <div>• 테이크아웃 → <b>가져가기(포장)</b> · 옵션 → <b>추가 선택</b></div>
+                <div>• 프롬프트 → <b>AI에게 말 걸기</b> · 에이전트 → <b>대신 해주는 비서</b></div>
+                <div>• 스캔 → <b>카메라로 비추기</b> · 인증 → <b>본인 확인</b></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div style="background:#FFF1F2;padding:8px;border-radius:9px;color:#9F1239;"><b>❌ 금지 표현</b><br/>"틀렸습니다", "오류", 빨간 경고창</div>
+                <div style="background:#ECFDF5;padding:8px;border-radius:9px;color:#065F46;"><b>✅ 권장 표현</b><br/>"여기도 좋아요!", 부드러운 해요체</div>
+              </div>
+            </div>`],
+          ['s2', '2. 🏛️ 반드시 지켜야 할 6대 핵심 기둥 (Must-Have)', `
+            <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
+              <li><b>100% 자유 샌드박스:</b> 미션과 다른 버튼을 눌러도 막지 않고 끝까지 진행 → 완료 후 비교 리포트 + 모범 정답 + 다시 도전.</li>
+              <li><b>처음 쓰는 상태(beginnerMode):</b> 계좌·카드 미연결 시 1원 계좌 인증 / 16자리 카드 스캔 바텀시트 선행.</li>
+              <li><b>듀얼 모드:</b> <code>📘 따라하기</code>(반짝이는 초록 링 + 음성) vs <code>🎯 미션 도전</code>(실전 타이머).</li>
+              <li><b>시니어 접근성:</b> 3단계 글자 크기, 터치 46px+, TTS 음성 안내(<code>ko-KR</code>).</li>
+              <li><b>실전 연결:</b> 17개 검증 Play 스토어 링크를 미리알기·상단(📲)·완료화면 3곳 배치.</li>
+              <li><b>가족 순환 루프:</b> <code>#mission=</code> 출제 → Canvas 720×960 상장 PNG & <code>#report=</code> 공유.</li>
+            </ol>`],
+          ['s3', '3. 📱 신규 앱 시뮬레이터 필수 7요소 & Bad vs Good', `
+            <div class="flex-col" style="gap:8px;">
+              <div><b>필수 7요소:</b> ① 할 일 중심 제목 ② 앱 미리 알기 5요소(비유·4단계·용어·Q&A·음성) ③ 브랜드 컬러 & 현실적 UI ④ 최소 4~6단계 자유 분기 ⑤ 미션 비교·모범 정답 ⑥ beginnerMode 금융 훅 ⑦ 검증 Play 링크.</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div style="background:#FFF1F2;padding:8px;border-radius:9px;color:#9F1239;"><b>❌ Bad (부실)</b><br/>흰 화면에 [다음]만 3번 / 비정답 클릭 시 막힘 / 용어 설명 없음</div>
+                <div style="background:#ECFDF5;padding:8px;border-radius:9px;color:#065F46;"><b>✅ Good (실전)</b><br/>드래그 지도·좌석도·스캔·그래프 구현 / 어떤 선택도 완주 후 비교</div>
+              </div>
+            </div>`],
+          ['s4', '4. 💡 개념 도서관 · 🧩 기본기 · 🌟 실전 퀘스트 규격', `
+            <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
+              <li><b>💡 쉬운 개념 도서관 4요소:</b> ① 생활 질문형 제목 ② 1문장 비유 ③ 움직이는 SVG/CSS 모션 + 직접 누르는 인터랙티브 위젯(텍스트 나열 금지) ④ 한 줄 정리 + TTS.</li>
+              <li><b>🧩 디지털 기본기:</b> 앱에 종속되지 않는 범용 UX(PASS·1원·이메일·약관·캡차·QR·스미싱) 2분 반복 훈련.</li>
+              <li><b>🌟 실전 퀘스트:</b> 일상 미션 + 출발 전 체크리스트 3개 + 안심 꿀팁 + 도장판/소감/카톡 자랑.</li>
+            </ul>`],
+          ['s5', '5. 🎨 시니어 UI/UX 디자인 시스템 & 레이아웃 금기사항', `
+            <div class="flex-col" style="gap:7px;">
+              <pre style="margin:0;background:#0F172A;color:#E2E8F0;padding:9px;border-radius:10px;font-size:11px;overflow-x:auto;line-height:1.4;">#app-shell (max-width:440px, height:100dvh, flex-col)
+ ├─ #safety-bar    (flex-shrink:0)
+ ├─ #global-header (flex-shrink:0, clamp 폰트)
+ ├─ #main-content  (flex:1, min-height:0, overflow-y:auto)
+ ├─ #bottom-nav    (flex-shrink:0, 5탭 clamp 폰트)
+ └─ #overlay-layer (position:absolute; inset:0)</pre>
+              <div>• <b><code>position: fixed</code> 전면 금지</b> (모달·토스트 모두 <code>#app-shell</code> 내부 absolute).</div>
+              <div>• <b><code>alert / confirm / prompt</code> 금지</b>, <b>외부 CDN 금지</b>(오프라인 즉시 실행).</div>
+            </div>`],
+          ['s6', '6. 🧩 코드 아키텍처 & 확장 데이터 스키마 (템플릿)', `
+            <div class="flex-col" style="gap:7px;">
+              <div><b>새 앱 추가 5단계:</b> ① <code>APPS</code> 등록 → ② <code>initSimState</code> → ③ <code>simNewApp()</code> → ④ <code>renderSimShell()</code> 맵 등록 → ⑤ <code>finishSim()</code> 비교 행 추가.</div>
+              <pre style="margin:0;background:#0F172A;color:#A7F3D0;padding:9px;border-radius:10px;font-size:11px;overflow-x:auto;line-height:1.4;">{
+  id: 'newapp', cat: 'life', name: '앱 이름', icon: '📱', bg: '#EFF6FF',
+  desc: '핵심 기능 3가지', analogy: '한 줄 비유',
+  flows: ['1.단계','2.단계','3.단계','4.단계'],
+  terms: [{ t: '용어', d: '쉬운 설명' }],
+  qa: '안심 Q&A', model: ['모범 순서 1','모범 순서 2'],
+  androidLinks: [{ name: '앱명', url: 'https://play.google.com/...', badge: 'Google Play' }]
+}</pre>
+              <div>• 화면 이탈 시 모든 <code>setInterval</code>과 <code>speechSynthesis.cancel()</code> 즉시 정리.</div>
+            </div>`],
+          ['s7', '7. 📲 전체 17개 앱 검증 Play 링크 & 향후 로드맵', `
+            <div class="flex-col" style="gap:6px;">
+              <div class="t-xs c-rose fw-800">⚠️ 피클 AI(<code>com.pickle.client</code>) vs 피클플러스 혼동 금지 / 코레일+(<code>com.korail.talk</code>)</div>
+              ${APPS.map(a => `
+                <div style="border-bottom:1px solid var(--border);padding:4px 0;">
+                  <span class="fw-900">${a.icon} ${a.name}:</span>
+                  ${(a.androidLinks||[]).map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="fw-800 c-green" style="text-decoration:underline;margin-left:4px;">${l.name} ↗</a>`).join(' ')}
+                </div>
+              `).join('')}
+              <div style="background:#EFF6FF;padding:8px;border-radius:9px;margin-top:4px;">
+                <b>🚀 다음 추천 추가 앱:</b> 병원 무인접수기, 무인민원발급기, 당근마켓, 경기지역화폐, 캐치테이블, 쿠팡 반품<br/>
+                <b>💡 추천 개념글:</b> 보이스피싱 최신 수법, 자동이체 vs 정기결제, QR코드 안전 확인법
+              </div>
+            </div>`],
+          ['s8', `8. ✅ 작업 완료 전 필수 QA 자가검증 (${qaDone}/${QA_ITEMS.length})`, `
+            <div class="flex-col" style="gap:7px;">
+              <div class="flex-row" style="justify-content:space-between;">
+                <span class="fw-900 c-green">검증 달성률: ${qaPct}% (${qaDone}/${QA_ITEMS.length})</span>
+                <button type="button" class="btn btn-soft btn-sm" onclick="state.qaChecks={};saveState();render();">초기화</button>
+              </div>
+              <div style="height:8px;background:#E2E8F0;border-radius:99px;overflow:hidden;"><div style="height:100%;width:${qaPct}%;background:#10B981;transition:0.2s;"></div></div>
+              ${QA_ITEMS.map((q, i) => `
+                <label class="flex-row" style="gap:8px;align-items:flex-start;padding:6px 8px;border-radius:9px;background:${state.qaChecks[i]?'#ECFDF5':'#F8FAFC'};cursor:pointer;">
+                  <input type="checkbox" ${state.qaChecks[i]?'checked':''} onchange="state.qaChecks[${i}]=this.checked;saveState();render();" style="margin-top:2px;flex-shrink:0;" />
+                  <span style="color:${state.qaChecks[i]?'#065F46':'var(--ink)'};">${i+1}. ${q}</span>
+                </label>
+              `).join('')}
+            </div>`]
+        ];
+        return `
+          <div class="page-pad">
+            ${seg}
+            <div class="card flex-col" style="gap:8px;background:linear-gradient(135deg,#EFF6FF,#F0FDF4);border:1.5px solid #93C5FD;">
+              <div class="t-base fw-900">🤖 개발 · AI 협업 마스터 규격서 (v5.1)</div>
+              <div class="t-xs c-sub fw-700">다른 AI나 개발자가 그대로 읽고 똑같은 퀄리티로 확장할 수 있는 8개 섹션 실전 지침서예요.</div>
+              <button type="button" class="btn btn-primary" onclick="copyText(DEV_GUIDE_MD)">📋 전체 마스터 지침서 복사 (Markdown)</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="copyText(PROMPT_NEW_APP)">📱 새 앱 프롬프트</button>
+                <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="copyText(PROMPT_NEW_CONCEPT)">💡 새 개념 프롬프트</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="toggleAllDevGuide(true)">📂 모두 펼치기</button>
+                <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="toggleAllDevGuide(false)">📁 모두 접기</button>
+              </div>
+            </div>
+            ${sections.map(([k, title, html]) => {
+              const open = !!state.devGuideOpen[k];
+              return `
+                <div class="card" style="padding:0;overflow:hidden;">
+                  <button type="button" onclick="state.devGuideOpen['${k}']=!state.devGuideOpen['${k}'];render();" style="width:100%;border:none;background:#fff;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-family:inherit;text-align:left;">
+                    <span class="t-sm fw-900">${title}</span>
+                    <span class="t-xs fw-900 c-toss shrink-0">${open?'접기 ▲':'펼치기 ▼'}</span>
+                  </button>
+                  ${open ? `<div style="padding:11px 14px 14px;border-top:1px solid var(--border);line-height:1.5;" class="t-xs fw-700 c-sub">${html}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      let mUrl = '';
+      try { mUrl = `${location.href.split('#')[0]}#mission=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(state.childDraft)))))}`; } catch (e) {}
+      return `
+        <div class="page-pad">
+          ${seg}
+          ${state.parsedReport ? `
+            <div class="card" style="border:2px solid #10B981;background:#ECFDF5;">
+              <div class="t-xs fw-900 c-green">📩 부모님 완료 성적표 분석</div>
+              <div class="t-lg fw-900" style="margin:4px 0;">${state.parsedReport.appName} 완료!</div>
+              <div class="t-sm fw-700">소요 시간: ${state.parsedReport.sec}초 · 목표 일치: ${state.parsedReport.matched}/${state.parsedReport.total} (${state.parsedReport.date})</div>
+              <div class="t-xs fw-800 c-toss" style="margin-top:6px;">💡 자녀 코칭: ${state.parsedReport.matched===state.parsedReport.total?'완벽하게 해내셨어요! 아낌없이 칭찬해 주세요 👏':'다르게 선택한 부분을 곁에서 한 번만 더 같이 눌러보시면 완벽해요!'}</div>
+            </div>
+          ` : ''}
+
+          <div class="card flex-col" style="gap:9px;">
+            <div class="t-base fw-900">💌 부모님께 미션 보내기</div>
+            <select class="input-box" onchange="state.childDraft.appId=this.value;render();">
+              ${APPS.map(a => `<option value="${a.id}" ${state.childDraft.appId===a.id?'selected':''}>${a.icon} ${a.name}</option>`).join('')}
+            </select>
+            <input class="input-box" value="${state.childDraft.msg}" oninput="state.childDraft.msg=this.value" placeholder="응원 메시지" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button type="button" class="btn btn-primary" onclick="copyText('💌 [안심연습장 미션] ${state.childDraft.msg} 👉 ${mUrl}')">📋 카톡 링크 복사</button>
+              <button type="button" class="btn btn-outline" onclick="state.receivedMission={...state.childDraft}; switchTab('apps'); showToast('👀 부모님 수신 화면 미리보기!','ok');">👀 미리보기</button>
+            </div>
+          </div>
+
+          <div class="card flex-col" style="gap:8px;">
+            <div class="t-base fw-900">🔍 부모님 인증 링크(#report=) 붙여넣기 확인</div>
+            <input id="rep-paste" class="input-box" placeholder="카톡으로 받은 성적표 링크를 붙여넣으세요" />
+            <button type="button" class="btn btn-dark btn-sm" onclick="parsePastedReport()">📊 성적표 분석하기</button>
+          </div>
+
+          <div class="card flex-col" style="gap:6px;">
+            <div class="flex-row" style="justify-content:space-between;">
+              <div class="t-base fw-900">📊 이 기기 최근 연습 기록 (${state.reports.length}건)</div>
+              <button type="button" class="btn btn-soft btn-sm" style="color:#E11D48;" onclick="openResetConfirm()">🗑️ 초기화</button>
+            </div>
+            ${state.reports.length ? state.reports.slice(0, 6).map(r => `<div class="flex-row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span class="t-xs fw-800">${r.appName} (${r.date})</span><span class="t-xs fw-900 c-green">${r.sec}초 · ${r.matched}/${r.total}</span></div>`).join('') : '<div class="t-xs c-muted">아직 기록이 없어요.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function parsePastedReport() {
+      try {
+        const v = (document.getElementById('rep-paste')?.value || '').trim();
+        const idx = v.indexOf('#report=');
+        if (idx === -1) { showToast('#report= 가 포함된 링크를 붙여넣어 주세요!', 'warn'); return; }
+        const raw = v.slice(idx + 8).split(/\s/)[0];
+        state.parsedReport = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(raw)))));
+        showToast('📊 성적표를 불러왔어요!', 'ok');
+        render();
+      } catch (e) { showToast('링크 형식이 올바르지 않아요.', 'warn'); }
+    }
+
+    function parseHash() {
+      try {
+        const h = location.hash || '';
+        if (h.startsWith('#mission=')) {
+          state.receivedMission = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(9))))));
+          state.tab = 'apps';
+        } else if (h.startsWith('#report=')) {
+          state.parsedReport = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(8))))));
+          state.tab = 'child';
+        }
+      } catch (e) {}
+    }
+
+    window.onload = function () {
+      loadState();
+      parseHash();
+      render();
+    };
+  </script>
+</body>
+</html>
