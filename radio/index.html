@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="라디오">
 
-<title>Live English Radio — SWP</title>
-<meta name="description" content="영어 뉴스·재즈·팝 라이브 라디오. 즐겨찾기, 수면 타이머, 볼륨, 커스텀 채널까지.">
+<title>Live Radio 라디오 — SWP</title>
+<meta name="description" content="한국 라디오와 영어 뉴스·재즈·팝 라이브 라디오. 즐겨찾기, 수면 타이머, 볼륨, 커스텀 채널까지.">
 <text y=%22.9em%22 font-size=%2290%22>📻</text></svg>">
 <style>
   :root{--bg:#fcfdfe;--surface:#fff;--text:#334155;--muted:#7c8aa0;--border:#e2e8f0;--accent:#0284c7;--accent-soft:#e0f2fe;--chip:#f0f7ff;--stop:#ef4444}
@@ -75,7 +75,7 @@
 <body>
 <div class="app">
   <header>
-    <div><h1>Live English</h1><p>Radio 라디오</p></div>
+    <div><h1>Live Radio</h1><p>한국 · English 라디오</p></div>
     <div class="icon">📻</div>
   </header>
 
@@ -122,7 +122,25 @@
 <div class="toast" id="toast"></div>
 
 <script>
+  const kbs = code => async () => {
+    const r = await fetch(`https://cfpwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/${code}`);
+    const d = await r.json();
+    const item = (d.channel_item || []).find(i => i.media_type === "radio");
+    if (!item) throw new Error("no kbs stream");
+    return item.service_url;
+  };
   const BUILTIN = [
+    { id:"kbs1r", genre:"🇰🇷 한국 라디오", name:"KBS 1라디오", country:"한국 · 뉴스·시사 97.3", resolve:kbs(21), hls:true, icon:"KBS1" },
+    { id:"kbs2r", genre:"🇰🇷 한국 라디오", name:"KBS 해피FM", country:"한국 · 2라디오 106.1", resolve:kbs(22), hls:true, icon:"해피" },
+    { id:"kbs1fm", genre:"🇰🇷 한국 라디오", name:"KBS 클래식FM", country:"한국 · 1FM 93.1", resolve:kbs(24), hls:true, icon:"클래식" },
+    { id:"kbs2fm", genre:"🇰🇷 한국 라디오", name:"KBS 쿨FM", country:"한국 · 2FM 89.1", resolve:kbs(25), hls:true, icon:"쿨FM" },
+    { id:"cbs981", genre:"🇰🇷 한국 라디오", name:"CBS 표준FM", country:"한국 · 98.1", url:"https://m-aac.cbs.co.kr/mweb_cbs981/_definst_/cbs981.stream/playlist.m3u8", hls:true, icon:"CBS" },
+    { id:"cbs939", genre:"🇰🇷 한국 라디오", name:"CBS 음악FM", country:"한국 · 93.9", url:"https://m-aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8", hls:true, icon:"CBS음악" },
+    { id:"ytn", genre:"🇰🇷 한국 라디오", name:"YTN 라디오", country:"한국 · 뉴스 94.5", url:"https://radiolive.ytn.co.kr/radio/_definst_/20211118_fmlive/playlist.m3u8", hls:true, icon:"YTN" },
+    { id:"tbsfm", genre:"🇰🇷 한국 라디오", name:"TBS FM", country:"서울 · 95.1 교통·시사", url:"https://cdnfm.tbs.seoul.kr/tbs/_definst_/tbs_fm_web_360.smil/chunklist.m3u8", hls:true, icon:"TBS" },
+    { id:"tbsefm", genre:"🇰🇷 한국 라디오", name:"TBS eFM", country:"서울 · 101.3 영어", url:"https://cdnefm.tbs.seoul.kr/tbs/_definst_/tbs_efm_web_360.smil/chunklist.m3u8", hls:true, icon:"eFM" },
+    { id:"ebsfm", genre:"🇰🇷 한국 라디오", name:"EBS FM", country:"한국 · 교육 104.5", url:"https://ebsonair.ebs.co.kr/fmradiofamilypc/familypc1m/playlist.m3u8", hls:true, icon:"EBS" },
+    { id:"gugak", genre:"🇰🇷 한국 라디오", name:"국악방송", country:"한국 · 국악 99.1", url:"https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8", hls:true, icon:"국악" },
     { id:"bbc", genre:"📰 News & Talk", name:"BBC World Service", country:"UK · Global", url:"https://stream.live.vc.bbcmedia.co.uk/bbc_world_service", icon:"NEWS" },
     { id:"wnyc", genre:"📰 News & Talk", name:"WNYC FM", country:"US · New York", url:"https://fm939.wnyc.org/wnycfm.aac", icon:"NYC" },
     { id:"monocle", genre:"📰 News & Talk", name:"Monocle 24", country:"UK · Culture", url:"https://radio.monocle.com/live", icon:"MONO" },
@@ -242,11 +260,39 @@
     $("#elapsed").textContent = "▶ " + (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(ss).padStart(2, "0") + " 청취 중";
   }
 
+  let hls = null, hlsLibPromise = null;
+  function loadHlsLib(){
+    if (window.Hls) return Promise.resolve();
+    if (!hlsLibPromise) hlsLibPromise = new Promise((res, rej) => {
+      const sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js";
+      sc.onload = res; sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+    return hlsLibPromise;
+  }
+  function detachHls(){ if (hls) { hls.destroy(); hls = null; } }
+  async function attachStream(s){
+    const url = s.resolve ? await s.resolve() : s.url;
+    detachHls();
+    const isHls = s.hls || /\.m3u8($|\?)/.test(url);
+    if (isHls && !audio.canPlayType("application/vnd.apple.mpegurl")) {
+      await loadHlsLib();
+      if (!window.Hls || !Hls.isSupported()) throw new Error("hls unsupported");
+      hls = new Hls({ maxBufferLength: 30 });
+      hls.loadSource(url);
+      hls.attachMedia(audio);
+      hls.on(Hls.Events.ERROR, (e, data) => { if (data.fatal) onStreamError(s); });
+    } else {
+      audio.src = url;
+    }
+    await audio.play();
+  }
+
   function playStation(s){
     currentId = s.id; retries = 0;
-    audio.src = s.url;
     $("#elapsed").textContent = "연결 중…";
-    audio.play().catch(() => onStreamError(s));
+    attachStream(s).catch(() => onStreamError(s));
     recent = [s.id, ...recent.filter(id => id !== s.id)].slice(0, 8);
     localStorage.setItem("radio-recent", JSON.stringify(recent));
     if ("mediaSession" in navigator) {
@@ -263,13 +309,14 @@
     if (retries < 2) {
       retries++;
       $("#elapsed").textContent = `연결 재시도 중… (${retries}/2)`;
-      setTimeout(() => { if (currentId === s.id) { audio.src = s.url; audio.play().catch(() => onStreamError(s)); } }, 1500);
+      setTimeout(() => { if (currentId === s.id) attachStream(s).catch(() => onStreamError(s)); }, 1500);
     } else {
       toast("스트리밍 연결에 실패했어요. 다른 채널을 시도해보세요.");
       stopRadio();
     }
   }
   audio.addEventListener("error", () => {
+    if (hls) return; // hls.js가 자체 오류 처리
     const s = stations().find(x => x.id === currentId);
     if (s && audio.src) onStreamError(s);
   });
@@ -293,6 +340,7 @@
     }
   }
   function stopRadio(){
+    detachHls();
     audio.pause(); audio.removeAttribute("src"); audio.load();
     currentId = null; startedAt = null;
     clearInterval(elapsedTimer); clearTimeout(sleepTimer);
