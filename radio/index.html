@@ -13,8 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="라디오">
 
 <title>Live Radio 라디오 — SWP</title>
-<meta name="description" content="한국 라디오와 영어 뉴스·재즈·팝 라이브 라디오. 즐겨찾기, 수면 타이머, 볼륨, 커스텀 채널까지.">
-<text y=%22.9em%22 font-size=%2290%22>📻</text></svg>">
+<meta name="description" content="한국 라디오와 영어 라이브 라디오, 주제별 팟캐스트까지. 즐겨찾기, 수면 타이머, 볼륨, 커스텀 채널.">
 <style>
   :root{--bg:#fcfdfe;--surface:#fff;--text:#334155;--muted:#7c8aa0;--border:#e2e8f0;--accent:#0284c7;--accent-soft:#e0f2fe;--chip:#f0f7ff;--stop:#ef4444}
   html[data-theme="dark"]{--bg:#0b1120;--surface:#131c30;--text:#e8edf6;--muted:#93a3bb;--border:#22304c;--accent:#38bdf8;--accent-soft:#12314a;--chip:#1a2740}
@@ -70,14 +69,28 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
   footer{padding:0 20px;color:var(--muted);font-size:12px;line-height:1.7}
   a{color:var(--accent)}
+  .tabs{display:flex;gap:8px;padding:16px 20px 0}
+  .tab{flex:1;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:14px;padding:12px;font-size:15px;font-weight:800;cursor:pointer}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ep-meta{font-size:12px;color:var(--muted);margin-top:3px}
+  .back-btn{border:0;background:var(--chip);color:var(--accent);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;margin:16px 0 4px}
+  .seek-row{display:none;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .seek-row.show{display:flex}
+  .seek-row input[type=range]{flex:1;accent-color:var(--accent)}
+  .seek-row select{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 8px;font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div><h1>Live Radio</h1><p>한국 · English 라디오</p></div>
+    <div><h1>Live Radio</h1><p>라디오 · 팟캐스트</p></div>
     <div class="icon">📻</div>
   </header>
+
+  <div class="tabs">
+    <button class="tab active" id="tabRadio">📻 라디오</button>
+    <button class="tab" id="tabPodcast">🎙️ 팟캐스트</button>
+  </div>
 
   <div class="tools">
     <label class="search"><span>🔍</span><input id="q" type="search" placeholder="채널 검색" autocomplete="off"></label>
@@ -90,6 +103,7 @@
   </div>
 
   <main id="list"></main>
+  <main id="podcast" style="display:none"></main>
   <footer>
     단축키: <b>Space</b> 재생/일시정지 · <b>↑↓</b> 볼륨<br>
     SWP · <a href="../">← 목록으로</a>
@@ -106,6 +120,18 @@
     </div>
     <button class="ctrl" id="playBtn" title="재생/일시정지">⏸</button>
     <button class="ctrl stop" id="stopBtn" title="정지">⏹</button>
+  </div>
+  <div class="seek-row" id="seekRow">
+    <span id="seekCur">0:00</span>
+    <input type="range" id="seek" min="0" max="1000" value="0">
+    <span id="seekDur">0:00</span>
+    <select id="speed" title="재생 속도">
+      <option value="0.8">0.8×</option>
+      <option value="1" selected>1×</option>
+      <option value="1.25">1.25×</option>
+      <option value="1.5">1.5×</option>
+      <option value="2">2×</option>
+    </select>
   </div>
   <div class="bar-tools">
     <span>🔊</span>
@@ -151,6 +177,27 @@
     { id:"80s", genre:"🎸 Pop & Rock", name:"181.fm - Awesome 80s", country:"US · 80s Pop", url:"https://listen.181fm.com/181-awesome80s_128k.mp3", icon:"80s" },
     { id:"eagle", genre:"🎸 Pop & Rock", name:"181.fm - The Eagle", country:"US · Classic Rock", url:"https://listen.181fm.com/181-eagle_128k.mp3", icon:"EAGL" }
   ];
+
+  const PODCASTS = [
+    { id:"pod-kyungje", topic:"🇰🇷 경제·시사", name:"친절한 경제", desc:"SBS · 매일 경제 뉴스 쉽게", feed:"https://news.sbs.co.kr/news/VoicePodcast.do?prog_id=1000000005", icon:"경제" },
+    { id:"pod-science-kr", topic:"🇰🇷 교양·과학", name:"과학하고 앉아있네", desc:"과학 뉴스·토크", feed:"https://anchor.fm/s/de2f3e54/podcast/rss", icon:"과학" },
+    { id:"pod-sebasi", topic:"🇰🇷 교양·과학", name:"세바시", desc:"세상을 바꾸는 시간 15분 강연", feed:"https://anchor.fm/s/e09cb02c/podcast/rss", icon:"세바시" },
+    { id:"pod-kbs-history", topic:"🇰🇷 교양·과학", name:"KBS 역사를 찾아서", desc:"KBS 다큐멘터리 역사", feed:"https://api.kbs.co.kr/mediafactory/v1/podcast/rss/R2010-0090-history", icon:"역사" },
+    { id:"pod-kbs-literature", topic:"🇰🇷 교양·과학", name:"KBS 라디오 문학관", desc:"소설 낭독·문학", feed:"https://api.kbs.co.kr/mediafactory/v1/podcast/rss/R2016-0124-library", icon:"문학" },
+    { id:"pod-bimil", topic:"🇰🇷 예능·토크", name:"송은이 김숙의 비밀보장", desc:"예능 토크", feed:"https://anchor.fm/s/a354e144/podcast/rss", icon:"비밀" },
+    { id:"pod-beten", topic:"🇰🇷 예능·토크", name:"배성재의 텐", desc:"SBS 파워FM 다시듣기", feed:"https://wizard2.sbs.co.kr/w3/podcast/V2000009300.xml", icon:"배텐" },
+    { id:"pod-powerfm", topic:"🇰🇷 예능·토크", name:"김영철의 파워FM", desc:"SBS 아침 라디오 다시듣기", feed:"https://wizard2.sbs.co.kr/w3/podcast/V2000009984.xml", icon:"파워FM" },
+    { id:"pod-freakonomics", topic:"🌍 경제·비즈니스", name:"Freakonomics Radio", desc:"English · 경제학으로 세상 보기", feed:"https://feeds.simplecast.com/Y8lFbOT4", icon:"FREAK" },
+    { id:"pod-howibuilt", topic:"🌍 경제·비즈니스", name:"How I Built This", desc:"English · 창업 스토리", feed:"https://feeds.megaphone.fm/VMP2035168248", icon:"BUILT" },
+    { id:"pod-sciencevs", topic:"🔬 과학·역사", name:"Science Vs", desc:"English · 과학으로 팩트체크", feed:"https://feeds.megaphone.fm/sciencevs", icon:"SCI" },
+    { id:"pod-radiolab", topic:"🔬 과학·역사", name:"Radiolab", desc:"English · 과학 스토리텔링", feed:"https://feeds.simplecast.com/EmVW7VGp", icon:"LAB" },
+    { id:"pod-hiddenbrain", topic:"🔬 과학·역사", name:"Hidden Brain", desc:"English · 심리·행동과학", feed:"https://feeds.simplecast.com/kwWc0lhf", icon:"BRAIN" },
+    { id:"pod-sysk", topic:"🔬 과학·역사", name:"Stuff You Should Know", desc:"English · 교양 백과", feed:"https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/a91018a4-ea4f-4130-bf55-ae270180c327/44710ecc-10bb-48d1-93c7-ae270180c33e/podcast.rss", icon:"SYSK" },
+    { id:"pod-resthistory", topic:"🔬 과학·역사", name:"The Rest Is History", desc:"English · 역사 토크", feed:"https://feeds.megaphone.fm/GLT4787413333", icon:"HIST" },
+    { id:"pod-huberman", topic:"🔬 과학·역사", name:"Huberman Lab", desc:"English · 건강·신경과학", feed:"https://feeds.megaphone.fm/hubermanlab", icon:"HUBER" },
+    { id:"pod-6min", topic:"🗣️ 영어학습", name:"6 Minute English", desc:"BBC · 6분 영어 학습", feed:"https://podcasts.files.bbci.co.uk/p02pc9tn.rss", icon:"6MIN" },
+    { id:"pod-allears", topic:"🗣️ 영어학습", name:"All Ears English", desc:"English · 회화·표현", feed:"https://feeds.megaphone.fm/allearsenglish", icon:"EARS" }
+  ];
   const $ = s => document.querySelector(s);
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   let custom = load("radio-custom", []);
@@ -178,7 +225,9 @@
   // 오디오
   const audio = new Audio();
   audio.preload = "none";
-  let currentId = null, startedAt = null, elapsedTimer = null, sleepTimer = null, retries = 0;
+  let currentId = null, currentItem = null, startedAt = null, elapsedTimer = null, sleepTimer = null, retries = 0;
+  let mode = "radio", activeTopic = "전체", openShow = null;
+  const feedCache = {};
   audio.volume = load("radio-vol", 0.8);
   $("#vol").value = Math.round(audio.volume * 100);
   $("#vol").oninput = e => {
@@ -187,6 +236,13 @@
   };
 
   function renderChips(){
+    if (mode === "podcast") {
+      const topics = ["전체", ...new Set(PODCASTS.map(x => x.topic))];
+      $("#chips").innerHTML = topics.map(g =>
+        `<button class="chip ${g === activeTopic ? "active" : ""}" data-g="${g}">${g}</button>`).join("");
+      document.querySelectorAll(".chip").forEach(b => b.onclick = () => { activeTopic = b.dataset.g; openShow = null; render(); });
+      return;
+    }
     const genres = ["전체", "⭐ 즐겨찾기", "🕐 최근", ...new Set(stations().map(s => s.genre))];
     $("#chips").innerHTML = genres.map(g =>
       `<button class="chip ${g === activeGenre ? "active" : ""}" data-g="${g}">${g}</button>`).join("");
@@ -207,6 +263,7 @@
   }
 
   function render(){
+    if (mode === "podcast") { renderPodcast(); return; }
     renderChips();
     let list = stations();
     if (activeGenre === "⭐ 즐겨찾기") list = list.filter(s => favs.has(s.id));
@@ -244,16 +301,17 @@
   }
 
   function updateBar(){
-    const s = stations().find(x => x.id === currentId);
+    const s = currentItem;
     $("#bar").classList.toggle("show", !!s);
     if (!s) return;
-    $("#barGenre").textContent = s.genre.replace(/^\S+\s/, "").toUpperCase();
+    $("#barGenre").textContent = (s.genre || s.topic || "").replace(/^\S+\s/, "").toUpperCase();
     $("#barTitle").textContent = s.name;
     $("#barThumb").textContent = s.icon || "RAD";
     $("#playBtn").textContent = audio.paused ? "▶" : "⏸";
   }
 
   function tickElapsed(){
+    if (currentItem && currentItem.podcast) return;
     if (!startedAt) { $("#elapsed").textContent = ""; return; }
     const sec = Math.floor((Date.now() - startedAt) / 1000);
     const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), ss = sec % 60;
@@ -290,13 +348,14 @@
   }
 
   function playStation(s){
-    currentId = s.id; retries = 0;
+    currentId = s.id; currentItem = s; retries = 0;
+    audio.playbackRate = 1; $("#seekRow").classList.remove("show");
     $("#elapsed").textContent = "연결 중…";
     attachStream(s).catch(() => onStreamError(s));
     recent = [s.id, ...recent.filter(id => id !== s.id)].slice(0, 8);
     localStorage.setItem("radio-recent", JSON.stringify(recent));
     if ("mediaSession" in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: s.name, artist: s.genre, album: "Live English Radio" });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: s.name, artist: s.genre, album: "Live Radio" });
       navigator.mediaSession.setActionHandler("play", () => audio.play());
       navigator.mediaSession.setActionHandler("pause", () => audio.pause());
       navigator.mediaSession.setActionHandler("stop", () => stopRadio());
@@ -317,8 +376,7 @@
   }
   audio.addEventListener("error", () => {
     if (hls) return; // hls.js가 자체 오류 처리
-    const s = stations().find(x => x.id === currentId);
-    if (s && audio.src) onStreamError(s);
+    if (currentItem && audio.src) onStreamError(currentItem);
   });
   audio.addEventListener("playing", () => {
     if (!startedAt) startedAt = Date.now();
@@ -329,6 +387,10 @@
   audio.addEventListener("waiting", () => { $("#elapsed").textContent = "버퍼링 중…"; });
 
   function togglePlay(id){
+    if (currentItem && currentItem.podcast && currentId === id) {
+      audio.paused ? audio.play().catch(() => onStreamError(currentItem)) : audio.pause();
+      updateBar(); render(); return;
+    }
     const s = stations().find(x => x.id === id);
     if (!s) return;
     if (currentId === id) {
@@ -342,7 +404,7 @@
   function stopRadio(){
     detachHls();
     audio.pause(); audio.removeAttribute("src"); audio.load();
-    currentId = null; startedAt = null;
+    currentId = null; currentItem = null; startedAt = null; $("#seekRow").classList.remove("show");
     clearInterval(elapsedTimer); clearTimeout(sleepTimer);
     $("#sleep").value = "0";
     updateBar(); render();
@@ -381,6 +443,141 @@
     if (e.key === "ArrowUp") { e.preventDefault(); $("#vol").value = Math.min(100, Number($("#vol").value) + 10); $("#vol").dispatchEvent(new Event("input")); }
     if (e.key === "ArrowDown") { e.preventDefault(); $("#vol").value = Math.max(0, Number($("#vol").value) - 10); $("#vol").dispatchEvent(new Event("input")); }
   });
+
+  // 팟캐스트
+  const esc = t => String(t || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function fmtDur(d){
+    if (!d) return "";
+    let sec = /^\d+$/.test(d.trim()) ? Number(d) : d.split(":").reduce((a, v) => a * 60 + Number(v || 0), 0);
+    if (!sec) return "";
+    const h = Math.floor(sec / 3600), m = Math.round(sec % 3600 / 60);
+    return h ? `${h}시간 ${m}분` : `${m}분`;
+  }
+  function fmtClock(sec){
+    if (!isFinite(sec)) return "0:00";
+    sec = Math.floor(sec);
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), ss = sec % 60;
+    return (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
+  }
+  async function loadEpisodes(show){
+    if (feedCache[show.id]) return feedCache[show.id];
+    const r = await fetch(show.feed);
+    if (!r.ok) throw new Error("feed " + r.status);
+    const doc = new DOMParser().parseFromString(await r.text(), "text/xml");
+    const eps = [...doc.querySelectorAll("item")].map(it => {
+      const enc = it.querySelector("enclosure");
+      let url = enc ? enc.getAttribute("url") : "";
+      if (url.startsWith("http://")) url = "https://" + url.slice(7);
+      const durEl = [...it.getElementsByTagName("*")].find(e => e.localName === "duration");
+      return {
+        title: it.querySelector("title")?.textContent?.trim() || "(제목 없음)",
+        date: it.querySelector("pubDate")?.textContent || "",
+        duration: durEl ? durEl.textContent.trim() : "",
+        url
+      };
+    }).filter(e => e.url).slice(0, 30);
+    feedCache[show.id] = eps;
+    return eps;
+  }
+  function renderPodcast(){
+    renderChips();
+    const box = $("#podcast");
+    if (openShow) {
+      const show = openShow;
+      box.innerHTML = `<button class="back-btn" id="podBack">← 팟캐스트 목록</button>
+        <span class="genre">${esc(show.topic.toUpperCase())}</span>
+        <div class="card"><div class="thumb">${esc(show.icon)}</div>
+        <div class="info"><b>${esc(show.name)}</b><span>${esc(show.desc)}</span></div></div>
+        <div id="epList"><div class="empty">에피소드 불러오는 중…</div></div>`;
+      $("#podBack").onclick = () => { openShow = null; render(); };
+      loadEpisodes(show).then(eps => {
+        if (openShow !== show) return;
+        $("#epList").innerHTML = eps.length ? eps.map((e, i) => {
+          const playing = currentId === show.id + ":" + i && !audio.paused;
+          const d = e.date ? new Date(e.date) : null;
+          const dateStr = d && !isNaN(d) ? `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}` : "";
+          return `<div class="card ${playing ? "playing" : ""}" data-ep="${i}">
+            <div class="info"><b style="white-space:normal">${esc(e.title)}</b>
+            <div class="ep-meta">${dateStr}${e.duration ? " · " + fmtDur(e.duration) : ""}</div></div>
+            <div class="play">${playing ? '<div class="wave"><i></i><i></i><i></i><i></i><i></i></div>' : "▶"}</div>
+          </div>`;
+        }).join("") : `<div class="empty">에피소드가 없어요.</div>`;
+        document.querySelectorAll("[data-ep]").forEach(c => c.onclick = () => playEpisode(show, eps, Number(c.dataset.ep)));
+      }).catch(() => {
+        if (openShow === show) $("#epList").innerHTML = `<div class="empty">피드를 불러오지 못했어요. 잠시 후 다시 시도해보세요.</div>`;
+      });
+      return;
+    }
+    let list = PODCASTS;
+    if (activeTopic !== "전체") list = list.filter(x => x.topic === activeTopic);
+    const q = query.trim().toLowerCase();
+    if (q) list = list.filter(x => (x.name + " " + x.desc + " " + x.topic).toLowerCase().includes(q));
+    if (!list.length) { box.innerHTML = `<div class="empty">팟캐스트가 없어요.</div>`; return; }
+    const groups = {};
+    list.forEach(x => (groups[x.topic] = groups[x.topic] || []).push(x));
+    box.innerHTML = Object.entries(groups).map(([g, items]) =>
+      `<span class="genre">${esc(g.toUpperCase())}</span>` + items.map(x => `
+      <div class="card" data-show="${x.id}">
+        <div class="thumb">${esc(x.icon)}</div>
+        <div class="info"><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></div>
+        <div class="play">›</div>
+      </div>`).join("")).join("");
+    document.querySelectorAll("[data-show]").forEach(c => c.onclick = () => {
+      openShow = PODCASTS.find(x => x.id === c.dataset.show);
+      render(); window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  function playEpisode(show, eps, idx){
+    const ep = eps[idx];
+    const id = show.id + ":" + idx;
+    if (currentId === id) { togglePlay(id); return; }
+    const item = { id, name: ep.title, genre: show.name, topic: show.topic, icon: show.icon, url: ep.url, podcast: true, show, eps, idx };
+    currentId = id; currentItem = item; retries = 0; startedAt = null;
+    $("#elapsed").textContent = "연결 중…";
+    $("#seekRow").classList.add("show");
+    audio.playbackRate = Number($("#speed").value);
+    attachStream(item).catch(() => onStreamError(item));
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: ep.title, artist: show.name, album: "Podcast" });
+      navigator.mediaSession.setActionHandler("play", () => audio.play());
+      navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+      navigator.mediaSession.setActionHandler("stop", () => stopRadio());
+      try {
+        navigator.mediaSession.setActionHandler("seekbackward", () => { audio.currentTime = Math.max(0, audio.currentTime - 15); });
+        navigator.mediaSession.setActionHandler("seekforward", () => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 30); });
+      } catch {}
+    }
+    updateBar(); render();
+  }
+  audio.addEventListener("timeupdate", () => {
+    if (!currentItem || !currentItem.podcast) return;
+    $("#seekCur").textContent = fmtClock(audio.currentTime);
+    $("#seekDur").textContent = fmtClock(audio.duration);
+    if (audio.duration) $("#seek").value = Math.round(audio.currentTime / audio.duration * 1000);
+    $("#elapsed").textContent = "🎙️ " + fmtClock(audio.currentTime) + " / " + fmtClock(audio.duration);
+  });
+  audio.addEventListener("ended", () => {
+    if (currentItem && currentItem.podcast && currentItem.idx + 1 < currentItem.eps.length) {
+      playEpisode(currentItem.show, currentItem.eps, currentItem.idx + 1);
+    } else if (currentItem && currentItem.podcast) stopRadio();
+  });
+  $("#seek").addEventListener("input", e => {
+    if (audio.duration) audio.currentTime = Number(e.target.value) / 1000 * audio.duration;
+  });
+  $("#speed").onchange = e => { audio.playbackRate = Number(e.target.value); };
+
+  function setMode(m){
+    mode = m;
+    $("#tabRadio").classList.toggle("active", m === "radio");
+    $("#tabPodcast").classList.toggle("active", m === "podcast");
+    $("#list").style.display = m === "radio" ? "" : "none";
+    $("#podcast").style.display = m === "podcast" ? "" : "none";
+    $("#addBtn").style.display = m === "radio" ? "" : "none";
+    $("#q").placeholder = m === "radio" ? "채널 검색" : "팟캐스트 검색";
+    render();
+  }
+  $("#tabRadio").onclick = () => setMode("radio");
+  $("#tabPodcast").onclick = () => setMode("podcast");
 
   render();
 </script>
