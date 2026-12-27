@@ -141,7 +141,7 @@
       flex-direction: column;
     }
 
-    /* Bottom 5-Tab Bar (60px, hidden in sim mode) */
+    /* Bottom Tab Bar (hidden in sim mode) */
     #bottom-nav {
       min-height: 68px;
       flex-shrink: 0;
@@ -369,12 +369,13 @@
     <!-- 3. MAIN SCROLLABLE / SIMULATOR CONTENT -->
     <main id="main-content"></main>
 
-    <!-- 4. BOTTOM 5-TAB NAV (Hidden in Sim Mode) -->
+    <!-- 4. BOTTOM NAV: 홈/앱 연습/쉬운 설명/알아둘 것/해보기 (+자녀용 관리, Hidden in Sim Mode) -->
     <nav id="bottom-nav" aria-label="하단 메뉴">
-      <button type="button" class="nav-btn" data-tab="apps" onclick="switchTab('apps')"><span class="ico">🏠</span><span>앱 연습</span></button>
+      <button type="button" class="nav-btn" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>홈</span></button>
+      <button type="button" class="nav-btn" data-tab="apps" onclick="switchTab('apps')"><span class="ico">📱</span><span>앱 연습</span></button>
       <button type="button" class="nav-btn" data-tab="concepts" onclick="switchTab('concepts')"><span class="ico">💡</span><span>쉬운 설명</span></button>
-      <button type="button" class="nav-btn" data-tab="basics" onclick="switchTab('basics')"><span class="ico">🧩</span><span>꼭 알아둘 것</span></button>
-      <button type="button" class="nav-btn" data-tab="quests" onclick="switchTab('quests')"><span class="ico">🌟</span><span>실제로 해보기</span></button>
+      <button type="button" class="nav-btn" data-tab="basics" onclick="switchTab('basics')"><span class="ico">🧩</span><span>알아둘 것</span></button>
+      <button type="button" class="nav-btn" data-tab="quests" onclick="switchTab('quests')"><span class="ico">🌟</span><span>해보기</span></button>
       <button type="button" class="nav-btn" id="nav-child" data-tab="child" style="display:none;" onclick="switchTab('child')"><span class="ico">🛠️</span><span>자녀용 관리</span></button>
     </nav>
 
@@ -389,14 +390,13 @@
        ========================================================================= */
     const STORE_KEY = 'ansim_pro_stable_v1';
     const state = {
-      tab: 'apps',
+      tab: 'home',
       inSim: false,
       appId: 'kiosk',
       appCat: 'all',
       conceptCat: 'all',
       mode: 'tutorial',
       font: 'md',
-      voiceOn: true,
       coachCollapsed: false,
       beginnerMode: true,
       linkedAccount: null,
@@ -419,7 +419,6 @@
       simHistory: [],
       _simSnap: null,
       _simBack: false,
-      lastCoach: ''
     };
 
     function loadState() {
@@ -428,7 +427,6 @@
         if (raw) {
           const d = JSON.parse(raw);
           if (d.font) state.font = d.font;
-          if (typeof d.voiceOn === 'boolean') state.voiceOn = d.voiceOn;
           if (Array.isArray(d.doneBasics)) state.doneBasics = d.doneBasics;
           if (typeof d.beginnerMode === 'boolean') state.beginnerMode = d.beginnerMode;
           if (d.doneApps) state.doneApps = d.doneApps;
@@ -444,7 +442,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORE_KEY, JSON.stringify({
-          font: state.font, voiceOn: state.voiceOn, beginnerMode: state.beginnerMode,
+          font: state.font, beginnerMode: state.beginnerMode,
           doneApps: state.doneApps, doneConcepts: state.doneConcepts,
           doneBasics: state.doneBasics, questStamps: state.questStamps,
           reports: state.reports.slice(0, 30), qaChecks: state.qaChecks
@@ -453,7 +451,7 @@
     }
 
     /* =========================================================================
-       2. SAFE UTILS (TOAST, TTS, CLIPBOARD, KOREAN NUMBER)
+       2. SAFE UTILS (TOAST, CLIPBOARD, KOREAN NUMBER)
        ========================================================================= */
     let toastTimer = null;
     function showToast(msg, type = 'default') {
@@ -465,27 +463,6 @@
       if (!sticky) toastTimer = setTimeout(() => { if (box) box.innerHTML = ''; }, 4500);
     }
 
-    function speak(text) {
-      state.lastCoach = text;
-      if (!state.voiceOn) return;
-      try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'ko-KR';
-          u.rate = 0.85;
-          window.speechSynthesis.speak(u);
-        }
-      } catch (e) {}
-    }
-    function stopSpeak() {
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
-    }
-
-    function replayCoach() {
-      const t = state.lastCoach || getCoachHint();
-      const was = state.voiceOn; state.voiceOn = true; speak(t); state.voiceOn = was;
-    }
     function copyText(text) {
       try {
         const ta = document.createElement('textarea');
@@ -792,12 +769,12 @@
         id: 'aiphoto', cat: 'ai', name: 'AI 사진 질문', icon: '📸', bg: '#FDF4FF',
         desc: '약 봉투 · 병원 진단서 · 영문 영양제 찍어 묻기',
         analogy: '글씨 치기 귀찮을 때 카메라로 찍기만 하면 AI가 읽어줘요.',
-        flows: ['1. 대상 선택', '2. 카메라 촬영', '3. 추천 질문 클릭', '4. 큰 글씨·음성'],
+        flows: ['1. 대상 선택', '2. 카메라 촬영', '3. 추천 질문 클릭', '4. 큰 글씨 설명'],
         terms: [
-          { t: '사진으로 묻기', d: '작은 글씨 약 봉투나 영어 통을 찍으면 큰 글씨와 목소리로 쉽게 설명해 줘요.' }
+          { t: '사진으로 묻기', d: '작은 글씨 약 봉투나 영어 통을 찍으면 큰 글씨로 쉽게 설명해 줘요.' }
         ],
         qa: '의사 선생님 대신 써도 되나요? 이해를 돕는 용도로 쓰고, 약 조절은 꼭 의사·약사님과 상의하세요!',
-        model: ['약 봉투·진단서·영양제 중 하나 촬영', 'AI 답변 확인 및 소리 듣기 체험'],
+        model: ['약 봉투·진단서·영양제 중 하나 촬영', 'AI 답변을 큰 글씨로 확인'],
         androidLinks: [
           { name: 'Google Gemini', url: 'https://play.google.com/store/apps/details?id=com.google.android.apps.bard&hl=ko', badge: 'Google Play' },
           { name: 'ChatGPT', url: 'https://play.google.com/store/apps/details?id=com.openai.chatgpt&hl=ko', badge: 'Google Play' }
@@ -883,7 +860,6 @@
     function stopPickleTimer() { if (pickleTimer) { clearInterval(pickleTimer); pickleTimer = null; } }
 
     function switchTab(t) {
-      stopSpeak();
       stopPickleTimer();
       state.inSim = false;
       state.tab = t;
@@ -933,7 +909,7 @@
       showToast('처음부터 다시 시작해요. 천천히 하세요 🙂','ok');
     }
     function render() {
-      if (state.tab === 'child' && !state.admin) state.tab = 'apps';
+      if (state.tab === 'child' && !state.admin) state.tab = 'home';
       if (state.inSim) {
         const cur = simSnapshot();
         if (state._simSnap && cur !== state._simSnap && !state._simBack) {
@@ -950,7 +926,8 @@
         bindDragMap();
         return;
       }
-      if (state.tab === 'apps') main.innerHTML = renderAppsTab();
+      if (state.tab === 'home') main.innerHTML = renderHomeTab();
+      else if (state.tab === 'apps') main.innerHTML = renderAppsTab();
       else if (state.tab === 'concepts') main.innerHTML = renderConceptsTab();
       else if (state.tab === 'basics') main.innerHTML = renderBasicsTab();
       else if (state.tab === 'quests') main.innerHTML = renderQuestsTab();
@@ -971,10 +948,9 @@
     }
 
     /* =========================================================================
-       5. TAB 1: 🏠 APPS TAB & GUIDE SHEET
+       5. HOME TAB, APPS TAB & GUIDE SHEET
        ========================================================================= */
-    function renderAppsTab() {
-      const list = state.appCat === 'all' ? APPS : APPS.filter(a => a.cat === state.appCat);
+    function renderHomeTab() {
       const doneCnt = Object.keys(state.doneApps).length;
       const recId = ['kiosk','kakaot','baemin','toss','korail'].find(id => !state.doneApps[id]) || 'kiosk';
       const rec = APPS.find(a => a.id === recId);
@@ -985,6 +961,41 @@
             <div class="t-xl fw-900" style="line-height:1.35;margin:6px 0;">여기는 연습하는 곳이에요</div>
             <div class="t-base fw-800" style="line-height:1.6;">실제 돈이 나가지 않아요.<br/>잘못 눌러도 괜찮아요. 천천히 눌러보세요.</div>
           </div>
+
+          <div class="card">
+            <div class="t-lg fw-900" style="margin-bottom:8px;">🙋 여기서 뭐할 수 있나요?</div>
+            <div class="t-base fw-700" style="line-height:1.65;">
+              카페에서 음료 주문하기, 택시 부르기, 가족에게 돈 보내기처럼<br/>
+              <b>실제로 하기 전에 미리 눌러보는 연습</b>을 할 수 있어요.
+            </div>
+            <div class="flex-col" style="gap:8px;margin-top:12px;">
+              <div class="t-base fw-800" style="background:#FFF7ED;border-radius:12px;padding:11px 13px;line-height:1.55;">☕ <b>생활 연습</b> — 카페 키오스크 주문, 택시·대리 부르기, 주차장 찾기, 배달 포장 주문</div>
+              <div class="t-base fw-800" style="background:#EFF6FF;border-radius:12px;padding:11px 13px;line-height:1.55;">💸 <b>돈 연습</b> — 토스로 돈 보내기, 집값 보기, 용달·집수리 맡기기</div>
+              <div class="t-base fw-800" style="background:#FFF1F2;border-radius:12px;padding:11px 13px;line-height:1.55;">🚄 <b>여행 연습</b> — 기차표·항공권·숙소·렌트카 예약해 보기</div>
+              <div class="t-base fw-800" style="background:#ECFDF5;border-radius:12px;padding:11px 13px;line-height:1.55;">✨ <b>AI·번역 연습</b> — AI에게 물어보기, 사진 찍어 묻기, 외국어 번역하기</div>
+            </div>
+            <div class="t-sm c-sub fw-700" style="margin-top:11px;line-height:1.6;">연습은 모두 ${APPS.length}가지예요. 지금까지 ${doneCnt}가지 해보셨어요.</div>
+          </div>
+
+          <div class="card" style="background:#ECFDF5;border:2px solid #10B981;">
+            <div class="t-lg fw-900" style="margin-bottom:8px;">💚 안심하셔도 돼요</div>
+            <div class="t-base fw-800" style="line-height:1.7;">
+              ✅ 실제 돈이 나가지 않아요<br/>
+              ✅ 진짜 택시나 전화가 오지 않아요<br/>
+              ✅ 잘못 눌러도 [이전으로] 돌아갈 수 있어요<br/>
+              ✅ 몇 번이고 처음부터 다시 할 수 있어요
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="t-lg fw-900" style="margin-bottom:8px;">👉 이렇게 시작하세요</div>
+            <div class="t-base fw-800" style="line-height:1.7;">
+              <b>1.</b> 아래 [오늘 하나만 해보기]를 누르세요.<br/>
+              <b>2.</b> 초록색으로 반짝이는 버튼을 따라 누르세요.<br/>
+              <b>3.</b> 끝까지 가면 완료예요. 다른 연습은 아래 [앱 연습]에서 골라요.
+            </div>
+          </div>
+
           <div class="card" style="border:2px solid #EA580C;background:#FFF7ED;">
             <div class="t-sm fw-900" style="color:#C2410C;">⭐ 오늘 하나만 해보기</div>
             <div class="t-lg fw-900" style="margin:6px 0;line-height:1.35;">오늘은 ${rec.icon} ${rec.name}부터 해볼까요?</div>
@@ -1000,6 +1011,37 @@
             </div>
           ` : ''}
 
+          <div class="t-lg fw-900" style="padding:0 2px;">다른 곳도 둘러보기</div>
+          <button type="button" class="card" style="text-align:left;cursor:pointer;font-family:inherit;" onclick="switchTab('apps')">
+            <div class="t-base fw-900">📱 앱 연습</div>
+            <div class="t-sm c-sub fw-700" style="margin-top:3px;line-height:1.55;">연습 ${APPS.length}가지를 골라서 눌러봐요.</div>
+          </button>
+          <button type="button" class="card" style="text-align:left;cursor:pointer;font-family:inherit;" onclick="switchTab('concepts')">
+            <div class="t-base fw-900">💡 쉬운 설명</div>
+            <div class="t-sm c-sub fw-700" style="margin-top:3px;line-height:1.55;">AI나 와이파이 같은 어려운 말을 쉽게 풀어줘요.</div>
+          </button>
+          <button type="button" class="card" style="text-align:left;cursor:pointer;font-family:inherit;" onclick="switchTab('basics')">
+            <div class="t-base fw-900">🧩 꼭 알아둘 것</div>
+            <div class="t-sm c-sub fw-700" style="margin-top:3px;line-height:1.55;">인증번호 입력, 사기 문자 구별처럼 꼭 필요한 것만 연습해요.</div>
+          </button>
+          <button type="button" class="card" style="text-align:left;cursor:pointer;font-family:inherit;" onclick="switchTab('quests')">
+            <div class="t-base fw-900">🌟 실제로 해보기</div>
+            <div class="t-sm c-sub fw-700" style="margin-top:3px;line-height:1.55;">연습이 익숙해지면 진짜로 해볼 일을 골라줘요.</div>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderAppsTab() {
+      const list = state.appCat === 'all' ? APPS : APPS.filter(a => a.cat === state.appCat);
+      const doneCnt = Object.keys(state.doneApps).length;
+      return `
+        <div class="page-pad">
+          <div class="card">
+            <div class="t-lg fw-900">📱 앱 연습</div>
+            <div class="t-sm c-sub fw-700" style="margin-top:3px;line-height:1.55;">해보고 싶은 연습을 눌러보세요. 실제 돈은 나가지 않아요.</div>
+          </div>
+
           <div class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:${state.beginnerMode?'#FFFBEB':'#FFFFFF'};border-color:${state.beginnerMode?'#FCD34D':'var(--border)'};">
             <div class="min-w-0">
               <div class="t-sm fw-900">🔰 처음 쓰는 상태 (계좌·카드 미연결)</div>
@@ -1012,7 +1054,7 @@
           </div>
 
           <div class="flex-row" style="justify-content:space-between;padding:0 2px;">
-            <div class="t-lg fw-900">다른 연습 보기</div>
+            <div class="t-lg fw-900">연습 고르기</div>
             <span class="t-xs fw-900 c-green" style="background:#ECFDF5;padding:4px 9px;border-radius:99px;">완료 ${doneCnt}/${APPS.length}</span>
           </div>
 
@@ -1057,7 +1099,6 @@
           <div class="sheet-body">
             <div class="flex-row" style="justify-content:space-between;background:#F8FAFC;padding:11px;border-radius:13px;border:1px solid var(--border);gap:8px;">
               <div class="t-sm fw-800" style="flex:1;">💡 ${app.analogy}</div>
-              <button type="button" class="btn btn-soft btn-sm" style="background:#EFF6FF;color:#3182F6;" onclick="speak('${app.name}. ${app.analogy}. ${app.qa}')">🔊 듣기</button>
             </div>
             <div>
               <div class="t-sm fw-900" style="margin-bottom:6px;">📍 4단계 한눈에 흐름도</div>
@@ -1183,7 +1224,6 @@
        ========================================================================= */
     function startSim(appId, mode) {
       closeOverlay();
-      stopSpeak();
       stopPickleTimer();
       state.inSim = true;
       state.appId = appId;
@@ -1193,12 +1233,9 @@
       state.simHistory = []; state._simSnap = null; state._simBack = false;
       initSimState(appId);
       render();
-      const app = APPS.find(a => a.id === appId);
-      if (app) speak(`${app.name} 연습을 시작합니다.`);
     }
 
     function exitSim() {
-      stopSpeak();
       stopPickleTimer();
       state.inSim = false;
       render();
@@ -1256,11 +1293,9 @@
           </button>
           <button type="button" class="sim-ctrl-btn" onclick="openInstallSheet('${app.id}')">📲 앱 설치</button>
           <button type="button" class="sim-ctrl-btn" onclick="cycleFont()">가 글자 크기</button>
-          <button type="button" class="sim-ctrl-btn ${state.voiceOn?'active':''}" onclick="state.voiceOn=!state.voiceOn; if(!state.voiceOn) stopSpeak(); saveState(); render();">${state.voiceOn?'🔊 소리 켜짐':'🔇 소리 꺼짐'}</button>
         </div>
         <div class="coach-bar ${state.coachCollapsed?'collapsed':''}">
           <div class="coach-text">💡 ${getCoachHint()}</div>
-          <button type="button" class="btn btn-soft btn-sm shrink-0" onclick="replayCoach()">🔊 다시 듣기</button>
           <button type="button" class="btn btn-soft btn-sm shrink-0" onclick="state.coachCollapsed=!state.coachCollapsed; render();">${state.coachCollapsed?'펼치기':'접기'}</button>
         </div>
         <div class="sim-nav-bar">
@@ -1670,11 +1705,11 @@
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${[['덜 짜게 해주세요','塩を少なめにしてください','시오 오스쿠나메니'],['화장실 어디예요?','トイレはどこですか？','토이레와 도코데스카?']].map(([k,j,p]) => `<button type="button" class="chip" onclick="state.sim.textRes={j:'${j}',p:'${p}'};render();">${k}</button>`).join('')}
             </div>
-            ${s.textRes ? `<div class="card" style="background:#ECFDF5;"><div class="t-lg fw-900">${s.textRes.j}</div><div class="t-sm fw-800 c-green" style="margin-top:4px;">발음: ${s.textRes.p}</div><button type="button" class="btn btn-green btn-sm" style="margin-top:7px;" onclick="speak('${s.textRes.p}')">🔊 듣기</button></div>` : '<div class="t-sm c-sub fw-700">위 문장을 눌러 번역해 보세요!</div>'}
+            ${s.textRes ? `<div class="card" style="background:#ECFDF5;"><div class="t-lg fw-900">${s.textRes.j}</div><div class="t-sm fw-800 c-green" style="margin-top:4px;">발음: ${s.textRes.p}</div></div>` : '<div class="t-sm c-sub fw-700">위 문장을 눌러 번역해 보세요!</div>'}
           ` : s.tab === 'voice' ? `
             <div class="card" style="min-height:100px;background:#F8FAFC;">${s.voiceLogs.length ? s.voiceLogs.map(x => `<div class="t-xs fw-800" style="margin-bottom:6px;">${x}</div>`).join('') : '<div class="t-sm c-muted" style="text-align:center;padding:20px 0;">아래 마이크를 눌러 통역해 보세요</div>'}</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-              <button type="button" class="btn btn-green" onclick="state.sim.voiceLogs.push('나: 이거 주세요 → これください');speak('코레 쿠다사이');render();">🎙️ 나 (한국어)</button>
+              <button type="button" class="btn btn-green" onclick="state.sim.voiceLogs.push('나: 이거 주세요 → これください');render();">🎙️ 나 (한국어)</button>
               <button type="button" class="btn btn-primary" onclick="state.sim.voiceLogs.push('점원: はい！ → 네, 알겠습니다!');render();">🎙️ 점원 (일본어)</button>
             </div>
           ` : `
@@ -1835,7 +1870,7 @@
           <div class="card" style="background:#1E293B;color:#fff;text-align:center;padding:20px;">
             <div style="font-size:36px;">📷</div>
             <div class="t-base fw-900" style="margin:6px 0;">[ ${s.target} ] 촬영 준비</div>
-            <button type="button" class="btn btn-primary ${hl(!s.asked)}" style="background:#9333EA;" onclick="state.sim.asked=true;speak('${ans[s.target]}');render();">📸 찰칵! AI에게 물어보기</button>
+            <button type="button" class="btn btn-primary ${hl(!s.asked)}" style="background:#9333EA;" onclick="state.sim.asked=true;render();">📸 찰칵! AI에게 물어보기</button>
           </div>
           ${s.asked ? `<div class="card" style="background:#FDF4FF;border:2px solid #C084FC;"><div class="t-sm fw-900" style="color:#6B21A8;">✨ AI 큰 글씨 정리</div><div class="t-base fw-800" style="margin-top:6px;">${ans[s.target]}</div></div>` : ''}
           <div class="warn-card">⚠️ AI 답은 틀릴 수 있어요. 약을 바꾸거나 끊을 때는 의사·약사와 확인하세요. 신분증·계좌번호가 보이는 사진은 올리지 마세요.</div>
@@ -1872,7 +1907,6 @@
 
       let repUrl = '';
       try { repUrl = `${location.href.split('#')[0]}#report=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(rep)))))}`; } catch (e) {}
-      speak(`축하합니다! ${app.name} 연습을 완료했습니다.`);
 
       const nextApp = APPS[(APPS.findIndex(a => a.id === app.id) + 1) % APPS.length];
       const didList = rows.map(r => r[2]).filter(Boolean);
@@ -1880,7 +1914,7 @@
         <div class="sheet">
           <div class="sheet-head">
             <div><div class="t-sm fw-900 c-green">🎉 정말 잘하셨어요!</div><div class="t-lg fw-900">${app.icon} ${app.name} 연습 완료</div></div>
-            <button type="button" class="btn btn-soft btn-sm" onclick="closeOverlay(); exitSim();">홈으로</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeOverlay(); state.tab='home'; exitSim();">홈으로</button>
           </div>
           <div class="sheet-body">
             <div class="card" style="background:#ECFDF5;border:2px solid #10B981;">
@@ -1982,7 +2016,6 @@
             <div class="t-xs fw-800 c-green" style="background:#ECFDF5;padding:9px;border-radius:10px;">📌 한 줄 정리: ${p.summary}</div>
           </div>
           <div class="sheet-foot">
-            <button type="button" class="btn btn-soft" style="width:auto;" onclick="speak('${p.title}. ${p.summary}')">🔊 듣기</button>
             <button type="button" class="btn btn-green" onclick="if(!state.doneConcepts.includes('${p.id}')){state.doneConcepts.push('${p.id}');saveState();} closeOverlay(); showToast('💮 이해했어요 완료!','ok'); render();">💮 이해했어요</button>
           </div>
         </div>
@@ -2078,7 +2111,7 @@
       '처음 쓰는 상태(beginnerMode) ON 시 1원 인증 / 16자리 카드 스캔이 정상 연동되는가?',
       '완료 화면에 [목표 vs 내 선택 비교], [모범 정답], [상장 PNG], [#report= 복사]가 모두 작동하는가?',
       '앱 미리 알기 · 시뮬레이터 상단(📲) · 완료 화면 3곳의 Play 스토어 링크가 새 창으로 열리는가?',
-      '화면 이동·나가기 시 setInterval 타이머(예: 피클 AI)와 speechSynthesis 음성이 즉시 정리되는가?',
+      '화면 이동·나가기 시 setInterval 타이머(예: 피클 AI)가 화면 이동 시 즉시 정리되는가?',
       'position: fixed 없이 모든 모달·바텀시트·토스트가 #app-shell 내부에 깔끔히 표시되는가?',
       'window.alert / confirm / prompt가 코드 전체에서 단 한 번도 사용되지 않았는가?',
       '외부 CDN(폰트·스크립트) 호출 없이 오프라인·프리뷰 환경에서 즉시 렌더링되는가?',
@@ -2102,14 +2135,14 @@
 ## 2. 서비스가 반드시 지켜야 할 6대 핵심 기둥 (Must-Have Pillars)
 1. **100% 자유 샌드박스**: 미션과 다른 버튼(예: 포장 대신 매장, 일반 대신 블루)을 눌러도 절대 막지 않고 끝까지 진행 → 완료 후 [연습 목표 vs 내 선택] 비교 + [모범 정답 보기] + [다시 도전].
 2. **처음 쓰는 상태(beginnerMode) 온보딩**: 계좌·카드 미연결 상태일 때 송금·결제 시 \`1원 계좌 인증(입금자명 4자리)\` 또는 \`16자리 카드 등록(가상 카메라 스캔)\` 바텀시트 선행.
-3. **듀얼 모드**: \`📘 따라하기\`(반짝이는 초록 링 \`.hl\` + 음성 코치) vs \`🎯 혼자 해보기\`(힌트 OFF 실전 타이머).
-4. **시니어 접근성**: 3단계 글자 크기(\`md/lg/xl\`), 터치 영역 46~52px 이상, Web Speech API(\`ko-KR\`, \`rate: 0.95\`) 음성 안내.
+3. **듀얼 모드**: \`📘 따라하기\`(반짝이는 초록 링 \`.hl\` + 글자 코치) vs \`🎯 혼자 해보기\`(힌트 OFF 실전 타이머).
+4. **시니어 접근성**: 3단계 글자 크기(\`md/lg/xl\`), 터치 영역 46~52px 이상, 큰 글자 코치 안내.
 5. **실전 연결**: 17개 전체 앱의 검증된 안드로이드 Google Play 링크를 ① 앱 미리 알기 ② 시뮬레이터 상단(📲) ③ 완료 화면 3곳에 배치.
 6. **가족 순환 루프**: 자녀 \`#mission=\` 링크 출제 → 부모님 연습 → Canvas 720×960 상장 PNG 저장 & \`#report=\` 카톡 성적표 공유.
 
 ## 3. 신규 앱 시뮬레이터 제작 필수 7요소 & 품질 기준 (Bad vs Good)
 1. **할 일 중심 제목 + 앱명** (예: \`카카오T 택시\`, 설명에 핵심 기능 명시)
-2. **앱 미리 알기 5요소**: 한 줄 비유(\`analogy\`), 4단계 흐름(\`flows\`), 헷갈리는 용어/옵션(\`terms\`), 안심 Q&A(\`qa\`), 음성 읽기(\`🔊 듣기\`)
+2. **앱 미리 알기 5요소**: 한 줄 비유(\`analogy\`), 4단계 흐름(\`flows\`), 헷갈리는 용어/옵션(\`terms\`), 안심 Q&A(\`qa\`)
 3. **실제 앱 브랜드 컬러 & 현실적 UI 디테일**: 단순 버튼 나열 금지! 드래그 지도·좌석도·번호판·바코드 스캔·SVG 실거래가 그래프·전화 안내 자막 등 실제 화면 요소 구현.
 4. **최소 4~6단계 자유 분기**: 죽은 버튼(Dead-end) 절대 금지.
 5. **연습 목표·비교 로직·모범 정답**: \`finishSim()\`에 비교 행 등록.
@@ -2120,7 +2153,7 @@
 - **Good (실전)**: 실제 앱 테마 컬러 + 드래그/키패드/스캔 등 인터랙션 + 어떤 옵션을 골라도 완주 후 비교 리포트 제공.
 
 ## 4. 쉬운 설명 · 기본기 · 실제로 해보기 제작 규격
-- **💡 쉬운 설명 도서관 필수 4요소**: ① 생활 질문형 제목 ② 초등학생도 아는 1문장 비유 ③ 움직이는 SVG/CSS 모션 + 사용자가 직접 누르는 인터랙티브 위젯(텍스트 나열 금지) ④ 한 줄 정리 + TTS.
+- **💡 쉬운 설명 도서관 필수 4요소**: ① 생활 질문형 제목 ② 초등학생도 아는 1문장 비유 ③ 움직이는 SVG/CSS 모션 + 사용자가 직접 누르는 인터랙티브 위젯(텍스트 나열 금지) ④ 한 줄 정리.
 - **🧩 디지털 기본기**: 특정 앱에 종속되지 않는 범용 UX(본인인증·약관·캡차·보안)의 2분 반복 훈련.
 - **🌟 실제로 해보기**: 일상 상황 미션 + 출발 전 체크리스트 3개 + 현장 안심 꿀팁 + 도장판/한 줄 소감/카톡 자랑.
 
@@ -2133,7 +2166,7 @@
 ## 6. 코드 아키텍처 & 확장 데이터 스키마
 - \`localStorage\` 키: \`ansim_pro_stable_v1\` / Hash 프로토콜: \`#mission=\`, \`#report=\` (UTF-8 Base64 JSON)
 - **새 앱 추가 5단계**: ① \`APPS\` 배열 등록 → ② \`initSimState(id)\` 초기값 → ③ \`simNewApp()\` 자유 샌드박스 작성 → ④ \`renderSimShell()\` map 등록 → ⑤ \`finishSim()\` 비교 행 추가.
-- **타이머/TTS 클린업**: 화면 이동(\`switchTab\`, \`exitSim\`) 시 모든 \`setInterval\`과 \`speechSynthesis.cancel()\` 즉시 정리.
+- **타이머 클린업**: 화면 이동(\`switchTab\`, \`exitSim\`) 시 모든 \`setInterval\` 즉시 정리.
 
 ## 7. 전체 17개 앱 검증 Play 스토어 링크 & 향후 확장 로드맵
 - 카페 키오스크: 메가MGC커피(co.kr.waldlust.megacoffee), 패스오더(com.paytalab.mkseo.passorder)
@@ -2167,7 +2200,7 @@ ${QA_ITEMS.map((q, i) => `- [ ] ${i + 1}. ${q}`).join('\n')}`;
 - 필수 포함 요소:
   1) 생활 질문형 제목 + 초등학생도 아는 1문장 비유
   2) 움직이는 SVG/CSS 모션그래픽 + 부모님이 직접 눌러보는 인터랙티브 위젯 (텍스트 나열 금지)
-  3) 한 줄 정리 + TTS 음성 읽기 연동`;
+  3) 한 줄 정리`;
 
     function toggleAllDevGuide(openAll) {
       ['s1','s2','s3','s4','s5','s6','s7','s8'].forEach(k => { state.devGuideOpen[k] = openAll; });
@@ -2220,14 +2253,14 @@ ${QA_ITEMS.map((q, i) => `- [ ] ${i + 1}. ${q}`).join('\n')}`;
             <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
               <li><b>100% 자유 샌드박스:</b> 미션과 다른 버튼을 눌러도 막지 않고 끝까지 진행 → 완료 후 비교 리포트 + 모범 정답 + 다시 도전.</li>
               <li><b>처음 쓰는 상태(beginnerMode):</b> 계좌·카드 미연결 시 1원 계좌 인증 / 16자리 카드 스캔 바텀시트 선행.</li>
-              <li><b>듀얼 모드:</b> <code>📘 따라하기</code>(반짝이는 초록 링 + 음성) vs <code>🎯 혼자 해보기</code>(실전 타이머).</li>
-              <li><b>시니어 접근성:</b> 3단계 글자 크기, 터치 46px+, TTS 음성 안내(<code>ko-KR</code>).</li>
+              <li><b>듀얼 모드:</b> <code>📘 따라하기</code>(반짝이는 초록 링 + 글자 안내) vs <code>🎯 혼자 해보기</code>(실전 타이머).</li>
+              <li><b>시니어 접근성:</b> 3단계 글자 크기, 터치 46px+, 큰 글자 안내.</li>
               <li><b>실전 연결:</b> 17개 검증 Play 스토어 링크를 미리알기·상단(📲)·완료화면 3곳 배치.</li>
               <li><b>가족 순환 루프:</b> <code>#mission=</code> 출제 → Canvas 720×960 상장 PNG & <code>#report=</code> 공유.</li>
             </ol>`],
           ['s3', '3. 📱 신규 앱 시뮬레이터 필수 7요소 & Bad vs Good', `
             <div class="flex-col" style="gap:8px;">
-              <div><b>필수 7요소:</b> ① 할 일 중심 제목 ② 앱 미리 알기 5요소(비유·4단계·용어·Q&A·음성) ③ 브랜드 컬러 & 현실적 UI ④ 최소 4~6단계 자유 분기 ⑤ 미션 비교·모범 정답 ⑥ beginnerMode 금융 훅 ⑦ 검증 Play 링크.</div>
+              <div><b>필수 7요소:</b> ① 할 일 중심 제목 ② 앱 미리 알기 5요소(비유·4단계·용어·Q&A) ③ 브랜드 컬러 & 현실적 UI ④ 최소 4~6단계 자유 분기 ⑤ 미션 비교·모범 정답 ⑥ beginnerMode 금융 훅 ⑦ 검증 Play 링크.</div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
                 <div style="background:#FFF1F2;padding:8px;border-radius:9px;color:#9F1239;"><b>❌ Bad (부실)</b><br/>흰 화면에 [다음]만 3번 / 비정답 클릭 시 막힘 / 용어 설명 없음</div>
                 <div style="background:#ECFDF5;padding:8px;border-radius:9px;color:#065F46;"><b>✅ Good (실전)</b><br/>드래그 지도·좌석도·스캔·그래프 구현 / 어떤 선택도 완주 후 비교</div>
@@ -2235,7 +2268,7 @@ ${QA_ITEMS.map((q, i) => `- [ ] ${i + 1}. ${q}`).join('\n')}`;
             </div>`],
           ['s4', '4. 💡 쉬운 설명 · 🧩 기본기 · 🌟 실제로 해보기 규격', `
             <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
-              <li><b>💡 쉬운 설명 도서관 4요소:</b> ① 생활 질문형 제목 ② 1문장 비유 ③ 움직이는 SVG/CSS 모션 + 직접 누르는 인터랙티브 위젯(텍스트 나열 금지) ④ 한 줄 정리 + TTS.</li>
+              <li><b>💡 쉬운 설명 도서관 4요소:</b> ① 생활 질문형 제목 ② 1문장 비유 ③ 움직이는 SVG/CSS 모션 + 직접 누르는 인터랙티브 위젯(텍스트 나열 금지) ④ 한 줄 정리.</li>
               <li><b>🧩 디지털 기본기:</b> 앱에 종속되지 않는 범용 UX(PASS·1원·이메일·약관·캡차·QR·스미싱) 2분 반복 훈련.</li>
               <li><b>🌟 실제로 해보기:</b> 일상 미션 + 출발 전 체크리스트 3개 + 안심 꿀팁 + 도장판/소감/카톡 자랑.</li>
             </ul>`],
@@ -2261,7 +2294,7 @@ ${QA_ITEMS.map((q, i) => `- [ ] ${i + 1}. ${q}`).join('\n')}`;
   qa: '안심 Q&A', model: ['모범 순서 1','모범 순서 2'],
   androidLinks: [{ name: '앱명', url: 'https://play.google.com/...', badge: 'Google Play' }]
 }</pre>
-              <div>• 화면 이탈 시 모든 <code>setInterval</code>과 <code>speechSynthesis.cancel()</code> 즉시 정리.</div>
+              <div>• 화면 이탈 시 모든 <code>setInterval</code> 즉시 정리.</div>
             </div>`],
           ['s7', '7. 📲 전체 17개 앱 검증 Play 링크 & 향후 로드맵', `
             <div class="flex-col" style="gap:6px;">
@@ -2346,7 +2379,7 @@ ${QA_ITEMS.map((q, i) => `- [ ] ${i + 1}. ${q}`).join('\n')}`;
             <input class="input-box" value="${state.childDraft.msg}" oninput="state.childDraft.msg=this.value" placeholder="응원 메시지" />
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
               <button type="button" class="btn btn-primary" onclick="copyText('💌 [안심연습장 연습] ${state.childDraft.msg} 👉 ${mUrl}')">📋 카톡 링크 복사</button>
-              <button type="button" class="btn btn-outline" onclick="state.receivedMission={...state.childDraft}; switchTab('apps'); showToast('👀 부모님 수신 화면 미리보기!','ok');">👀 미리보기</button>
+              <button type="button" class="btn btn-outline" onclick="state.receivedMission={...state.childDraft}; switchTab('home'); showToast('👀 부모님 수신 화면 미리보기!','ok');">👀 미리보기</button>
             </div>
           </div>
 
@@ -2384,7 +2417,7 @@ ${QA_ITEMS.map((q, i) => `- [ ] ${i + 1}. ${q}`).join('\n')}`;
         const h = location.hash || '';
         if (h.startsWith('#mission=')) {
           state.receivedMission = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(9))))));
-          state.tab = 'apps';
+          state.tab = 'home';
         } else if (h.startsWith('#report=')) {
           state.parsedReport = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(8))))));
           state.admin = true;
@@ -2404,7 +2437,7 @@ ${QA_ITEMS.map((q, i) => `- [ ] ${i + 1}. ${q}`).join('\n')}`;
         const startPress = () => { pressTimer = setTimeout(() => {
           state.admin = !state.admin;
           showToast(state.admin ? '자녀용 관리 탭을 열었어요.' : '자녀용 관리 탭을 숨겼어요.', 'ok');
-          if (!state.admin && state.tab === 'child') state.tab = 'apps';
+          if (!state.admin && state.tab === 'child') state.tab = 'home';
           render();
         }, 1200); };
         const endPress = () => { if (pressTimer) clearTimeout(pressTimer); };
