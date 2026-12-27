@@ -1,0 +1,15 @@
+{
+  "name": "안심연습장 — 부모님 디지털·AI 연습장",
+  "short_name": "안심연습장",
+  "description": "키오스크·택시·송금·배달을 안전하게 연습하는 부모님용 연습장",
+  "start_url": "/ansim/",
+  "scope": "/ansim/",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#064E3B",
+  "icons": [
+    { "src": "/ansim/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
