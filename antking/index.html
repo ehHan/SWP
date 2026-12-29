@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="개미왕전">
 
 <title>쪽방 개미왕전 — 2027년 1월 모의투자 대결</title>
-<meta name="description" content="베타테스트: 12/23 20:00 가격 보고 현금 포함 최대 6종목, 23:00까지 제출. 12/29 20:00 판정 (본 대회 1/4 제출·1/22 판정)">
+<meta name="description" content="본 대회: 2027-01-04 20:00 가격 보고 현금 포함 최대 6종목, 23:00까지 제출. 2027-01-22 20:00 판정, 상금 5만원 + 회비 종목 선택권">
 <meta property="og:title" content="👑 쪽방 개미왕전">
-<meta property="og:description" content="🧪 베타테스트 12/23 밤 11시까지 제출 · 12/29 판정 · 본 대회는 1/4 제출, 1/22 판정">
+<meta property="og:description" content="👑 본 대회 1/4 밤 11시까지 제출 · 1/22 판정 · 상금 5만원 + 회비 종목 선택권">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ehhan.kr/antking/">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -120,29 +120,30 @@ input[type=range]{height:36px}
 </style></head><body><div class="wrap">
 <header><div class="eyebrow">ZZOKBANG INVESTMENT LEAGUE</div>
 <h1>👑 쪽방 개미왕전</h1>
-<div class="sub">🧪 베타테스트 12/23~12/29 · 가상 자본 1,000만원 · 본 대회는 2027년 1월 (1/4 제출 · 1/22 판정)</div>
-<span class="badge">🧪 베타테스트 · 5명 제출 완료 · 12/29 20:00 판정</span>
-<div id="testBanner" style="display:none;margin-top:10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(255,201,77,.22),rgba(255,92,108,.18));border:1px solid rgba(255,201,77,.55);line-height:1.55;font-size:14px">🧪 <b>베타테스트 진행 중 (12/23~12/29)</b><br>제출 마감됐어요. <b>성근·혁준·의현·한빈·하동주 5명</b>이 참여했고, 기준가는 <b>12/23(수) 20:00</b> 가격, 판정은 <b>12/29(화) 20:00</b> 가격 기준이에요. 중간 매매 없이 순위만 지켜보면 돼요!</div>
+<div class="sub">👑 본 대회 · 2027년 1월 · 가상 자본 1,000만원 · 1/4 제출 · 1/22 판정</div>
+<span class="badge">👑 본 대회 제출 대기 · 6명 · 1/4(월) 20:00 가격 보고 23:00까지 제출</span>
+<div id="testBanner" style="margin-top:10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(255,201,77,.22),rgba(124,108,255,.18));border:1px solid rgba(255,201,77,.55);line-height:1.55;font-size:14px">👑 <b>본 대회 제출 대기 중</b><br><b>2027-01-04(월) 20:00</b> 가격을 보고 현금 포함 최대 6종목을 골라 <b>23:00까지 제출</b>하세요. 판정은 <b>2027-01-22(금) 20:00</b>, 상금은 <b>5만원 + 쪽방 회비 장기투자 종목 선택권</b>이에요.<br><span class="small">🧪 베타테스트(12/23~12/29) 최종: 🥇 성근 +3.90% · 🥈 하동주 +0.72% · 🥉 혁준 +0.53% · 4위 한빈 +0.31% · 5위 의현 −1.22%</span></div>
 <div class="cta"><button class="go" data-goto="pick">🎯 종목 고르러 가기</button><button class="how" data-goto="rules">📜 세줄 요약 보기</button></div>
 <p class="small" style="margin-top:8px">처음 왔으면 규칙 탭 세줄 요약 → 종목 고르기에서 골라 복사해 단톡방에 제출하면 끝!</p></header>
 <div class="prize" id="prizeBanner"></div>
 <nav class="tabs" id="tabs"></nav>
 <main id="panels"></main>
-<footer>🧪 베타테스트 12/23~12/29 · 가격은 매일 06:00·12:00·20:00 자동 갱신 · 참가자 5명 (성근·혁준·의현·한빈·하동주)<br>본 대회: 2027-01-04 제출 · 01-22 판정 · 쪽방 개미왕전 운영: 의현</footer>
+<footer>👑 본 대회 2027-01-04 제출 · 01-22 판정 · 가격은 대회 기간 매일 06:00·12:00·20:00 자동 갱신<br>참가자 6명 (준혁·경서·성근·동주·한빈·의현) · 쪽방 개미왕전 운영: 의현</footer>
 </div>
 <script>
-const CAPITAL=10000000,FINAL_DATE="2026-12-29"; /* 베타테스트 판정일. 본 대회는 2027-01-22 */
-/* 실제 제출 포트폴리오로 교체할 때 false로 바꾸면 이름 옆 예시 배지가 사라집니다. 빠진 참가자는 PARTICIPANTS에서 빼면 됩니다. */
+const CAPITAL=10000000,FINAL_DATE="2027-01-22"; /* 본 대회 판정일 */
+/* 본 대회 제출 전: 참가자는 제출 대기(holdings 비어 있음). 실제 제출로 교체하면 순위 계산 시작. 예시 데이터 아님. */
 const IS_SAMPLE=false;
 /*DATA:ASSETS:START*/const ASSETS={"005930":{"name":"삼성전자","type":"국내주식","currency":"KRW"},"035420":{"name":"NAVER","type":"국내주식","currency":"KRW"},"069500":{"name":"KODEX 200","type":"국내 ETF","currency":"KRW"},"QQQ":{"name":"Invesco QQQ","type":"해외 ETF","currency":"USD"},"BTC":{"name":"비트코인","type":"코인","currency":"USD"},"ETH":{"name":"이더리움","type":"코인","currency":"USD"},"GOLD":{"name":"금","type":"금 (국제 시세)","currency":"KRW"},"USD":{"name":"달러","type":"달러 (환율)","currency":"FX"},"CASH":{"name":"현금","type":"현금","currency":"CASH"},"NVDA":{"name":"엔비디아","type":"미국주식","currency":"USD"},"TSLA":{"name":"테슬라","type":"미국주식","currency":"USD"},"SOL":{"name":"솔라나 SOL","type":"코인","currency":"USD"},"MSTR":{"name":"마이크로스트래티지","type":"미국주식","currency":"USD"},"000660":{"name":"SK하이닉스","type":"국내주식","currency":"KRW"},"PLTR":{"name":"팔란티어","type":"미국주식","currency":"USD"},"META":{"name":"메타","type":"미국주식","currency":"USD"},"SPY":{"name":"SPDR S&P 500 (SPY)","type":"ETF","currency":"USD"}};
 /*DATA:ASSETS:END*/
 const PARTICIPANTS=[
-{name:"성근",emoji:"🐻",color:"#ffc94d",holdings:[{code:"NVDA",weight:100}]},
-{name:"혁준",emoji:"🦊",color:"#7c6cff",holdings:[{code:"NVDA",weight:20},{code:"TSLA",weight:20},{code:"SOL",weight:20},{code:"MSTR",weight:15},{code:"BTC",weight:15},{code:"000660",weight:10}]},
-{name:"의현",emoji:"👑",color:"#ff9f43",holdings:[{code:"TSLA",weight:30},{code:"PLTR",weight:25},{code:"META",weight:25},{code:"005930",weight:19},{code:"CASH",weight:1}]},
-{name:"한빈",emoji:"🦉",color:"#4d8dff",holdings:[{code:"CASH",weight:40},{code:"QQQ",weight:30},{code:"SPY",weight:30}]},
-{name:"하동주",emoji:"🐸",color:"#00c7be",holdings:[{code:"ETH",weight:51},{code:"CASH",weight:49}]}];
-/*DATA:PRICES:START*/const PRICES={"dates":["2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-11","2027-01-12"],"times":{"2026-12-21":"20:00","2026-12-22":"20:00","2026-12-23":"20:00","2026-12-24":"20:00","2026-12-25":"20:00","2026-12-26":"20:00","2026-12-27":"20:00","2026-12-28":"20:00","2026-12-29":"20:00"},"fx":{"2026-12-21":1333.43,"2026-12-22":1339.37,"2026-12-23":1338.73,"2026-12-24":1334.71,"2026-12-25":1333.8,"2026-12-26":1332.78,"2026-12-27":1332.78,"2026-12-28":1339.13,"2026-12-29":1330.48,"2027-01-04":1452,"2027-01-05":1448,"2027-01-06":1455,"2027-01-07":1461,"2027-01-08":1457,"2027-01-11":1449,"2027-01-12":1444},"close":{"005930":{"2026-12-21":186200,"2026-12-22":177600,"2026-12-23":182400,"2026-12-24":183800,"2026-12-25":183800,"2026-12-26":183800,"2026-12-27":183800,"2026-12-28":179100,"2026-12-29":180400,"2027-01-04":71500,"2027-01-05":72800,"2027-01-06":71900,"2027-01-07":74200,"2027-01-08":73600,"2027-01-11":75400,"2027-01-12":76100},"035420":{"2026-12-21":157300,"2026-12-22":155000,"2026-12-23":157300,"2027-01-04":218000,"2027-01-05":214500,"2027-01-06":221000,"2027-01-07":219500,"2027-01-08":226000,"2027-01-11":223500,"2027-01-12":231000},"069500":{"2026-12-21":82410,"2026-12-22":80160,"2026-12-23":80785,"2027-01-04":38250,"2027-01-05":38610,"2027-01-06":38420,"2027-01-07":39180,"2027-01-08":38940,"2027-01-11":39620,"2027-01-12":39980},"QQQ":{"2026-12-21":680.53,"2026-12-22":671,"2026-12-23":669.73,"2026-12-24":678.85,"2026-12-25":679.749,"2026-12-26":679.749,"2026-12-27":679.749,"2026-12-28":674.06,"2026-12-29":677.15,"2027-01-04":512.4,"2027-01-05":518.9,"2027-01-06":515.2,"2027-01-07":524.6,"2027-01-08":521.8,"2027-01-11":530.4,"2027-01-12":527.1},"BTC":{"2026-12-21":45844.9244,"2026-12-22":46118.6978,"2026-12-23":47745.2518,"2026-12-24":48805.3599,"2026-12-25":50955.1638,"2026-12-26":50083.2835,"2026-12-27":50384.1583,"2026-12-28":48502.3857,"2026-12-29":48890.6267,"2027-01-04":97400,"2027-01-05":99800,"2027-01-06":96200,"2027-01-07":101500,"2027-01-08":103200,"2027-01-11":100800,"2027-01-12":105600},"GOLD":{"2026-12-21":156932.7512,"2026-12-22":155315.105,"2026-12-23":155908.0261,"2027-01-04":128500,"2027-01-05":129200,"2027-01-06":128900,"2027-01-07":130400,"2027-01-08":131100,"2027-01-11":130600,"2027-01-12":132000},"ETH":{"2026-12-21":1516.39,"2026-12-22":1494.7326,"2026-12-23":1534.29,"2026-12-24":1584.6139,"2026-12-25":1626.9305,"2026-12-26":1597.4129,"2026-12-27":1610.9185,"2026-12-28":1544.2862,"2026-12-29":1565.6004,"2027-01-04":3410,"2027-01-05":3520,"2027-01-06":3380,"2027-01-07":3610,"2027-01-08":3540,"2027-01-11":3720,"2027-01-12":3890},"NVDA":{"2026-12-23":135.75,"2026-12-24":140.22,"2026-12-25":140.86,"2026-12-26":140.86,"2026-12-27":140.86,"2026-12-28":137.82,"2026-12-29":141.92},"TSLA":{"2026-12-23":391,"2026-12-24":396.01,"2026-12-25":392.14,"2026-12-26":392.14,"2026-12-27":392.14,"2026-12-28":384.77,"2026-12-29":384.61},"SOL":{"2026-12-23":59.534,"2026-12-24":61.0245,"2026-12-25":62.9405,"2026-12-26":61.0753,"2026-12-27":61.0378,"2026-12-28":58.9935,"2026-12-29":60.0911},"MSTR":{"2026-12-23":62.06,"2026-12-24":63.2225,"2026-12-25":64.98,"2026-12-26":64.98,"2026-12-27":64.98,"2026-12-28":62.97,"2026-12-29":63.01},"000660":{"2026-12-23":1187000,"2026-12-24":1174000,"2026-12-25":1174000,"2026-12-26":1174000,"2026-12-27":1174000,"2026-12-28":1119000,"2026-12-29":1156000},"PLTR":{"2026-12-23":204.8,"2026-12-24":207.51,"2026-12-25":207.41,"2026-12-26":207.41,"2026-12-27":207.41,"2026-12-28":204.7,"2026-12-29":206.2},"META":{"2026-12-23":732,"2026-12-24":731.78,"2026-12-25":736.25,"2026-12-26":736.25,"2026-12-27":736.25,"2026-12-28":727,"2026-12-29":726.05},"SPY":{"2026-12-23":729.48,"2026-12-24":736.16,"2026-12-25":739.841,"2026-12-26":739.841,"2026-12-27":739.841,"2026-12-28":736.3204,"2026-12-29":737.965}}};
+{name:"준혁",emoji:"🐺",color:"#7c6cff",holdings:[]},
+{name:"경서",emoji:"🐰",color:"#ff5c6c",holdings:[]},
+{name:"성근",emoji:"🐻",color:"#ffc94d",holdings:[]},
+{name:"동주",emoji:"🐸",color:"#00c7be",holdings:[]},
+{name:"한빈",emoji:"🦉",color:"#4d8dff",holdings:[]},
+{name:"의현",emoji:"👑",color:"#ff9f43",holdings:[]}];
+/*DATA:PRICES:START*/const PRICES={"dates": ["2026-12-29"], "times": {"2026-12-29": "20:00"}, "fx": {"2026-12-29": 1330.48}, "close": {"005930": {"2026-12-29": 180400}, "QQQ": {"2026-12-29": 677.15}, "BTC": {"2026-12-29": 48890.6267}, "ETH": {"2026-12-29": 1565.6004}, "NVDA": {"2026-12-29": 141.92}, "TSLA": {"2026-12-29": 384.61}, "SOL": {"2026-12-29": 60.0911}, "MSTR": {"2026-12-29": 63.01}, "000660": {"2026-12-29": 1156000}, "PLTR": {"2026-12-29": 206.2}, "META": {"2026-12-29": 726.05}, "SPY": {"2026-12-29": 737.965}}};
 /*DATA:PRICES:END*/
 /* 종목 고르기용 참고가. update-prices.mjs가 매 갱신마다 실제 시세로 교체한다 (live:1). 조회 실패 종목만 예시값 유지.
    보유 종목은 아래 PRICES 최신 가격으로 다시 덮어쓴다.
@@ -198,12 +199,13 @@ const PRICE_SNAPSHOT=[
 {id:"USD",name:"달러 (원/달러 환율)",cat:"금·달러·현금",src:SRC_FX,price:1330.48,unit:"원/$",chg:-0.3,live:1},{id:"CASH",name:"현금",cat:"금·달러·현금",src:"수익률 0% 고정",price:1,unit:"원",chg:0}];
 const SNAPSHOT_AT="2026-12-29 20:06 KST"; /* 참고가 기준 시각 (갱신 스크립트가 기록) */
 const TODAY_KST=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul"}).format(new Date());
-const BETA_START="2026-12-23",BETA_END="2026-12-29"; /* 베타테스트: 12/23 제출, 12/29 판정 */
-const IN_BETA=TODAY_KST<=BETA_END; /* 베타 종료 후 본 대회 시작(1/4) 전까지도 베타 결과 유지 */
-const BETA_DATES=PRICES.dates.filter(d=>d>=BETA_START&&d<=BETA_END);
-const DATES=(IN_BETA||TODAY_KST<"2027-01-04")?BETA_DATES:PRICES.dates.filter(d=>d>="2027-01-04");
-const BASE_DATE=DATES[0]||BETA_START;
-const LATEST=DATES[DATES.length-1]||BETA_START,PREV=DATES[Math.max(0,DATES.length-2)]||LATEST;
+const MAIN_START="2027-01-04",MAIN_END="2027-01-22"; /* 본 대회: 1/4 제출, 1/22 판정 */
+const REF_DATE="2026-12-29"; /* 제출 전 참고가 기준일 (베타 판정일 실제 가격) */
+const MAIN_DATES=PRICES.dates.filter(d=>d>=MAIN_START&&d<=MAIN_END);
+const DATES=MAIN_DATES.length?MAIN_DATES:[REF_DATE];
+const BASE_DATE=DATES[0];
+const LATEST=DATES[DATES.length-1],PREV=DATES[Math.max(0,DATES.length-2)]||LATEST;
+const WAITING=PARTICIPANTS.every(p=>!p.holdings.length); /* 전원 제출 대기 */
 const PREV_DATE=DATES.length>1?DATES[DATES.length-2]:null;
 /* 종목 고르기 참고가: 보유 종목은 PRICES 최신 실제 가격으로 동적 표시 (단위 변환 포함) */
 PRICE_SNAPSHOT.forEach(a=>{
@@ -218,7 +220,6 @@ PRICE_SNAPSHOT.forEach(a=>{
  if(now!=null){a.price=Math.round(now*10000)/10000;a.live=1;
   if(prev!=null&&prev>0)a.chg=Math.round((now/prev-1)*1000)/10;}
 });
-if(TODAY_KST<=BETA_END){const tb=document.getElementById("testBanner");if(tb)tb.style.display="block";}
 const SEG=["#7c6cff","#00c7be","#ffc94d","#ff5c6c","#4d8dff","#8a94a6"];
 function assetReturn(code,date){const a=ASSETS[code];if(!a||a.currency==="CASH")return 0;
  if(a.currency==="FX")return PRICES.fx[date]/PRICES.fx[BASE_DATE]-1;
@@ -244,16 +245,17 @@ const cls=r=>r>0.00005?"up":r<-0.00005?"down":"flat";
 const md=d=>{const p=d.split("-");return Number(p[1])+"/"+Number(p[2]);};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sampleBadge=()=>IS_SAMPLE?'<span class="sample-badge">예시</span>':"";
-const nameLabel=p=>`${p.emoji} ${p.name}${sampleBadge()}`;
+const nameLabel=p=>`${p.emoji} ${p.name}${sampleBadge()}${p.holdings.length?"":'<span class="sample-badge">제출 대기</span>'}`;
 
 const priceTime=d=>(PRICES.times&&PRICES.times[d])||"20:00";
 const basePriceLabel=()=>BASE_DATE==="2027-01-04"
- ?"2027-01-04 20:00 국내 · 24:00 해외/코인"
- :BASE_DATE===BETA_START
- ?"2026-12-23 20:00 국내 · 24:00 해외/코인"
+ ?"2027-01-04 20:00 국내(국내 ETF 15:30) · 24:00 미장·코인·금·달러"
+ :WAITING?"2027-01-04 20:00 국내(국내 ETF 15:30) · 24:00 미장·코인·금·달러 (예정)"
  :`${BASE_DATE} ${priceTime(BASE_DATE)}`;
 const latestPriceLabel=()=>`${LATEST} ${priceTime(LATEST)}`;
-const priceStampHTML=()=>`<div class="price-stamp">기준주가: <b>${basePriceLabel()}</b><br>최신 가격: <b>${latestPriceLabel()}</b> · 환율 ${PRICES.fx[LATEST].toLocaleString()}원/$${IS_SAMPLE?"<br>🧪 베타테스트 · 아직 예시 포트폴리오예요 (실제 제출 모이면 교체)":""}</div>`;
+const priceStampHTML=()=>WAITING
+ ?`<div class="price-stamp">👑 <b>본 대회 제출 대기</b> · 시작 기준가: <b>${basePriceLabel()}</b><br>참고가: <b>${SNAPSHOT_AT}</b> 실제 시세 · 환율 ${PRICES.fx[LATEST].toLocaleString()}원/$ · 아직 실제 제출이 없어 순위는 없어요</div>`
+ :`<div class="price-stamp">기준주가: <b>${basePriceLabel()}</b><br>최신 가격: <b>${latestPriceLabel()}</b> · 환율 ${PRICES.fx[LATEST].toLocaleString()}원/$</div>`;
 const shareRankButton=()=>`<button class="share-rank" type="button" data-share-rank>📸 순위 이미지 공유</button>`;
 const ranked=PARTICIPANTS.map(p=>({p,ret:portfolioReturn(p,LATEST),prevRet:portfolioReturn(p,PREV),
  prevRank:0})).sort((a,b)=>b.ret-a.ret);
@@ -262,14 +264,16 @@ ranked.forEach((r,i)=>{r.rank=i+1;r.prevRank=prevOrder.findIndex(x=>x.p===r.p)+1
 const MEDALS=["🥇","🥈","🥉","4","5","6"];
 function rankRows(){return ranked.map(r=>{const diff=r.prevRank-r.rank;
  const arrow=diff>0?'<span class="arrow up">▲'+diff+'</span>':diff<0?'<span class="arrow down">▼'+(-diff)+'</span>':'<span class="arrow flat">—</span>';
- const gap=r.rank===1?"선두":"1위와 "+((ranked[0].ret-r.ret)*100).toFixed(2)+"%p";
+ const gap=WAITING?"제출 대기":r.rank===1?"선두":"1위와 "+((ranked[0].ret-r.ret)*100).toFixed(2)+"%p";
  return `<div class="rank-row"><div class="medal">${MEDALS[r.rank-1]}</div>
- <div class="who"><b>${nameLabel(r.p)}</b> ${arrow}<div class="small">${fmtWon(CAPITAL*(1+r.ret))} · ${gap} · 전일 ${fmtPct(r.ret-r.prevRet)}</div></div>
- <div class="ret ${cls(r.ret)}" data-count="${(r.ret*100).toFixed(2)}">0.00%</div></div>`;}).join("");}
-function tickerHTML(){const items=Object.keys(ASSETS).filter(c=>c!=="CASH").map(c=>{const r=assetReturn(c,LATEST);
+ <div class="who"><b>${nameLabel(r.p)}</b> ${arrow}<div class="small">${WAITING?"1/4 23:00까지 제출":fmtWon(CAPITAL*(1+r.ret))+" · "+gap+" · 전일 "+fmtPct(r.ret-r.prevRet)}</div></div>
+ <div class="ret ${cls(r.ret)}" ${WAITING?"":`data-count="${(r.ret*100).toFixed(2)}"`}>${WAITING?"대기":"0.00%"}</div></div>`;}).join("");}
+function tickerHTML(){const items=WAITING
+ ?PRICE_SNAPSHOT.filter(a=>a.id!=="CASH"&&a.live).slice(0,24).map(a=>`<span>${a.name} <span class="${cls((a.chg||0)/100)}">${a.chg>0?"+":a.chg<0?"−":""}${Math.abs(a.chg||0).toFixed(1)}%</span></span>`).join("")
+ :Object.keys(ASSETS).filter(c=>c!=="CASH").map(c=>{const r=assetReturn(c,LATEST);
  return `<span>${ASSETS[c].name} <span class="${cls(r)}">${fmtPct(r)}</span></span>`;}).join("");
  return `<div class="ticker"><div class="ticker-track">${items}${items}</div></div>`;}
-const SUBMIT_AT=new Date("2026-12-23T23:00:00+09:00"),START_AT=new Date("2026-12-23T20:00:00+09:00"),FINAL_AT=new Date("2026-12-29T20:00:00+09:00"); /* 베타 일정. 본 대회: 2027-01-04 23:00 제출, 01-22 20:00 판정 */
+const SUBMIT_AT=new Date("2027-01-04T23:00:00+09:00"),START_AT=new Date("2027-01-04T20:00:00+09:00"),FINAL_AT=new Date("2027-01-22T20:00:00+09:00"); /* 본 대회 일정 */
 function remainText(target,now){const ms=target-now;if(ms<=0)return"마감";
  const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
  return d>0?`D-${d} · ${h}시간 ${m}분 남음`:h>0?`${h}시간 ${m}분 남음`:`${m}분 남음`;}
@@ -278,14 +282,16 @@ function ddayText(target,now){if(target-now<=0)return"종료";
  const d=Math.round((kst(target)-kst(now))/864e5);return d<=0?"D-DAY":"D-"+d;}
 function statusHTML(){const now=new Date();
  const pct=now<START_AT?0:now>=FINAL_AT?100:Math.min(100,Math.max(0,(now-START_AT)/(FINAL_AT-START_AT)*100));
- const phase=now<START_AT?"🧪 베타 시작 전 · 오늘 12/23 20:00 가격 보고 구성 시작":now<new Date("2026-12-24T00:00:00+09:00")?"🧪 베타 구성·제출 중 · 오늘 23:00 마감, 해외/코인 기준가 자정 확정":now<FINAL_AT?"🧪 베타 진행 중 · 12/29 20:00 판정":"🧪 베타 종료 · 12/29 판정 완료 (본 대회 1/4 제출)";
+ const phase=now<START_AT?"👑 본 대회 제출 대기 · 1/4 20:00 가격 보고 구성 시작":now<SUBMIT_AT?"👑 구성·제출 중 · 오늘 23:00 마감, 미장·코인·금·달러 기준가 자정 확정":now<FINAL_AT?"👑 본 대회 진행 중 · 1/22 20:00 판정":"🏆 본 대회 종료 · 1/22 판정 완료";
  return `<div class="status">
- <div class="stat"><div class="k">🧪 베타 판정까지</div><div class="v">${ddayText(FINAL_AT,now)}</div><div class="small">12/29(화) 20:00 가격 확정 · ${remainText(FINAL_AT,now)}<br>본 대회 판정은 1/22(금)</div></div>
- <div class="stat"><div class="k">🧪 베타 제출 마감</div><div class="v">${now<SUBMIT_AT?ddayText(SUBMIT_AT,now):"마감"}</div><div class="small">오늘 12/23 20:00~23:00 구성 · 23:00까지 제출 · ${remainText(SUBMIT_AT,now)}<br>본 대회 제출은 1/4(월)</div></div>
- <div class="stat"><div class="k">${IS_SAMPLE?"🧪 베타 가격 (예시 포트폴리오)":"기준주가 · 최신 가격"}</div><div class="v" style="font-size:16px;line-height:1.45">${latestPriceLabel()}</div><div class="small">기준주가: ${basePriceLabel()}<br>최신 가격: ${latestPriceLabel()} · 환율 ${PRICES.fx[LATEST].toLocaleString()}원/$${IS_SAMPLE?"<br>실제 제출 전이라 예시 계산이에요":""}</div></div>
+ <div class="stat"><div class="k">🏆 본 대회 판정까지</div><div class="v">${ddayText(FINAL_AT,now)}</div><div class="small">1/22(금) 20:00 가격 확정 · ${remainText(FINAL_AT,now)}</div></div>
+ <div class="stat"><div class="k">📮 제출 마감까지</div><div class="v">${now<SUBMIT_AT?ddayText(SUBMIT_AT,now):"마감"}</div><div class="small">1/4(월) 20:00~23:00 구성 · 23:00까지 제출 · ${remainText(SUBMIT_AT,now)}</div></div>
+ <div class="stat"><div class="k">${WAITING?"참고가 (실제 시세)":"기준주가 · 최신 가격"}</div><div class="v" style="font-size:16px;line-height:1.45">${WAITING?SNAPSHOT_AT:latestPriceLabel()}</div><div class="small">시작 기준가: ${basePriceLabel()}<br>환율 ${PRICES.fx[LATEST].toLocaleString()}원/$${WAITING?"<br>제출 전이라 순위는 아직 없어요":""}</div></div>
  <div class="stat"><div class="k">진행률</div><div class="v">${pct.toFixed(0)}%</div><div class="bar"><i style="width:${pct}%"></i></div><div class="small">${phase}</div></div></div>`;}
 function refreshStatus(){const el=document.getElementById("statusBox");if(el)el.innerHTML=statusHTML();}
-function highlights(){const mvp=[...ranked].sort((a,b)=>(b.ret-b.prevRet)-(a.ret-a.prevRet))[0],last=ranked[ranked.length-1];
+function betaRecordHTML(){return `<div class="card"><h2>🧪 베타테스트 최종 기록 (12/23~12/29)</h2>
+<div class="small" style="line-height:1.9">🥇 <b>성근 +3.90%</b> (NVDA 100%) · 🥈 하동주 +0.72% (ETH 51·현금 49) · 🥉 혁준 +0.53%<br>4위 한빈 +0.31% · 5위 의현 −1.22% · 경서 미참여<br>기준가 12/23 20:00 → 판정 12/29 20:00. 베타는 연습 경기였고 본 대회 상금과는 무관해요.</div></div>`;}
+function highlights(){if(WAITING)return betaRecordHTML();const mvp=[...ranked].sort((a,b)=>(b.ret-b.prevRet)-(a.ret-a.prevRet))[0],last=ranked[ranked.length-1];
  return `<div class="grid2">
  <div class="hl mvp"><div class="small">🔥 오늘의 MVP (전일 대비)</div><div class="big">${nameLabel(mvp.p)}</div>
  <div class="${cls(mvp.ret-mvp.prevRet)}" style="font-weight:900">${fmtPct(mvp.ret-mvp.prevRet)}</div><div class="small">현재 ${mvp.rank}위 · ${fmtPct(mvp.ret)}</div></div>
@@ -298,7 +304,9 @@ function donut(p){let acc=0;const r=46,c=2*Math.PI*r;
  const segs=holds.map((h,i)=>{const len=h.weight/100*c,off=-acc/100*c;acc+=h.weight;
  return `<circle cx="59" cy="59" r="${r}" fill="none" stroke="${SEG[i%6]}" stroke-width="17" stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${off}" transform="rotate(-90 59 59)"/>`;}).join("");
  return `<svg class="donut" viewBox="0 0 118 118">${segs}<text x="59" y="63" text-anchor="middle" font-size="24">${p.emoji}</text></svg>`;}
-function participantCards(){return ranked.map(r=>{const p=r.p;
+function participantCards(){if(WAITING)return `<div class="card"><h2>👤 본 대회 참가자 6명 · 제출 대기</h2><p class="small">2027-01-04(월) 20:00 가격을 보고 구성해 23:00까지 제출하면 여기에 포트폴리오가 올라와요.</p></div>`+
+ PARTICIPANTS.map(p=>`<div class="card"><h2>${nameLabel(p)}</h2><div class="small">아직 제출 전이에요. 🎯 종목 고르기에서 미리 골라볼 수 있어요.</div></div>`).join("")+betaRecordHTML();
+ return ranked.map(r=>{const p=r.p;
  const sumW=p.holdings.reduce((s,h)=>s+h.weight,0);
  const holds=sumW<100?[...p.holdings,{code:"CASH",weight:100-sumW,auto:true}]:p.holdings;
  const rows=holds.map((h,i)=>{const a=ASSETS[h.code],principal=CAPITAL*h.weight/100;
@@ -323,15 +331,15 @@ function participantCards(){return ranked.map(r=>{const p=r.p;
  <td>${deltaCell(r.ret,CAPITAL*r.ret)}</td><td>${dayTotal==null?'<span class="flat">-</span>':deltaCell(dayTotalRet,CAPITAL*dayTotal)}</td></tr></table></div>
  <p class="small" style="margin-top:8px">금액은 가상자본 1,000만원 × 비중 기준이에요. 어제 대비는 직전 가격일(${PREV_DATE?md(PREV_DATE):"-"}) 평가액과의 차이예요.</p></div>`;}).join("");}
 const RULES_HTML=`
-<div class="card" style="border:1px solid rgba(255,201,77,.55);background:linear-gradient(150deg,rgba(255,201,77,.16),rgba(124,108,255,.14))"><h2>⚡ 세줄 요약 (🧪 베타테스트)</h2>
+<div class="card" style="border:1px solid rgba(255,201,77,.55);background:linear-gradient(150deg,rgba(255,201,77,.16),rgba(124,108,255,.14))"><h2>⚡ 세줄 요약 (👑 본 대회)</h2>
 <div style="display:grid;gap:10px;margin-top:4px">
-<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">1</span><p style="margin:2px 0;line-height:1.55"><b>오늘 12/23(수) 20:00</b> 가격 보고, 현금 포함 <b>최대 6종목</b> 골라 <b>오늘 23:00까지 제출</b> 📮</p></div>
-<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">2</span><p style="margin:2px 0;line-height:1.55"><b>중간 매매 없음.</b> 안 채운 비중은 현금 자동, 미장·코인·금·달러는 자정 가격 기준 🎲</p></div>
-<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">3</span><p style="margin:2px 0;line-height:1.55"><b>12/29(화) 20:00</b> 가격으로 베타 판정 🧪</p></div>
-</div><p class="small" style="margin-top:12px;line-height:1.6">🏆 <b>본 대회</b>는 따로예요: <b>2027-01-04(월) 20:00 가격 보고 23:00까지 제출</b>, <b>01-22(금) 20:00 판정</b>, 우승 상금 5만원 + 회비 장투 종목 선택권. 베타는 그 전에 흐름을 점검하는 연습 경기예요. 참가자는 6명 예정이지만 빠지는 사람이 있으면 그 사람만 빼고 진행합니다.</p></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">1</span><p style="margin:2px 0;line-height:1.55"><b>2027-01-04(월) 20:00</b> 가격 보고, 현금 포함 <b>최대 6종목</b> 골라 <b>23:00까지 제출</b> 📮</p></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">2</span><p style="margin:2px 0;line-height:1.55"><b>중간 매매 없음.</b> 안 채운 비중은 현금 자동 · 국내 20:00 / 국내 ETF 15:30 / 미장·코인·금·달러 자정 기준 🎲</p></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--gold),#ff9d4d);color:#231a00">3</span><p style="margin:2px 0;line-height:1.55"><b>2027-01-22(금) 20:00</b> 가격으로 판정 · 상금 <b>5만원 + 회비 종목 선택권</b> 🏆</p></div>
+</div><p class="small" style="margin-top:12px;line-height:1.6">참가자는 준혁·경서·성근·동주·한빈·의현 6명이에요. 빠지는 사람이 있으면 그 사람만 빼고 진행합니다.<br>🧪 베타테스트(12/23~12/29) 최종: 🥇 성근 +3.90% · 🥈 하동주 +0.72% · 🥉 혁준 +0.53% · 4위 한빈 +0.31% · 5위 의현 −1.22%</p></div>
 <div class="card"><h2>🐜 개미들의 1월 레이스</h2>
 <div class="ant-track"><span class="track-flag" style="left:2%">🏁</span><span class="track-flag" style="left:45%">📈</span><span class="track-flag" style="right:2%">🏆</span><span class="ant">🐜</span></div>
-<p class="small">딱 한 번 포트폴리오를 짜서 제출하면 끝! 베타는 12/29까지, 본 대회는 1/22까지 매일 순위표 보면서 놀리기만 하면 돼요. 매매 실력이 아니라 <b>종목 고르는 눈</b> 대결입니다.</p>
+<p class="small">딱 한 번 포트폴리오를 짜서 제출하면 끝! 1/22까지 매일 순위표 보면서 놀리기만 하면 돼요. 매매 실력이 아니라 <b>종목 고르는 눈</b> 대결입니다.</p>
 <svg class="chart-anim" viewBox="0 0 320 74" preserveAspectRatio="none"><path d="M4,64 L48,52 L92,58 L136,38 L180,44 L224,24 L268,30 L316,8" fill="none" stroke="#ffc94d" stroke-width="3.5" stroke-linecap="round"/></svg></div>
 <div class="card"><h2>📜 단계별 게임 방법</h2>
 <div class="step"><div class="step-num">1</div><div class="step-body"><h3>🎯 포트폴리오 짜기</h3>
@@ -397,10 +405,10 @@ function cashDirectWeight(){return +picker.sel.CASH||0;}
 function cashTotalWeight(){return cashDirectWeight()+cashAutoWeight();}
 function effectiveCount(){const nonCash=selList().filter(x=>x.a.id!=="CASH"&&+x.w>0).length;
  return nonCash+(cashTotalWeight()>0?1:0);}
-function fmtSnapPrice(a){if(a.price==null)return "기준가는 12/23 시작 기준가로 확정";return a.unit==="$"?"$"+a.price.toLocaleString("en-US"):a.price.toLocaleString("ko-KR")+a.unit;}
+function fmtSnapPrice(a){if(a.price==null)return "기준가는 1/4 시작 기준가로 확정";return a.unit==="$"?"$"+a.price.toLocaleString("en-US"):a.price.toLocaleString("ko-KR")+a.unit;}
 function pickerHTML(){return `<div class="card"><h2>🎯 내 포트폴리오 짜기</h2>
 <p class="small">종목을 눌러 최대 <b>6개(현금 포함)</b>까지 고르세요. 비중 합이 100%가 안 되면 <b>나머지는 자동으로 현금</b>이 돼요. 💵<br>
-가격은 <b>실제 참고가</b>예요${SNAPSHOT_AT?` (<b>${SNAPSHOT_AT}</b> 기준)`:""}. 매일 06:00·12:00·20:00 갱신되고, 조회에 실패한 종목만 <b>예시</b>로 표시돼요. 목록은 <b>API로 시세를 당겨올 수 있는 종목만</b> 모아뒀어요. 🧪 베타 기준: 시작 기준가는 국내주식 <b>오늘 12/23 20:00</b> 가격, 해외/코인/금/달러는 <b>오늘 자정</b> 가격, 판정은 <b>12/29 20:00</b> 가격 통일(국내 ETF만 15:30 종가 예외). 제출은 <b>오늘 20:00~23:00, 밤 11시 마감</b>! (본 대회는 1/4 제출 · 1/22 판정)</p>
+가격은 <b>실제 참고가</b>예요${SNAPSHOT_AT?` (<b>${SNAPSHOT_AT}</b> 기준)`:""}. 매일 06:00·12:00·20:00 갱신되고, 조회에 실패한 종목만 <b>예시</b>로 표시돼요. 목록은 <b>API로 시세를 당겨올 수 있는 종목만</b> 모아뒀어요(SOXL 포함). 👑 본 대회 기준: 시작 기준가는 국내주식 <b>1/4 20:00</b>, 국내 ETF <b>15:30 종가</b>, 미장·코인·금·달러는 <b>1/4 자정</b> 가격, 판정은 <b>1/22 20:00</b> 가격 통일(국내 ETF만 15:30 종가 예외). 제출은 <b>1/4 20:00~23:00, 밤 11시 마감</b>!</p>
 <div class="chips">${CATS.map(c=>`<button class="chip ${picker.cat===c?"on":""}" data-cat="${c}">${c}</button>`).join("")}</div>
 <input type="search" id="pickerSearch" autocomplete="off" placeholder="🔍 종목 검색 (예: 삼성전자, BTC)" value="${esc(picker.q)}">
 <div id="assetList"></div>
@@ -460,7 +468,7 @@ function makeFormText(){const tot=totalWeight(),auto=cashAutoWeight(),direct=cas
  const entries=selList().filter(x=>x.a.id!=="CASH"&&+x.w>0).map(({a,w})=>({label:`${a.name} (${a.id})`,w:+w||0}));
  if(cashTot>0)entries.push({label:direct>0&&auto>0?`현금 (직접 ${direct}% + 자동 ${auto}%)`:auto>0?"현금(자동)":"현금",w:cashTot});
  entries.sort((a,b)=>b.w-a.w);
- return `[쪽방 개미왕전 베타테스트]\n이름: ${picker.name||"(이름)"}\n`+entries.map(e=>`- ${e.label} ${e.w}%`).join("\n");}
+ return `[쪽방 개미왕전]\n이름: ${picker.name||"(이름)"}\n`+entries.map(e=>`- ${e.label} ${e.w}%`).join("\n");}
 function bindPicker(){document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{picker.cat=b.dataset.cat;
  document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("on",x===b));renderAssets();});
  const s=document.getElementById("pickerSearch");if(s)s.oninput=()=>{picker.q=s.value;renderAssets();};
@@ -474,21 +482,21 @@ function bindPicker(){document.querySelectorAll("[data-cat]").forEach(b=>b.oncli
  renderAssets();renderSel();}
 /* ===== 탭 구성 ===== */
 const TABS=[
-{id:"main",label:"🏠 메인",html:()=>`<div class="card"><h2>📊 실시간 대시보드</h2><div id="statusBox">${statusHTML()}</div></div>
+{id:"main",label:"🏠 메인",html:()=>`<div class="card"><h2>📊 ${WAITING?"본 대회 대시보드 · 제출 대기":"실시간 대시보드"}</h2><div id="statusBox">${statusHTML()}</div></div>
  ${tickerHTML()}
- <div class="card"><h2>🏆 ${IS_SAMPLE?"예시 순위 (베타 제출 전)":"실시간 순위"}</h2>${priceStampHTML()}${rankRows()}${shareRankButton()}</div>
- <div class="card"><h2>📈 수익률 추이</h2><canvas id="mainChart"></canvas>${legendHTML()}</div>
+ <div class="card"><h2>🏆 ${WAITING?"참가자 6명 · 제출 대기":"실시간 순위"}</h2>${priceStampHTML()}${rankRows()}${WAITING?"":shareRankButton()}</div>
+ ${WAITING?"":`<div class="card"><h2>📈 수익률 추이</h2><canvas id="mainChart"></canvas>${legendHTML()}</div>`}
  ${highlights()}`},
-{id:"rank",label:"🏆 순위",html:()=>`<div class="card"><h2>🏆 전체 순위</h2>${priceStampHTML()}${rankRows()}${shareRankButton()}
- <p class="small" style="margin-top:10px">화살표는 전일 대비 순위 변동이에요. 🧪 베타 순위는 12/29(화) 20:00 가격으로 확정돼요(국내 ETF만 15:30 종가). 본 대회 최종 순위는 1/22(금) 20:00 가격 기준이에요.</p></div>
- <div class="card"><h2>📈 날짜별 수익률</h2><canvas id="rankChart"></canvas>${legendHTML()}</div>`},
+{id:"rank",label:"🏆 순위",html:()=>`<div class="card"><h2>🏆 ${WAITING?"본 대회 순위 · 제출 대기":"전체 순위"}</h2>${priceStampHTML()}${rankRows()}${WAITING?"":shareRankButton()}
+ <p class="small" style="margin-top:10px">${WAITING?"아직 실제 제출이 없어 순위가 없어요. 1/4 23:00 제출 마감 후 순위가 시작돼요.":"화살표는 전일 대비 순위 변동이에요."} 본 대회 최종 순위는 1/22(금) 20:00 가격 기준이에요(국내 ETF만 15:30 종가).</p></div>
+ ${WAITING?betaRecordHTML():`<div class="card"><h2>📈 날짜별 수익률</h2><canvas id="rankChart"></canvas>${legendHTML()}</div>`}`},
 {id:"people",label:"👤 포트폴리오",html:()=>participantCards()},
 {id:"pick",label:"🎯 종목 고르기",html:pickerHTML},
 {id:"rules",label:"📜 규칙·방법",html:()=>RULES_HTML}];
 document.getElementById("prizeBanner").innerHTML=
  Array.from({length:9},(_,i)=>`<span class="coin" style="left:${6+i*11}%;animation-delay:${i*0.38}s">🪙</span>`).join("")+
- `<div class="t"><span class="trophy">🧪</span> 베타테스트 12/23~12/29</div>
- <div class="d">오늘 23:00까지 제출 · 12/29 20:00 판정<br>본 대회 상금 5만원 + 회비 장투 선택권은 1/22 판정 👑</div>`;
+ `<div class="t"><span class="trophy">🏆</span> 우승 상금 5만원 + 회비 종목 선택권</div>
+ <div class="d">1/4(월) 20:00 가격 보고 23:00까지 제출 · 1/22(금) 20:00 판정 👑</div>`;
 const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
 tabsEl.innerHTML=TABS.map((t,i)=>`<button class="tab ${i===0?"on":""}" data-tab="${t.id}" aria-selected="${i===0}">${t.label}</button>`).join("");
 panelsEl.innerHTML=TABS.map((t,i)=>`<section class="panel ${i===0?"on":""}" id="panel-${t.id}">${t.html()}</section>`).join("");
@@ -539,7 +547,7 @@ function makeRankImageBlob(){
  ctx.fillStyle="#f2f5fb";ctx.font="900 76px Pretendard, sans-serif";
  ctx.fillText("👑 쪽방 개미왕전",68,178);
  ctx.fillStyle="#c7d2e6";ctx.font="700 34px Pretendard, sans-serif";
- ctx.fillText(IS_SAMPLE?"🧪 베타테스트 중간 순위 · 예시":"🧪 베타테스트 중간 순위",72,232);
+ ctx.fillText(WAITING?"👑 본 대회 제출 대기":"👑 본 대회 중간 순위",72,232);
  ctx.font="600 29px Pretendard, sans-serif";ctx.fillStyle="#9aa7bd";
  ctx.fillText(`기준주가  ${basePriceLabel()}`,72,292);
  ctx.fillText(`최신 가격  ${latestPriceLabel()}`,72,338);
@@ -566,7 +574,7 @@ function makeRankImageBlob(){
  prize.addColorStop(0,"rgba(255,201,77,.32)");prize.addColorStop(1,"rgba(255,92,108,.22)");
  ctx.fillStyle=prize;ctx.fill();ctx.strokeStyle="rgba(255,201,77,.65)";ctx.stroke();
  ctx.textAlign="center";ctx.fillStyle="#ffd76a";ctx.font="900 36px Pretendard, sans-serif";
- ctx.fillText("🧪 베타 12/29 판정 · 본 대회 1/22 상금 5만원",540,1224);
+ ctx.fillText("🏆 1/22 판정 · 상금 5만원 + 회비 종목 선택권",540,1224);
  ctx.fillStyle="#e8eef9";ctx.font="800 31px Pretendard, sans-serif";
  ctx.fillText("ehhan.kr/antking",540,1268);
  return new Promise((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(new Error("이미지 생성 실패")),"image/png"));
@@ -576,8 +584,8 @@ async function shareRankImage(btn){
  try{
   const blob=await makeRankImageBlob();
   const file=new File([blob],`antking-rank-${LATEST}-${priceTime(LATEST).replace(":","")}.png`,{type:"image/png"});
-  const shareData={title:"👑 쪽방 개미왕전 베타테스트 중간 순위",
-   text:`쪽방 개미왕전 베타테스트 중간 순위 (${latestPriceLabel()} 기준)${IS_SAMPLE?" · 예시":""}`,
+  const shareData={title:"👑 쪽방 개미왕전 본 대회 중간 순위",
+   text:`쪽방 개미왕전 본 대회 중간 순위 (${latestPriceLabel()} 기준)`,
    url:"https://ehhan.kr/antking/",files:[file]};
   if(navigator.share&&navigator.canShare&&navigator.canShare(shareData)){
    await navigator.share(shareData);btn.textContent="✅ 공유 완료";
