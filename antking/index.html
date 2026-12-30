@@ -223,7 +223,7 @@ PRICE_SNAPSHOT.forEach(a=>{
 const SEG=["#7c6cff","#00c7be","#ffc94d","#ff5c6c","#4d8dff","#8a94a6"];
 function assetReturn(code,date){const a=ASSETS[code];if(!a||a.currency==="CASH")return 0;
  if(a.currency==="FX")return PRICES.fx[date]/PRICES.fx[BASE_DATE]-1;
- const now=PRICES.close[code][date],base=PRICES.close[code][BASE_DATE];if(now==null||base==null)return 0;
+ const now=PRICES.close[code]?.[date],base=PRICES.close[code]?.[BASE_DATE];if(now==null||base==null)return 0;
  if(a.currency==="USD")return(now*PRICES.fx[date])/(base*PRICES.fx[BASE_DATE])-1;return now/base-1;}
 
 function priceOf(code,date){const a=ASSETS[code];if(!a||a.currency==="CASH")return null;

@@ -24,6 +24,8 @@ const TEST_START = "2026-12-23"; /* 베타테스트 시작·기준일 */
 const TEST_END = "2026-12-29"; /* 베타테스트 판정일 */
 const START = "2027-01-04";
 const END = "2027-01-22";
+/* 본 대회 시작 기준가: 국내 1/4 20:00, 미장·코인·금·달러 1/4 24:00(자정) */
+const BASE_MIDNIGHT_EPOCH = Math.floor(new Date("2027-01-05T00:00:00+09:00").getTime() / 1000);
 const UA = "Mozilla/5.0 (compatible; antking-price-updater/1.0)";
 
 const args = process.argv.slice(2);
@@ -91,9 +93,9 @@ async function naverPrice(code) {
 }
 
 /** Yahoo Finance 분봉에서 기준 시각 이하 가장 최근 체결가 */
-async function yahooPrice(symbol) {
-  const period1 = TARGET_EPOCH - 3 * 86400;
-  const period2 = TARGET_EPOCH + 120;
+async function yahooPrice(symbol, epoch = TARGET_EPOCH) {
+  const period1 = epoch - 3 * 86400;
+  const period2 = epoch + 120;
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
     `?period1=${period1}&period2=${period2}&interval=1m&includePrePost=true`;
   const d = await fetchJson(url);
@@ -103,14 +105,14 @@ async function yahooPrice(symbol) {
   const closes = r.indicators?.quote?.[0]?.close || [];
   let best = null;
   for (let i = 0; i < ts.length; i++) {
-    if (ts[i] <= TARGET_EPOCH && num(closes[i]) != null) best = num(closes[i]);
+    if (ts[i] <= epoch && num(closes[i]) != null) best = num(closes[i]);
   }
   return best ?? num(r.meta?.regularMarketPrice);
 }
 
 /** 업비트 1분봉: 기준 시각 이하 가장 최근 체결가 (원화) */
-async function upbitPrice(code) {
-  const to = encodeURIComponent(`${DATE}T${TARGET_TIME}:00+09:00`);
+async function upbitPrice(code, date = DATE, time = TARGET_TIME) {
+  const to = encodeURIComponent(`${date}T${time}:00+09:00`);
   const d = await fetchJson(`https://api.upbit.com/v1/candles/minutes/1?market=KRW-${code}&to=${to}&count=1`);
   const p = num(d?.[0]?.trade_price);
   if (p != null) return p;
@@ -118,18 +120,21 @@ async function upbitPrice(code) {
   return num(t?.[0]?.trade_price);
 }
 
-async function fetchAssetPrice(code, asset, snap, fx) {
-  if (/^\d{6}$/.test(code)) return naverPrice(code);                    // 국내주식·국내 ETF
+async function fetchAssetPrice(code, asset, snap, fx, epoch = TARGET_EPOCH) {
+  if (/^\d{6}$/.test(code)) return naverPrice(code);                    // 국내주식·국내 ETF (현재 표시가 = 직전 애프터마켓 마감가)
   if (code === "GOLD") {                                                 // 금선물 $/oz → 원/g
-    const oz = await yahooPrice("GC=F");
+    const oz = await yahooPrice("GC=F", epoch);
     return oz != null && fx ? (oz * fx) / 31.1034768 : null;
   }
   if (snap?.cat === "코인") {                                            // 업비트 원화 → 달러 환산(페이지 표기 통화)
-    const krw = await upbitPrice(code);
+    const d = new Date(epoch * 1000);
+    const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(d);
+    const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+    const krw = await upbitPrice(code, date, time);
     if (krw == null) return null;
     return asset?.currency === "KRW" ? krw : krw / fx;
   }
-  return yahooPrice(code);                                               // 미국주식·미국 ETF
+  return yahooPrice(code, epoch);                                        // 미국주식·미국 ETF
 }
 
 /* ---------- 종목 고르기 참고가 (전체 목록 실제 시세) ---------- */
@@ -246,8 +251,12 @@ async function main() {
   const snapshot = Function(`"use strict";${srcConsts}return (${snapMatch[1]});`)();
   const snapById = Object.fromEntries(snapshot.map((a) => [a.id, a]));
 
-  const codes = [...new Set(participants.flatMap((p) => p.holdings.map((h) => h.code)))];
-  log(`참가자 ${participants.length}명, 보유 종목 ${codes.length}개: ${codes.join(", ")}`);
+  const heldCodes = [...new Set(participants.flatMap((p) => p.holdings.map((h) => h.code)))];
+  /* 1/4 20:05 실행 때는 제출(23:00 마감)이 아직 안 들어와 있을 수 있어 전 종목을 기준가 후보로 기록한다 */
+  const codes = DATE === START
+    ? [...new Set([...heldCodes, ...snapshot.map((a) => a.id)])]
+    : heldCodes;
+  log(`참가자 ${participants.length}명, 보유 종목 ${heldCodes.length}개, 기록 대상 ${codes.length}개`);
 
   /* 보유 종목이 ASSETS에 없으면 종목 목록(PRICE_SNAPSHOT)에서 보강 */
   let assetsChanged = false;
@@ -303,6 +312,43 @@ async function main() {
   prices.times = sortByDate(prices.times);
   prices.fx = sortByDate(prices.fx);
   for (const code of Object.keys(prices.close)) prices.close[code] = sortByDate(prices.close[code]);
+
+  /* 1/5 이후 첫 실행에서 1/4 시작 기준가를 확정한다:
+     국내는 1/4 20:05에 기록된 값을 유지하고, 미장·코인·금·달러는 자정(1/5 00:00) 가격으로 덮어쓴다.
+     제출 반영이 늦어져도 전 종목 기준가가 남아 있도록 snapshot 전 종목을 대상으로 한다. */
+  if (DATE > START && DATE <= END && prices.times?.[START] !== "20:00/24:00") {
+    let baseFx = null;
+    try { baseFx = await yahooPrice("KRW=X", BASE_MIDNIGHT_EPOCH); } catch (e) { warn(`기준 환율 조회 실패: ${e.message}`); }
+    if (baseFx != null) prices.fx[START] = Math.round(baseFx * 100) / 100;
+    const fxForBase = baseFx ?? prices.fx[START] ?? fx;
+    let filled = 0;
+    for (const snap of snapshot) {
+      const code = snap.id;
+      if (code === "CASH" || code === "USD") continue;
+      if (/^\d{6}$/.test(code) && prices.close[code]?.[START] != null) continue; // 국내 20:00 값 유지
+      let asset = assets[code];
+      if (!asset) {
+        const currency = /^\d{6}$/.test(code) || code === "GOLD" ? "KRW" : "USD";
+        asset = { name: snap.name, type: snap.cat, currency };
+        assets[code] = asset; assetsChanged = true;
+      }
+      try {
+        const price = await fetchAssetPrice(code, asset, snap, fxForBase, BASE_MIDNIGHT_EPOCH);
+        if (price != null) {
+          prices.close[code] = prices.close[code] || {};
+          prices.close[code][START] = Math.round(price * 10000) / 10000;
+          filled++;
+        }
+      } catch (e) { warn(`기준가 ${code} 조회 실패: ${e.message}`); }
+    }
+    if (!prices.dates.includes(START)) prices.dates.push(START);
+    prices.dates.sort();
+    prices.times[START] = "20:00/24:00";
+    prices.times = sortByDate(prices.times);
+    prices.fx = sortByDate(prices.fx);
+    for (const code of Object.keys(prices.close)) prices.close[code] = sortByDate(prices.close[code]);
+    log(`1/4 시작 기준가 확정: ${filled}개 종목 자정 가격 반영, 기준 환율 ${prices.fx[START]}`);
+  }
 
   await refreshSnapshot(snapshot, fx);
   const snapAt = `${DATE} ${new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date())} KST`;
