@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>삼성전자 성과급 계산기 — SWP</title>
+<meta name="description" content="삼성전자 DS OPI·TAI·특별경영성과급을 사업부·급여·영업이익 가정으로 계산해 세전·세후·자사주 수량까지 추정하는 비공식 계산기.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="삼성전자 성과급 계산기">
+<meta property="og:description" content="OPI·TAI·특별경영성과급 세전/세후 추정 — 가정값을 직접 바꿔 시나리오 비교">
+<meta property="og:url" content="https://ehhan.kr/salary/">
+<meta property="og:image" content="https://ehhan.kr/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/salary/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/salary/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0b1120">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="성과급">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#eef2f8;--card:rgba(255,255,255,.82);--text:#16233a;--muted:#64748f;--line:rgba(100,116,143,.22);--acc:#2563eb;--acc2:#059669;--warn:#b45309;--input:#fff}
+html[data-theme="dark"]{--bg:#0b1120;--card:rgba(24,36,60,.72);--text:#e9eef8;--muted:#9aabc6;--line:rgba(148,170,205,.2);--acc:#5ea8ff;--acc2:#34d399;--warn:#fbbf24;--input:rgba(10,18,34,.75)}
+*{box-sizing:border-box;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(37,99,235,.28),transparent 60%),radial-gradient(700px 450px at -10% 20%,rgba(5,150,105,.2),transparent 55%),var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 56px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:8px 2px 16px}
+h1{font-size:clamp(26px,5vw,38px);margin:0;letter-spacing:-.03em}
+.sub{color:var(--muted);margin:6px 0 0;line-height:1.55;font-size:15px}
+.badge{display:inline-block;background:rgba(245,158,11,.16);color:var(--warn);border:1px solid rgba(245,158,11,.35);padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:700;vertical-align:2px;margin-left:6px}
+.iconbtn{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:19px;cursor:pointer;backdrop-filter:blur(12px)}
+.tabs{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer;backdrop-filter:blur(12px);transition:.25s cubic-bezier(.34,1.56,.64,1)}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(16px);box-shadow:0 12px 34px rgba(15,35,70,.08)}
+.card h2{font-size:17px;margin:0 0 14px;letter-spacing:-.02em}
+.card h3{font-size:14.5px;margin:18px 0 8px;color:var(--muted)}
+label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin:13px 0 6px}
+label:first-of-type{margin-top:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select{width:100%;height:48px;border:1px solid var(--line);border-radius:13px;background:var(--input);color:var(--text);padding:0 13px;font-size:16px;outline:none}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.unit{position:relative}.unit span{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13.5px;pointer-events:none}
+.unit input{padding-right:52px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+input[type=range]{height:36px;padding:0;accent-color:var(--acc);border:none;background:transparent;box-shadow:none!important}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:6px}
+details{margin-top:16px;border-top:1px dashed var(--line);padding-top:6px}
+summary{cursor:pointer;font-weight:700;font-size:14.5px;padding:8px 0;color:var(--acc)}
+.hero{background:linear-gradient(135deg,rgba(37,99,235,.92),rgba(5,150,105,.9));color:#fff;border:none}
+.hero .lab{font-size:14px;opacity:.9;font-weight:700}
+.hero .big{font-size:clamp(34px,7vw,48px);font-weight:800;letter-spacing:-.03em;margin:4px 0 2px;line-height:1.12}
+.hero .small{opacity:.92;font-size:14.5px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-size:12.5px;font-weight:700}
+tr.total td{font-weight:800;border-top:2px solid var(--line);border-bottom:none;font-size:15.5px}
+.pos{color:var(--acc2);font-weight:700}.neg{color:#e11d48;font-weight:700}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.mini div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;backdrop-filter:blur(12px)}
+.mini .k{font-size:12.5px;color:var(--muted);font-weight:700}
+.mini .v{font-size:17px;font-weight:800;margin-top:3px;letter-spacing:-.02em}
+.btnrow{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+.btn{flex:1;min-width:140px;height:50px;border-radius:15px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{font-size:13.5px;line-height:1.75;color:var(--muted)}
+.note b{color:var(--text)}
+.note li{margin:5px 0}
+a{color:var(--acc)}
+.hidden{display:none!important}
+.sticky{position:sticky;top:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.sticky{position:static}.mini{grid-template-columns:1fr 1fr 1fr}.mini .v{font-size:15px}.card{padding:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>
+(function(){var t=localStorage.getItem("swp-theme");if(t)document.documentElement.dataset.theme=t;else if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";})();
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>💰 삼성전자 성과급 계산기<span class="badge">비공식 추정</span></h1>
+    <p class="sub">DS 부문 OPI·TAI·특별경영성과급을 내 급여와 영업이익 가정으로 계산해요. 처음 값은 전부 <b>예시</b>이니 내 조건으로 바꿔보세요.</p>
+  </div>
+  <button class="iconbtn" id="themeBtn" aria-label="다크 모드 전환">🌙</button>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab on" data-tab="calc">🧮 계산</button>
+  <button class="tab" data-tab="scenario">📊 영업이익 시나리오</button>
+  <button class="tab" data-tab="basis">📜 기준·가정</button>
+</nav>
+
+<section id="tab-calc">
+<div class="grid">
+  <div class="card">
+    <h2>내 조건</h2>
+    <label>사업부</label>
+    <div class="chips" id="divChips">
+      <button class="chip on" data-div="memory">메모리</button>
+      <button class="chip" data-div="foundry">파운드리</button>
+      <button class="chip" data-div="lsi">S.LSI</button>
+      <button class="chip" data-div="common">공통조직</button>
+    </div>
+    <div class="row">
+      <div><label>급여체계</label>
+        <select id="payType"><option value="annual">연봉제</option><option value="monthly">비연봉제(월급제)</option></select></div>
+      <div><label id="salaryLab">계약연봉 (예시)</label>
+        <div class="unit"><input id="salary" type="number" inputmode="numeric" value="5600" min="0"><span>만원</span></div></div>
+    </div>
+    <div class="row">
+      <div><label>고과 배율 (특별성과급)</label>
+        <select id="grade">
+          <option value="1.4">EM · 상위 (×1.4)</option>
+          <option value="1.2">ES (×1.2)</option>
+          <option value="1" selected>MT · 평균 (×1.0)</option>
+          <option value="0.9">MS (×0.9)</option>
+          <option value="0.8">NM (×0.8)</option>
+        </select></div>
+      <div><label>근무개월</label>
+        <div class="unit"><input id="months" type="number" inputmode="numeric" value="12" min="0" max="12"><span>개월</span></div></div>
+    </div>
+    <h3>성과 가정</h3>
+    <label>DS 연간 영업이익 가정 <span id="opVal" style="color:var(--acc)"></span></label>
+    <input id="dsOp" type="range" min="0" max="500" step="5" value="340">
+    <div class="hint">2026년 1~3분기 DS 누적 영업이익은 약 249조원으로 보도됐어요. 기본값 340조원은 4분기까지 포함한 <b>예시 가정</b>입니다. 특별성과급 허들은 2026~2028년 연 200조원.</div>
+    <div class="row">
+      <div><label>TAI 상반기 지급률</label><div class="unit"><input id="taiH1" type="number" value="100" min="0" max="100"><span>%</span></div></div>
+      <div><label>TAI 하반기 지급률 (가정)</label><div class="unit"><input id="taiH2" type="number" value="100" min="0" max="100"><span>%</span></div></div>
+    </div>
+    <div class="row">
+      <div><label>자사주 기준가 (예시)</label><div class="unit"><input id="stockPrice" type="number" value="180000" min="1"><span>원</span></div></div>
+      <div><label>특별성과급 원천징수율</label><div class="unit"><input id="withhold" type="number" step="0.001" value="54.467" min="0" max="90"><span>%</span></div></div>
+    </div>
+    <details>
+      <summary>고급 가정 바꾸기</summary>
+      <div class="row">
+        <div><label>DS 인원 (예시)</label><div class="unit"><input id="headcount" type="number" value="77400"><span>명</span></div></div>
+        <div><label>직원 평균연봉 (예시)</label><div class="unit"><input id="avgSalary" type="number" value="8500"><span>만원</span></div></div>
+      </div>
+      <div class="row">
+        <div><label>내 사업부 인원 (예시)</label><div class="unit"><input id="divHead" type="number" value="28000"><span>명</span></div></div>
+        <div><label>사업부 배분 가중치</label><input id="divWeight" type="number" step="0.05" value="1"></div>
+      </div>
+      <div class="hint">특별성과급 재원의 60%는 사업부별로 나뉘어요. 가중치는 메모리 1.0 / 공통 0.7 / 파운드리·S.LSI 0.35를 예시로 둔 값이라 실제 배분과 다를 수 있어요.</div>
+      <label>PSU (선택)</label>
+      <div class="row">
+        <div><div class="unit"><input id="psuShares" type="number" value="0" min="0"><span>약정 주</span></div></div>
+        <div><div class="unit"><input id="psuMult" type="number" step="0.1" value="1" min="0"><span>배수</span></div></div>
+      </div>
+      <div class="hint">PSU 약정 주수가 있으면 위 기준가로 환산해 별도 행으로 보여줘요(원천징수율 동일 적용 가정).</div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text)"><input id="social" type="checkbox" style="width:20px;height:20px"> 현금 성과급에 건강·장기요양·고용보험(4.967%)도 차감</label>
+    </details>
+    <div class="btnrow">
+      <button class="btn" id="resetBtn">예시값으로 초기화</button>
+      <button class="btn primary" id="copyBtn">결과 복사하기</button>
+    </div>
+    <div class="hint" id="copyMsg"></div>
+  </div>
+
+  <div class="sticky">
+    <div class="card hero">
+      <div class="lab">2026년 성과분 예상 (세후 합계)</div>
+      <div class="big" id="heroNet">–</div>
+      <div class="small" id="heroSub">–</div>
+    </div>
+    <div class="mini">
+      <div><div class="k">현금 세후</div><div class="v" id="miniCash">–</div></div>
+      <div><div class="k">자사주 (세후)</div><div class="v" id="miniStock">–</div></div>
+      <div><div class="k">월급 환산</div><div class="v" id="miniMonthly">–</div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>항목별 내역</h2>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>항목</th><th>지급률</th><th>세전</th><th>세후</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <div class="hint" id="detailNote" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="tab-scenario" class="hidden">
+  <div class="card">
+    <h2>DS 영업이익이 달라지면</h2>
+    <p class="note">지금 입력한 내 조건 그대로, DS 연간 영업이익만 바꿨을 때의 예상이에요. 200조원 미만이면 특별경영성과급은 0원이 됩니다(2026~2028년 허들).</p>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>DS 영업이익</th><th>OPI 지급률</th><th>특별 지급률</th><th>세전 합계</th><th>세후 합계</th></tr></thead>
+      <tbody id="scenarioRows"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="tab-basis" class="hidden">
+  <div class="card note">
+    <h2 style="color:var(--text)">계산 기준과 가정</h2>
+    <ul>
+      <li><b>OPI(초과이익성과급)</b> — 상생재원((DS 영업이익−1조)×0.3%)을 뺀 금액의 10%를 재원으로 보고, 인원과 평균연봉으로 지급률을 구해요. 상한은 연봉제 연봉의 50%, 비연봉제 월급의 700%. 다음 해 1월 말 현금 지급 가정.</li>
+      <li><b>TAI(목표달성장려금)</b> — 상·하반기 지급률을 기준급(연봉제 연봉÷20, 비연봉제 월급−20만원)에 곱해요.</li>
+      <li><b>특별경영성과급</b> — 2026년 노사 합의로 신설. (DS 영업이익−상생재원−OPI 지급총액)의 10.5%를 재원으로, 40%는 DS 공통·60%는 사업부 배분으로 단순화했어요. 허들(2026~2028년 연 200조, 2029~2035년 연 100조) 미달 시 0원. 세후 전액 자사주, 1/3 즉시 매각 가능·1/3 1년·1/3 2년 제한으로 보도됐어요.</li>
+      <li><b>세금</b> — 현금(OPI·TAI)은 연봉에 합산한 증분 소득세·지방소득세(근로소득공제·기본공제 150만원·근로소득세액공제 반영, 부양가족 없음 가정)를 차감해요. 4대보험은 기본 제외(고급 설정에서 켤 수 있음). 특별성과급은 지급 시 소득세 45%+지방 4.5%+건강·장기요양·고용 4.967% = 54.467% 일괄 원천징수 보도를 기본값으로 썼고, 실제 세액은 연말정산에서 정산돼 환급이 생길 수 있어요(결과 아래에 추정치 표시).</li>
+      <li><b>예시값</b> — 계약연봉 5,600만원, DS 인원 77,400명, 평균연봉 8,500만원, 사업부 인원·가중치, 주가 18만원, DS 영업이익 340조원은 전부 예시 가정입니다. 실제 지급률·배분·기준가는 회사 공지로 확정돼요.</li>
+      <li>이 페이지는 공개 보도 기반 <b>비공식 참고용 추정</b>이며 삼성전자 공식 자료가 아닙니다. 입력값은 이 브라우저에만 저장돼요.</li>
+    </ul>
+    <p>근거 보도: <a href="https://www.hankyung.com/article/202612150506g" target="_blank" rel="noopener">한국경제 — DS 특별경영성과급</a> · <a href="https://www.ekn.kr/web/view.php?key=20261211021391835" target="_blank" rel="noopener">에너지경제 — 고과 배율·배분</a> · <a href="https://www.segye.com/ampView/20261010501154" target="_blank" rel="noopener">세계일보 — 원천징수 54.5%</a></p>
+  </div>
+</section>
+
+<p class="hint" style="text-align:center;margin-top:22px"><a href="https://ehhan.kr/">SWP 메인으로</a> · 단축주소 ehhan.kr/go/성과급/</p>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const DIVS={memory:{name:"메모리",head:28000,weight:1},foundry:{name:"파운드리",head:12000,weight:0.35},lsi:{name:"S.LSI",head:7400,weight:0.35},common:{name:"공통조직",head:30000,weight:0.7}};
+let div="memory";
+const FIELDS=["payType","salary","grade","months","dsOp","taiH1","taiH2","stockPrice","withhold","headcount","avgSalary","divHead","divWeight","psuShares","psuMult"];
+const DEFAULTS={payType:"annual",salary:5600,grade:"1",months:12,dsOp:340,taiH1:100,taiH2:100,stockPrice:180000,withhold:54.467,headcount:77400,avgSalary:8500,divHead:28000,divWeight:1,psuShares:0,psuMult:1};
+
+function fmt(won){ // 만원 단위 입력/출력은 원으로 통일
+  const man=won/10000;
+  if(Math.abs(man)>=10000){const eok=Math.floor(Math.abs(man)/10000),rest=Math.round(Math.abs(man)%10000);
+    return (man<0?"-":"")+eok.toLocaleString()+"억"+(rest?" "+rest.toLocaleString()+"만":"")+"원";}
+  return Math.round(man).toLocaleString()+"만원";
+}
+function earnedDeduction(g){ // 근로소득공제 (원)
+  const M=10000;
+  if(g<=500*M)return g*0.7;
+  if(g<=1500*M)return 350*M+(g-500*M)*0.4;
+  if(g<=4500*M)return 750*M+(g-1500*M)*0.15;
+  if(g<=10000*M)return 1200*M+(g-4500*M)*0.05;
+  return Math.min(2000*M,1475*M+(g-10000*M)*0.02);
+}
+function incomeTax(gross){ // 소득세+지방소득세, 기본공제 본인 150만 가정
+  const M=10000;
+  const base=Math.max(0,gross-earnedDeduction(gross)-150*M);
+  const brackets=[[1400,.06,0],[5000,.15,126],[8800,.24,576],[15000,.35,1544],[30000,.38,1994],[50000,.40,2594],[100000,.42,3594],[Infinity,.45,6594]];
+  let tax=0;
+  for(const[lim,rate,ded]of brackets){if(base<=lim*M){tax=Math.max(0,base*rate-ded*M);break;}}
+  // 근로소득세액공제
+  let credit=tax<=130*M?tax*0.55:130*M*0.55+(tax-130*M)*0.3;
+  let cap;
+  if(gross<=3300*M)cap=74*M;
+  else if(gross<=7000*M)cap=Math.max(66*M,74*M-(gross-3300*M)*0.008);
+  else if(gross<=12000*M)cap=Math.max(50*M,66*M-(gross-7000*M)*0.5);
+  else cap=Math.max(20*M,50*M-(gross-12000*M)*0.5);
+  tax=Math.max(0,tax-Math.min(credit,cap));
+  return tax*1.1; // 지방소득세 10%
+}
+function readInputs(){
+  const v={};FIELDS.forEach(f=>v[f]=$(f).value);
+  return{
+    payType:v.payType,salaryMan:+v.salary||0,grade:+v.grade,months:Math.min(12,Math.max(0,+v.months||0)),
+    dsOp:+v.dsOp,taiH1:+v.taiH1||0,taiH2:+v.taiH2||0,stockPrice:Math.max(1,+v.stockPrice||1),
+    withhold:(+v.withhold||0)/100,headcount:Math.max(1,+v.headcount||1),avgMan:+v.avgSalary||0,
+    divHead:Math.max(1,+v.divHead||1),divWeight:+v.divWeight||0,psuShares:+v.psuShares||0,psuMult:+v.psuMult||0,
+    social:$("social").checked
+  };
+}
+function calc(inp,dsOpOverride){
+  const M=10000,JO=1e12;
+  const dsOp=(dsOpOverride==null?inp.dsOp:dsOpOverride)*JO;
+  const annual=(inp.payType==="annual"?inp.salaryMan:inp.salaryMan*12)*M; // 연간 환산 기준
+  const monthRatio=inp.months/12;
+  const sangsaeng=Math.max(0,dsOp-1*JO)*0.003;
+  const base=Math.max(0,dsOp-sangsaeng);
+  // OPI 지급률
+  const avgAnnual=inp.avgMan*M;
+  let opiRate=avgAnnual>0?(base*0.10)/(inp.headcount*avgAnnual):0;
+  const opiCapRate=inp.payType==="annual"?0.5:(inp.salaryMan>0?7*inp.salaryMan*M/annual:0);
+  opiRate=Math.min(opiRate,opiCapRate);
+  const opiGross=annual*opiRate*monthRatio;
+  const opiPaidTotal=avgAnnual*Math.min(0.5,(base*0.10)/(inp.headcount*avgAnnual||1))*inp.headcount;
+  // TAI
+  const taiBase=inp.payType==="annual"?annual/20:Math.max(0,inp.salaryMan*M-20*M);
+  const taiGross=taiBase*((inp.taiH1+inp.taiH2)/100)*monthRatio;
+  // 특별경영성과급
+  const hurdle=200*JO;
+  let specialRate=0,specialGross=0;
+  if(dsOp>=hurdle&&avgAnnual>0){
+    const pool=Math.max(0,base-opiPaidTotal)*0.105;
+    // 60% 사업부 배분: 전 사업부 가중 인원 합 (예시 인원·가중치, 내 사업부만 입력값 반영)
+    let weighted=0;
+    for(const k in DIVS){weighted+=(k===div?inp.divHead:DIVS[k].head)*(k===div?inp.divWeight:DIVS[k].weight);}
+    const perCommon=pool*0.4/inp.headcount;
+    const perDiv=weighted>0?pool*0.6/weighted*inp.divWeight:0;
+    specialRate=(perCommon+perDiv)/avgAnnual;
+    specialGross=annual*specialRate*inp.grade*monthRatio;
+  }
+  // 세금: 현금 증분세
+  const cashGross=opiGross+taiGross;
+  let cashTax=incomeTax(annual+cashGross)-incomeTax(annual);
+  if(inp.social)cashTax+=cashGross*0.04967;
+  const cashNet=cashGross-cashTax;
+  const opiNet=cashGross>0?cashNet*opiGross/cashGross:0;
+  const taiNet=cashNet-opiNet;
+  // 특별: 원천징수 후 자사주
+  const specialNet=specialGross*(1-inp.withhold);
+  const shares=specialNet/inp.stockPrice;
+  // 연말정산 환급 추정: 원천징수 소득세분(49.5%) - 실제 증분세
+  const refundEst=specialGross>0?Math.max(0,specialGross*0.495-(incomeTax(annual+specialGross)-incomeTax(annual))):0;
+  // PSU
+  const psuGross=inp.psuShares*inp.psuMult*inp.stockPrice;
+  const psuNet=psuGross*(1-inp.withhold);
+  return{annual,opiRate,opiGross,opiNet,taiGross,taiNet,cashGross,cashNet,cashTax,
+    specialRate,specialGross,specialNet,shares,refundEst,psuGross,psuNet,
+    totalGross:cashGross+specialGross+psuGross,totalNet:cashNet+specialNet+psuNet,hurdleMet:dsOp>=hurdle};
+}
+function pct(r){return (r*100).toLocaleString(undefined,{maximumFractionDigits:1})+"%";}
+let lastResult=null,lastInp=null;
+function render(){
+  const inp=readInputs();lastInp=inp;
+  $("opVal").textContent="— "+inp.dsOp+"조원";
+  $("salaryLab").textContent=inp.payType==="annual"?"계약연봉 (예시)":"월 기준급 (예시)";
+  const r=calc(inp);lastResult=r;
+  $("heroNet").textContent=fmt(r.totalNet);
+  $("heroSub").innerHTML="세전 "+fmt(r.totalGross)+" · 현금 "+fmt(r.cashNet)+" + 자사주 "+fmt(r.specialNet)+(r.psuGross>0?" + PSU "+fmt(r.psuNet):"")+"<br>"+DIVS[div].name+" · DS 영업이익 "+inp.dsOp+"조원 가정";
+  $("miniCash").textContent=fmt(r.cashNet);
+  $("miniStock").textContent=Math.floor(r.shares).toLocaleString()+"주";
+  $("miniMonthly").textContent=fmt(r.totalNet/12)+"/월";
+  const rows=[
+    ["OPI (현금, 내년 1월)",pct(r.opiRate),r.opiGross,r.opiNet],
+    ["TAI (현금, 상·하반기)",inp.taiH1+"%+"+inp.taiH2+"%",r.taiGross,r.taiNet],
+    ["특별경영성과급 (자사주)",r.hurdleMet?pct(r.specialRate)+" ×고과":"허들 미달",r.specialGross,r.specialNet]
+  ];
+  if(r.psuGross>0)rows.push(["PSU (자사주)",inp.psuShares+"주 ×"+inp.psuMult,r.psuGross,r.psuNet]);
+  $("rows").innerHTML=rows.map(x=>"<tr><td>"+x[0]+"</td><td>"+x[1]+"</td><td>"+fmt(x[2])+"</td><td><b>"+fmt(x[3])+"</b></td></tr>").join("")
+    +"<tr class='total'><td>합계</td><td></td><td>"+fmt(r.totalGross)+"</td><td>"+fmt(r.totalNet)+"</td></tr>";
+  const third=r.shares/3;
+  $("detailNote").innerHTML=
+    "현금 세금(증분 소득·지방세"+(inp.social?"+보험료":"")+") 약 "+fmt(r.cashTax)+" 차감. "+
+    (r.specialGross>0?"자사주는 약 "+Math.floor(r.shares).toLocaleString()+"주 — 즉시 매각 가능 약 "+Math.floor(third).toLocaleString()+"주, 나머지는 1년·2년 뒤 각 1/3씩 풀려요. 원천징수가 실제 세액보다 많아 연말정산 환급이 약 <b>"+fmt(r.refundEst)+"</b> 생길 수 있어요(추정, 합계 미포함).":"특별성과급 허들(200조원)에 못 미쳐 자사주는 0원이에요.")+
+    "<br>세후 합계를 12개월로 나누면 월 "+fmt(r.totalNet/12)+" 수준이에요.";
+  // 시나리오
+  $("scenarioRows").innerHTML=[150,200,250,300,340,400,500].map(op=>{
+    const s=calc(inp,op);
+    return "<tr"+(op===inp.dsOp?" style='font-weight:800'":"")+"><td>"+op+"조원"+(op===inp.dsOp?" ← 지금 가정":"")+"</td><td>"+pct(s.opiRate)+"</td><td>"+(s.hurdleMet?pct(s.specialRate):"0% (허들 미달)")+"</td><td>"+fmt(s.totalGross)+"</td><td><b>"+fmt(s.totalNet)+"</b></td></tr>";
+  }).join("");
+  try{const save={div};FIELDS.forEach(f=>save[f]=$(f).value);save.social=$("social").checked;localStorage.setItem("swp-bonus",JSON.stringify(save));}catch(e){}
+}
+// 탭
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
+  ["calc","scenario","basis"].forEach(k=>$("tab-"+k).classList.toggle("hidden",k!==t.dataset.tab));
+}));
+// 사업부
+$("divChips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-div]");if(!b)return;
+  div=b.dataset.div;
+  document.querySelectorAll("#divChips .chip").forEach(c=>c.classList.toggle("on",c===b));
+  $("divHead").value=DIVS[div].head;$("divWeight").value=DIVS[div].weight;
+  render();
+});
+FIELDS.forEach(f=>$(f).addEventListener("input",render));
+$("social").addEventListener("change",render);
+$("resetBtn").addEventListener("click",()=>{
+  FIELDS.forEach(f=>$(f).value=DEFAULTS[f]);$("social").checked=false;
+  div="memory";document.querySelectorAll("#divChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.div==="memory"));
+  render();$("copyMsg").textContent="예시값으로 되돌렸어요.";
+});
+$("copyBtn").addEventListener("click",async()=>{
+  const r=lastResult,inp=lastInp;
+  const text="[삼성전자 성과급 예상]\n"+DIVS[div].name+" · "+(inp.payType==="annual"?"계약연봉 ":"월 기준급 ")+inp.salaryMan.toLocaleString()+"만원 · DS 영업이익 "+inp.dsOp+"조원 가정\n"
+    +"OPI 세후 "+fmt(r.opiNet)+" / TAI 세후 "+fmt(r.taiNet)+"\n특별경영성과급 자사주 세후 "+fmt(r.specialNet)+" (약 "+Math.floor(r.shares).toLocaleString()+"주)\n세후 합계 "+fmt(r.totalNet)+" (월 환산 "+fmt(r.totalNet/12)+")\n비공식 추정 · https://ehhan.kr/go/성과급/";
+  try{await navigator.clipboard.writeText(text);$("copyMsg").textContent="복사했어요.";}
+  catch(e){$("copyMsg").textContent=text;}
+});
+$("themeBtn").addEventListener("click",()=>{
+  const d=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  document.documentElement.dataset.theme=d;localStorage.setItem("swp-theme",d);
+  $("themeBtn").textContent=d==="dark"?"☀️":"🌙";
+});
+// 저장값 복원
+try{const s=JSON.parse(localStorage.getItem("swp-bonus")||"null");
+  if(s){if(s.div&&DIVS[s.div]){div=s.div;document.querySelectorAll("#divChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.div===div));}
+  FIELDS.forEach(f=>{if(s[f]!=null)$(f).value=s[f];});$("social").checked=!!s.social;}
+}catch(e){}
+$("themeBtn").textContent=document.documentElement.dataset.theme==="dark"?"☀️":"🌙";
+render();
+</script>
+</body>
+</html>
