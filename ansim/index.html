@@ -2,7 +2,8 @@
 <html lang="ko" data-font="lg">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="text-size-adjust" content="100%" />
   <title>안심연습장 — 부모님 디지털·AI 연습장</title>
   <meta name="description" content="키오스크·택시·송금·배달을 실제 돈이 나가지 않게 안전하게 연습하는 부모님용 디지털·AI 연습장" />
   <meta property="og:type" content="website" />
@@ -364,7 +365,67 @@
     .step-label .step-count { white-space:nowrap; }
     .step-label .step-name { font-size:var(--fs-xs); font-weight:800; word-break:keep-all; }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
-  </style>
+
+    /* === 2027-01-01 호환·간결 업데이트 ===
+       폰 시스템 글자크기/접근성 설정이 달라도 깨지지 않게:
+       rem 기반 + clamp 상·하한, 자동 글자 확대 방지, 줄바꿈 허용, 안전영역 */
+    html { font-size:100%; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+    :root{
+      --fs-xs:clamp(14px,.94rem,17px); --fs-sm:clamp(15px,1rem,18px);
+      --fs-base:clamp(16px,1.09rem,20px); --fs-lg:clamp(18px,1.25rem,23px);
+      --fs-xl:clamp(20px,1.44rem,27px);
+    }
+    html[data-font="lg"]{
+      --fs-xs:clamp(15px,1.03rem,19px); --fs-sm:clamp(16px,1.09rem,20px);
+      --fs-base:clamp(17px,1.19rem,22px); --fs-lg:clamp(19px,1.34rem,25px);
+      --fs-xl:clamp(21px,1.56rem,29px);
+    }
+    html[data-font="xl"]{
+      --fs-xs:clamp(16px,1.13rem,21px); --fs-sm:clamp(17px,1.19rem,22px);
+      --fs-base:clamp(18px,1.31rem,24px); --fs-lg:clamp(20px,1.5rem,27px);
+      --fs-xl:clamp(22px,1.75rem,32px);
+    }
+    body{font-size:var(--fs-base);line-height:1.55;overflow-wrap:anywhere;}
+    #app-shell{max-width:min(440px,100vw);}
+    #safety-bar{padding-top:calc(6px + env(safe-area-inset-top));font-size:clamp(13px,.9rem,16px);text-wrap:balance;}
+    #global-header{min-height:0;padding:8px 12px;flex-wrap:wrap;}
+    .logo-title{white-space:normal;overflow:visible;text-overflow:clip;font-size:clamp(16px,1.15rem,21px);line-height:1.25;}
+    .font-seg{margin-left:auto;}
+    .font-seg button{font-size:clamp(13px,.88rem,16px);min-height:48px;padding:8px 9px;}
+    #bottom-nav{padding-bottom:env(safe-area-inset-bottom);}
+    .nav-btn{font-size:clamp(12px,.84rem,15px);white-space:normal;line-height:1.25;min-height:60px;overflow-wrap:anywhere;}
+    .nav-btn .ico{font-size:clamp(19px,1.3rem,24px);}
+    .page-pad{padding:16px 14px 22px;gap:14px;}
+    .card{padding:16px;border-radius:16px;box-shadow:none;min-width:0;}
+    .btn{min-height:56px;height:auto;white-space:normal;line-height:1.35;text-wrap:balance;}
+    .chip-row{flex-wrap:wrap;overflow-x:visible;}
+    .chip{white-space:normal;line-height:1.3;}
+    .sim-ctrl-bar{grid-template-columns:repeat(auto-fit,minmax(72px,1fr));}
+    html[data-font="xl"] .sim-ctrl-bar{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));}
+    .sim-ctrl-btn{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;font-size:clamp(13px,.9rem,16px);}
+    .sim-nav-bar{grid-template-columns:repeat(auto-fit,minmax(84px,1fr));}
+    .sim-nav-btn{white-space:normal;line-height:1.3;overflow-wrap:anywhere;}
+    .app-grid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));}
+    .app-card{min-width:0;overflow-wrap:anywhere;}
+    input,select,textarea{font-size:max(16px,var(--fs-base));} /* iOS 자동 확대 방지 */
+    img,svg,video{max-width:100%;height:auto;}
+    .sheet{max-height:min(88dvh,88%);}
+    .sheet-foot{flex-wrap:wrap;padding-bottom:calc(14px + env(safe-area-inset-bottom));}
+    .toast-pill{border-radius:16px;max-width:100%;}
+    @media (max-width:360px){
+      .page-pad{padding:12px 10px 18px;}
+      .app-grid{grid-template-columns:1fr;}
+      #global-header{gap:6px;}
+      .font-seg button{padding:8px 6px;}
+    }
+    @media (min-width:700px){ #app-shell{max-width:520px;} }
+    /* 간결한 홈 */
+    .home-hero{text-align:center;padding:22px 16px 18px;}
+    .home-hero .t-xl{line-height:1.35;}
+    .home-sub{color:var(--sub);font-weight:700;line-height:1.6;margin-top:8px;}
+    .home-today{border:2px solid #EA580C;background:#FFF7ED;}
+    *{min-width:0;} .home-progress{text-align:center;color:var(--muted);font-weight:800;font-size:var(--fs-sm);}
+    </style>
 </head>
 <body>
   <div id="app-shell">
@@ -974,78 +1035,24 @@
       const rec = APPS.find(a => a.id === recId);
       return `
         <div class="page-pad">
-          <div class="card hero-card" style="text-align:center;padding:14px 16px;">
-            <div style="font-size:32px;">🛡️</div>
-            <div class="t-xl fw-900" style="line-height:1.35;margin:6px 0;">여기는 연습하는 곳이에요</div>
-            <div class="t-base fw-800" style="line-height:1.6;">실제 돈이 나가지 않아요.<br/>잘못 눌러도 괜찮아요. 천천히 눌러보세요.</div>
-          </div>
-
-          <div class="card" style="border:2px solid #EA580C;background:#FFF7ED;">
-            <div class="t-sm fw-900" style="color:#C2410C;">⭐ 오늘 하나만 해보기</div>
-            <div class="t-lg fw-900" style="margin:6px 0;line-height:1.35;">오늘은 ${rec.icon} ${rec.name}부터 해볼까요?</div>
-            <div class="t-sm c-sub fw-700" style="line-height:1.5;">${rec.analogy}</div>
-            <button type="button" class="btn btn-primary" style="background:#EA580C;margin-top:12px;" onclick="startSim('${rec.id}','tutorial')">▶ 따라하기로 시작하기</button>
-            <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="openAppGuide('${rec.id}')">먼저 설명 보기</button>
+          <div class="card home-hero">
+            <div class="t-xl fw-900">여기는 연습하는 곳이에요</div>
+            <div class="home-sub">실제 돈이 나가지 않아요.<br/>잘못 눌러도 괜찮아요.</div>
           </div>
           ${state.receivedMission ? `
-            <div class="card" style="background:linear-gradient(135deg,#EFF6FF,#ECFDF5);border:2px solid #3182F6;">
-              <div class="t-xs fw-900 c-toss">💌 자녀가 보낸 연습이 도착했어요!</div>
+            <div class="card" style="background:#EFF6FF;border:2px solid #3182F6;">
+              <div class="t-sm fw-900 c-toss">💌 자녀가 보낸 연습이 도착했어요</div>
               <div class="t-base fw-900" style="margin:6px 0;">"${state.receivedMission.msg}"</div>
-              <button type="button" class="btn btn-primary" onclick="startSim('${state.receivedMission.appId}','mission')">🎯 바로 혼자 해보기</button>
+              <button type="button" class="btn btn-primary" onclick="startSim('${state.receivedMission.appId}','mission')">바로 해보기</button>
             </div>
           ` : ''}
-
-          <div class="card">
-            <div class="t-lg fw-900" style="margin-bottom:8px;">🙋 여기서 뭐할 수 있나요?</div>
-            <div class="t-base fw-700" style="line-height:1.65;">
-              카페에서 음료 주문하기, 택시 부르기, 가족에게 돈 보내기처럼<br/>
-              <b>실제로 하기 전에 미리 눌러보는 연습</b>을 할 수 있어요.
-            </div>
-            <div class="flex-col" style="gap:8px;margin-top:12px;">
-              <div class="t-base fw-800" style="background:#FFF7ED;border-radius:12px;padding:11px 13px;line-height:1.55;">☕ <b>생활 연습</b> — 카페 키오스크 주문, 택시·대리 부르기, 주차장 찾기, 배달 포장 주문</div>
-              <div class="t-base fw-800" style="background:#EFF6FF;border-radius:12px;padding:11px 13px;line-height:1.55;">💸 <b>돈 연습</b> — 토스로 돈 보내기, 집값 보기, 용달·집수리 맡기기</div>
-              <div class="t-base fw-800" style="background:#FFF1F2;border-radius:12px;padding:11px 13px;line-height:1.55;">🚄 <b>여행 연습</b> — 기차표·항공권·숙소·렌트카 예약해 보기</div>
-              <div class="t-base fw-800" style="background:#ECFDF5;border-radius:12px;padding:11px 13px;line-height:1.55;">✨ <b>AI·번역 연습</b> — AI에게 물어보기, 사진 찍어 묻기, 외국어 번역하기</div>
-            </div>
-            <div class="t-sm c-sub fw-700" style="margin-top:11px;line-height:1.6;">연습은 모두 ${APPS.length}가지예요. 지금까지 ${doneCnt}가지 해보셨어요.</div>
+          <div class="card home-today">
+            <div class="t-sm fw-900" style="color:#C2410C;">오늘 하나만 해보기</div>
+            <div class="t-lg fw-900" style="margin:8px 0;line-height:1.4;">${rec.icon} ${rec.name}</div>
+            <button type="button" class="btn btn-primary" style="background:#EA580C;" onclick="startSim('${rec.id}','tutorial')">▶ 따라하기로 시작하기</button>
           </div>
-
-          <div class="card" style="background:#ECFDF5;border:2px solid #10B981;">
-            <div class="t-lg fw-900" style="margin-bottom:8px;">💚 안심하셔도 돼요</div>
-            <div class="t-base fw-800" style="line-height:1.7;">
-              ✅ 실제 돈이 나가지 않아요<br/>
-              ✅ 진짜 택시나 전화가 오지 않아요<br/>
-              ✅ 잘못 눌러도 [이전으로] 돌아갈 수 있어요<br/>
-              ✅ 몇 번이고 처음부터 다시 할 수 있어요
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="t-lg fw-900" style="margin-bottom:8px;">👉 이렇게 시작하세요</div>
-            <div class="t-base fw-800" style="line-height:1.7;">
-              <b>1.</b> 위 [오늘 하나만 해보기]를 누르세요.<br/>
-              <b>2.</b> 초록색으로 반짝이는 버튼을 따라 누르세요.<br/>
-              <b>3.</b> 끝까지 가면 완료예요. 다른 연습은 아래 [앱 연습]에서 골라요.
-            </div>
-          </div>
-
-          <div class="t-lg fw-900" style="padding:0 2px;">다른 곳도 둘러보기</div>
-          <button type="button" class="card" style="text-align:left;cursor:pointer;font-family:inherit;" onclick="switchTab('apps')">
-            <div class="t-base fw-900">📱 앱 연습</div>
-            <div class="t-sm c-sub fw-700" style="margin-top:3px;line-height:1.55;">연습 ${APPS.length}가지를 골라서 눌러봐요.</div>
-          </button>
-          <button type="button" class="card" style="text-align:left;cursor:pointer;font-family:inherit;" onclick="switchTab('concepts')">
-            <div class="t-base fw-900">💡 쉬운 설명</div>
-            <div class="t-sm c-sub fw-700" style="margin-top:3px;line-height:1.55;">AI나 와이파이 같은 어려운 말을 쉽게 풀어줘요.</div>
-          </button>
-          <button type="button" class="card" style="text-align:left;cursor:pointer;font-family:inherit;" onclick="switchTab('basics')">
-            <div class="t-base fw-900">🧩 꼭 알아둘 것</div>
-            <div class="t-sm c-sub fw-700" style="margin-top:3px;line-height:1.55;">인증번호 입력, 사기 문자 구별처럼 꼭 필요한 것만 연습해요.</div>
-          </button>
-          <button type="button" class="card" style="text-align:left;cursor:pointer;font-family:inherit;" onclick="switchTab('quests')">
-            <div class="t-base fw-900">🌟 실제로 해보기</div>
-            <div class="t-sm c-sub fw-700" style="margin-top:3px;line-height:1.55;">연습이 익숙해지면 진짜로 해볼 일을 골라줘요.</div>
-          </button>
+          <button type="button" class="btn btn-outline" onclick="switchTab('apps')">다른 연습 고르기 (${APPS.length}가지)</button>
+          <div class="home-progress">지금까지 ${doneCnt}가지 해보셨어요 · 아래 메뉴에서 설명도 볼 수 있어요</div>
         </div>
       `;
     }
@@ -1350,8 +1357,8 @@
           <div class="sim-scroll flex-col" style="justify-content:center;gap:14px;background:#FFF7ED;text-align:center;">
             <div class="t-xl fw-900">어디서 드시겠어요?</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <button type="button" class="btn btn-outline" style="height:105px;flex-direction:column;" onclick="state.sim.place='매장';state.sim.step=2;render();"><span style="font-size:30px;">🍽️</span><span>매장 식사</span></button>
-              <button type="button" class="btn btn-primary ${hl(true)}" style="height:105px;flex-direction:column;background:#EA580C;" onclick="state.sim.place='포장';state.sim.step=2;render();"><span style="font-size:30px;">🛍️</span><span>포장(가져가기)</span></button>
+              <button type="button" class="btn btn-outline" style="min-height:105px;flex-direction:column;" onclick="state.sim.place='매장';state.sim.step=2;render();"><span style="font-size:30px;">🍽️</span><span>매장 식사</span></button>
+              <button type="button" class="btn btn-primary ${hl(true)}" style="min-height:105px;flex-direction:column;background:#EA580C;" onclick="state.sim.place='포장';state.sim.step=2;render();"><span style="font-size:30px;">🛍️</span><span>포장(가져가기)</span></button>
             </div>
           </div>
         `;
